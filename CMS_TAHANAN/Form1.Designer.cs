@@ -28,9 +28,12 @@
 		/// </summary>
 		private void InitializeComponent()
 		{
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tlpRoot = new System.Windows.Forms.TableLayoutPanel();
             this.pnlHeader = new System.Windows.Forms.Panel();
             this.lblSubtitle = new System.Windows.Forms.Label();
@@ -47,6 +50,67 @@
             this.btnBurialPlots = new System.Windows.Forms.Button();
             this.btnDashboard = new System.Windows.Forms.Button();
             this.pnlDashboard = new System.Windows.Forms.Panel();
+            this.pnlFamiliesOwnershipPage = new System.Windows.Forms.Panel();
+            this.tlpFamiliesRoot = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlFAMHeader = new System.Windows.Forms.Panel();
+            this.btnAddFamily = new System.Windows.Forms.Button();
+            this.lblFAMSubtitle = new System.Windows.Forms.Label();
+            this.lblFAMTitle = new System.Windows.Forms.Label();
+            this.lblFAMSection = new System.Windows.Forms.Label();
+            this.tlpFAMStats = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlFAMTotal = new System.Windows.Forms.Panel();
+            this.lblFAMTotalDescription = new System.Windows.Forms.Label();
+            this.lblFAMTotalValue = new System.Windows.Forms.Label();
+            this.lblFAMTotalTitle = new System.Windows.Forms.Label();
+            this.pnlFAMDeedHolders = new System.Windows.Forms.Panel();
+            this.lblFAMDeedDescription = new System.Windows.Forms.Label();
+            this.lblFAMDeedValue = new System.Windows.Forms.Label();
+            this.lblFAMDeedTitle = new System.Windows.Forms.Label();
+            this.pnlFAMLinkedPlots = new System.Windows.Forms.Panel();
+            this.lblFAMPlotsDescription = new System.Windows.Forms.Label();
+            this.lblFAMPlotsValue = new System.Windows.Forms.Label();
+            this.lblFAMPlotsTitle = new System.Windows.Forms.Label();
+            this.pnlFAMLegalDeeds = new System.Windows.Forms.Panel();
+            this.lblFAMLegalDescription = new System.Windows.Forms.Label();
+            this.lblFAMLegalValue = new System.Windows.Forms.Label();
+            this.lblFAMLegalTitle = new System.Windows.Forms.Label();
+            this.pnlFAMRegistry = new System.Windows.Forms.Panel();
+            this.tlpFAMRegistryContent = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlReservationsPage = new System.Windows.Forms.Panel();
+            this.tlpReservationsRoot = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlRSVHeader = new System.Windows.Forms.Panel();
+            this.btnAddReservation = new System.Windows.Forms.Button();
+            this.lblRSVSubtitle = new System.Windows.Forms.Label();
+            this.lblRSVTitle = new System.Windows.Forms.Label();
+            this.lblRSVSection = new System.Windows.Forms.Label();
+            this.tlpRSVStats = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlRSVTotal = new System.Windows.Forms.Panel();
+            this.lblRSVTotalDescription = new System.Windows.Forms.Label();
+            this.lblRSVTotalValue = new System.Windows.Forms.Label();
+            this.lblRSVTotalTitle = new System.Windows.Forms.Label();
+            this.pnlRSVPending = new System.Windows.Forms.Panel();
+            this.lblRSVPendingDescription = new System.Windows.Forms.Label();
+            this.lblRSVPendingValue = new System.Windows.Forms.Label();
+            this.lblRSVPendingTitle = new System.Windows.Forms.Label();
+            this.pnlRSVConfirmed = new System.Windows.Forms.Panel();
+            this.lblRSVConfirmedDescription = new System.Windows.Forms.Label();
+            this.lblRSVConfirmedValue = new System.Windows.Forms.Label();
+            this.lblRSVConfirmedTitle = new System.Windows.Forms.Label();
+            this.pnlRSVCancelled = new System.Windows.Forms.Panel();
+            this.lblRSVCancelledDescription = new System.Windows.Forms.Label();
+            this.lblRSVCancelledValue = new System.Windows.Forms.Label();
+            this.lblRSVCancelledTitle = new System.Windows.Forms.Label();
+            this.pnlRSVRegistry = new System.Windows.Forms.Panel();
+            this.dgvReservations = new System.Windows.Forms.DataGridView();
+            this.colReservationID = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colApplicantName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colReservedPlot = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colReservedOn = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colExpirationDate = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colReservationStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colReservationActions = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.cmbReservationStatus = new System.Windows.Forms.ComboBox();
+            this.txtReservationSearch = new System.Windows.Forms.TextBox();
             this.pnlGraveClassificationPage = new System.Windows.Forms.Panel();
             this.tlpGCContent = new System.Windows.Forms.TableLayoutPanel();
             this.pnlGCHeader = new System.Windows.Forms.Panel();
@@ -85,52 +149,57 @@
             this.lblCLS001Status = new System.Windows.Forms.Label();
             this.lblCLS001Code = new System.Windows.Forms.Label();
             this.pnlCLS002 = new System.Windows.Forms.Panel();
+            this.btnCLS002Delete = new System.Windows.Forms.Button();
+            this.btnCLS002Edit = new System.Windows.Forms.Button();
+            this.btnCLS002View = new System.Windows.Forms.Button();
+            this.btnCLS002Legal = new System.Windows.Forms.Button();
+            this.lblCLS002Price = new System.Windows.Forms.Label();
+            this.lblCLS002PriceHeading = new System.Windows.Forms.Label();
+            this.pnlCLS002Deed = new System.Windows.Forms.Panel();
+            this.lblCLS002Trust = new System.Windows.Forms.Label();
+            this.lblCLS002Cadastral = new System.Windows.Forms.Label();
+            this.lblCLS002DeedTitle = new System.Windows.Forms.Label();
+            this.lblCLS002ViewDocument = new System.Windows.Forms.Label();
+            this.lblCLS002DeedHeading = new System.Windows.Forms.Label();
+            this.pnlCLS002Divider1 = new System.Windows.Forms.Panel();
+            this.lblCLS002InventoryValue = new System.Windows.Forms.Label();
+            this.lblCLS002InventoryLabel = new System.Windows.Forms.Label();
+            this.lblCLS002CapacityValue = new System.Windows.Forms.Label();
+            this.lblCLS002CapacityLabel = new System.Windows.Forms.Label();
+            this.lblCLS002DimensionsValue = new System.Windows.Forms.Label();
+            this.lblCLS002DimensionsLabel = new System.Windows.Forms.Label();
+            this.lblCLS002Description = new System.Windows.Forms.Label();
+            this.lblCLS002Title = new System.Windows.Forms.Label();
+            this.pnlCLS002Status = new System.Windows.Forms.Panel();
+            this.lblCLS002Status = new System.Windows.Forms.Label();
+            this.lblCLS002Code = new System.Windows.Forms.Label();
             this.pnlCLS003 = new System.Windows.Forms.Panel();
+            this.pnlCLS003Status = new System.Windows.Forms.Panel();
+            this.lblCLS003Status = new System.Windows.Forms.Label();
+            this.btnCLS003Delete = new System.Windows.Forms.Button();
+            this.btnCLS003Edit = new System.Windows.Forms.Button();
+            this.btnCLS003View = new System.Windows.Forms.Button();
+            this.btnCLS003Legal = new System.Windows.Forms.Button();
+            this.lblCLS003Price = new System.Windows.Forms.Label();
+            this.lblCLS003PriceHeading = new System.Windows.Forms.Label();
+            this.pnlCLS003Deed = new System.Windows.Forms.Panel();
+            this.lblCLS003Trust = new System.Windows.Forms.Label();
+            this.lblCLS003Cadastral = new System.Windows.Forms.Label();
+            this.lblCLS003DeedTitle = new System.Windows.Forms.Label();
+            this.lblCLS003ViewDocument = new System.Windows.Forms.Label();
+            this.lblCLS003DeedHeading = new System.Windows.Forms.Label();
+            this.pnlCLS003Divider1 = new System.Windows.Forms.Panel();
+            this.lblCLS003InventoryValue = new System.Windows.Forms.Label();
+            this.lblCLS003InventoryLabel = new System.Windows.Forms.Label();
+            this.lblCLS003CapacityValue = new System.Windows.Forms.Label();
+            this.lblCLS003CapacityLabel = new System.Windows.Forms.Label();
+            this.lblCLS003DimensionsValue = new System.Windows.Forms.Label();
+            this.lblCLS003DimensionsLabel = new System.Windows.Forms.Label();
+            this.lblCLS003Description = new System.Windows.Forms.Label();
+            this.lblCLS003Title = new System.Windows.Forms.Label();
+            this.lblCLS003Code = new System.Windows.Forms.Label();
             this.pnlCLS004 = new System.Windows.Forms.Panel();
             this.pnlCLS005 = new System.Windows.Forms.Panel();
-            this.tlpDashboard = new System.Windows.Forms.TableLayoutPanel();
-            this.pnlWelcome = new System.Windows.Forms.Panel();
-            this.lblWelcomeSubtitle = new System.Windows.Forms.Label();
-            this.lblWelcome = new System.Windows.Forms.Label();
-            this.lblSectionTitle = new System.Windows.Forms.Label();
-            this.tlpStats = new System.Windows.Forms.TableLayoutPanel();
-            this.pnlTransactions = new System.Windows.Forms.Panel();
-            this.lblTransactionsDescription = new System.Windows.Forms.Label();
-            this.lbltransactionValue = new System.Windows.Forms.Label();
-            this.pnlTransaction = new System.Windows.Forms.Label();
-            this.pnlReservations = new System.Windows.Forms.Panel();
-            this.lblReservationsDescription = new System.Windows.Forms.Label();
-            this.lblReservationValue = new System.Windows.Forms.Label();
-            this.pnlReservation = new System.Windows.Forms.Label();
-            this.pnlOccupiedPlots = new System.Windows.Forms.Panel();
-            this.lblOccupiedDescription = new System.Windows.Forms.Label();
-            this.lblTotalOccupeidPlotsValue = new System.Windows.Forms.Label();
-            this.lblOccupiedPlots = new System.Windows.Forms.Label();
-            this.pnlTotalPlots = new System.Windows.Forms.Panel();
-            this.lblTotalPlotsDescription = new System.Windows.Forms.Label();
-            this.lblTotalPlotsValue = new System.Windows.Forms.Label();
-            this.lblTotalPlotsTitle = new System.Windows.Forms.Label();
-            this.tlpLowerDashboard = new System.Windows.Forms.TableLayoutPanel();
-            this.pnlRecentRecords = new System.Windows.Forms.Panel();
-            this.dgvRecentRecords = new System.Windows.Forms.DataGridView();
-            this.colDate = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colName = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colType = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.colAction = new System.Windows.Forms.DataGridViewTextBoxColumn();
-            this.txtSearchRecords = new System.Windows.Forms.TextBox();
-            this.lblRecentSubtitle = new System.Windows.Forms.Label();
-            this.lblRecentTitle = new System.Windows.Forms.Label();
-            this.lblActivityLabel = new System.Windows.Forms.Label();
-            this.tlpRightColumn = new System.Windows.Forms.TableLayoutPanel();
-            this.pnlMemorialCard = new System.Windows.Forms.Panel();
-            this.tlpMemorialContent = new System.Windows.Forms.TableLayoutPanel();
-            this.picMemorial = new System.Windows.Forms.PictureBox();
-            this.pnlMemorialInfo = new System.Windows.Forms.Panel();
-            this.lblMemorialTime = new System.Windows.Forms.Label();
-            this.lblMemorialDate = new System.Windows.Forms.Label();
-            this.lblTodayLocation = new System.Windows.Forms.Label();
-            this.pnlQuickActions = new System.Windows.Forms.Panel();
             this.pnlBurialPlotsPage = new System.Windows.Forms.Panel();
             this.tlpBurialRoot = new System.Windows.Forms.TableLayoutPanel();
             this.pnlBPHeader = new System.Windows.Forms.Panel();
@@ -174,61 +243,80 @@
             this.colOccupant = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colDateRegistered = new System.Windows.Forms.DataGridViewTextBoxColumn();
             this.colActions = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.tlpDashboard = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlWelcome = new System.Windows.Forms.Panel();
+            this.lblWelcomeSubtitle = new System.Windows.Forms.Label();
+            this.lblWelcome = new System.Windows.Forms.Label();
+            this.lblSectionTitle = new System.Windows.Forms.Label();
+            this.tlpStats = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlTransactions = new System.Windows.Forms.Panel();
+            this.lblTransactionsDescription = new System.Windows.Forms.Label();
+            this.lbltransactionValue = new System.Windows.Forms.Label();
+            this.pnlTransaction = new System.Windows.Forms.Label();
+            this.pnlReservations = new System.Windows.Forms.Panel();
+            this.lblReservationsDescription = new System.Windows.Forms.Label();
+            this.lblReservationValue = new System.Windows.Forms.Label();
+            this.pnlReservation = new System.Windows.Forms.Label();
+            this.pnlOccupiedPlots = new System.Windows.Forms.Panel();
+            this.lblOccupiedDescription = new System.Windows.Forms.Label();
+            this.lblTotalOccupeidPlotsValue = new System.Windows.Forms.Label();
+            this.lblOccupiedPlots = new System.Windows.Forms.Label();
+            this.pnlTotalPlots = new System.Windows.Forms.Panel();
+            this.lblTotalPlotsDescription = new System.Windows.Forms.Label();
+            this.lblTotalPlotsValue = new System.Windows.Forms.Label();
+            this.lblTotalPlotsTitle = new System.Windows.Forms.Label();
+            this.tlpLowerDashboard = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlRecentRecords = new System.Windows.Forms.Panel();
+            this.dgvRecentRecords = new System.Windows.Forms.DataGridView();
+            this.colDate = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colName = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colType = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colAction = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.txtSearchRecords = new System.Windows.Forms.TextBox();
+            this.lblRecentSubtitle = new System.Windows.Forms.Label();
+            this.lblRecentTitle = new System.Windows.Forms.Label();
+            this.lblActivityLabel = new System.Windows.Forms.Label();
+            this.tlpRightColumn = new System.Windows.Forms.TableLayoutPanel();
+            this.pnlMemorialCard = new System.Windows.Forms.Panel();
+            this.tlpMemorialContent = new System.Windows.Forms.TableLayoutPanel();
+            this.picMemorial = new System.Windows.Forms.PictureBox();
+            this.pnlMemorialInfo = new System.Windows.Forms.Panel();
+            this.lblMemorialTime = new System.Windows.Forms.Label();
+            this.lblMemorialDate = new System.Windows.Forms.Label();
+            this.lblTodayLocation = new System.Windows.Forms.Label();
+            this.pnlQuickActions = new System.Windows.Forms.Panel();
             this.pnlFooter = new System.Windows.Forms.Panel();
             this.lblFooter = new System.Windows.Forms.Label();
-            this.lblCLS002InventoryValue = new System.Windows.Forms.Label();
-            this.lblCLS002InventoryLabel = new System.Windows.Forms.Label();
-            this.lblCLS002CapacityValue = new System.Windows.Forms.Label();
-            this.lblCLS002CapacityLabel = new System.Windows.Forms.Label();
-            this.lblCLS002DimensionsValue = new System.Windows.Forms.Label();
-            this.lblCLS002DimensionsLabel = new System.Windows.Forms.Label();
-            this.lblCLS002Description = new System.Windows.Forms.Label();
-            this.lblCLS002Title = new System.Windows.Forms.Label();
-            this.pnlCLS002Status = new System.Windows.Forms.Panel();
-            this.lblCLS002Status = new System.Windows.Forms.Label();
-            this.lblCLS002Code = new System.Windows.Forms.Label();
-            this.pnlCLS002Divider1 = new System.Windows.Forms.Panel();
-            this.pnlCLS002Deed = new System.Windows.Forms.Panel();
-            this.lblCLS002Trust = new System.Windows.Forms.Label();
-            this.lblCLS002Cadastral = new System.Windows.Forms.Label();
-            this.lblCLS002DeedTitle = new System.Windows.Forms.Label();
-            this.lblCLS002ViewDocument = new System.Windows.Forms.Label();
-            this.lblCLS002DeedHeading = new System.Windows.Forms.Label();
-            this.btnCLS002Delete = new System.Windows.Forms.Button();
-            this.btnCLS002Edit = new System.Windows.Forms.Button();
-            this.btnCLS002View = new System.Windows.Forms.Button();
-            this.btnCLS002Legal = new System.Windows.Forms.Button();
-            this.lblCLS002Price = new System.Windows.Forms.Label();
-            this.lblCLS002PriceHeading = new System.Windows.Forms.Label();
-            this.btnCLS003Delete = new System.Windows.Forms.Button();
-            this.btnCLS003Edit = new System.Windows.Forms.Button();
-            this.btnCLS003View = new System.Windows.Forms.Button();
-            this.btnCLS003Legal = new System.Windows.Forms.Button();
-            this.lblCLS003Price = new System.Windows.Forms.Label();
-            this.lblCLS003PriceHeading = new System.Windows.Forms.Label();
-            this.pnlCLS003Deed = new System.Windows.Forms.Panel();
-            this.lblCLS003Trust = new System.Windows.Forms.Label();
-            this.lblCLS003Cadastral = new System.Windows.Forms.Label();
-            this.lblCLS003DeedTitle = new System.Windows.Forms.Label();
-            this.lblCLS003ViewDocument = new System.Windows.Forms.Label();
-            this.lblCLS003DeedHeading = new System.Windows.Forms.Label();
-            this.pnlCLS003Divider1 = new System.Windows.Forms.Panel();
-            this.lblCLS003InventoryValue = new System.Windows.Forms.Label();
-            this.lblCLS003InventoryLabel = new System.Windows.Forms.Label();
-            this.lblCLS003CapacityValue = new System.Windows.Forms.Label();
-            this.lblCLS003CapacityLabel = new System.Windows.Forms.Label();
-            this.lblCLS003DimensionsValue = new System.Windows.Forms.Label();
-            this.lblCLS003DimensionsLabel = new System.Windows.Forms.Label();
-            this.lblCLS003Description = new System.Windows.Forms.Label();
-            this.lblCLS003Title = new System.Windows.Forms.Label();
-            this.lblCLS003Code = new System.Windows.Forms.Label();
-            this.pnlCLS003Status = new System.Windows.Forms.Panel();
-            this.lblCLS003Status = new System.Windows.Forms.Label();
+            this.pnlFAMSearchFilter = new System.Windows.Forms.Panel();
+            this.txtFamilySearch = new System.Windows.Forms.TextBox();
+            this.cmbFAMDeedStatus = new System.Windows.Forms.ComboBox();
+            this.dgvFamiliesOwnership = new System.Windows.Forms.DataGridView();
             this.tlpRoot.SuspendLayout();
             this.pnlHeader.SuspendLayout();
             this.tlpWorkspace.SuspendLayout();
             this.pnlSidebar.SuspendLayout();
             this.pnlDashboard.SuspendLayout();
+            this.pnlFamiliesOwnershipPage.SuspendLayout();
+            this.tlpFamiliesRoot.SuspendLayout();
+            this.pnlFAMHeader.SuspendLayout();
+            this.tlpFAMStats.SuspendLayout();
+            this.pnlFAMTotal.SuspendLayout();
+            this.pnlFAMDeedHolders.SuspendLayout();
+            this.pnlFAMLinkedPlots.SuspendLayout();
+            this.pnlFAMLegalDeeds.SuspendLayout();
+            this.pnlFAMRegistry.SuspendLayout();
+            this.tlpFAMRegistryContent.SuspendLayout();
+            this.pnlReservationsPage.SuspendLayout();
+            this.tlpReservationsRoot.SuspendLayout();
+            this.pnlRSVHeader.SuspendLayout();
+            this.tlpRSVStats.SuspendLayout();
+            this.pnlRSVTotal.SuspendLayout();
+            this.pnlRSVPending.SuspendLayout();
+            this.pnlRSVConfirmed.SuspendLayout();
+            this.pnlRSVCancelled.SuspendLayout();
+            this.pnlRSVRegistry.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvReservations)).BeginInit();
             this.pnlGraveClassificationPage.SuspendLayout();
             this.tlpGCContent.SuspendLayout();
             this.pnlGCHeader.SuspendLayout();
@@ -238,7 +326,22 @@
             this.pnlCLS001Deed.SuspendLayout();
             this.pnlCLS001Status.SuspendLayout();
             this.pnlCLS002.SuspendLayout();
+            this.pnlCLS002Deed.SuspendLayout();
+            this.pnlCLS002Status.SuspendLayout();
             this.pnlCLS003.SuspendLayout();
+            this.pnlCLS003Status.SuspendLayout();
+            this.pnlCLS003Deed.SuspendLayout();
+            this.pnlBurialPlotsPage.SuspendLayout();
+            this.tlpBurialRoot.SuspendLayout();
+            this.pnlBPHeader.SuspendLayout();
+            this.tlpBPStats.SuspendLayout();
+            this.pnlBPTotal.SuspendLayout();
+            this.pnlBPAvailable.SuspendLayout();
+            this.pnlBPOccupied.SuspendLayout();
+            this.pnlBPReserved.SuspendLayout();
+            this.pnlBPFilters.SuspendLayout();
+            this.pnlBPRegistry.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvBurialPlots)).BeginInit();
             this.tlpDashboard.SuspendLayout();
             this.pnlWelcome.SuspendLayout();
             this.tlpStats.SuspendLayout();
@@ -254,22 +357,9 @@
             this.tlpMemorialContent.SuspendLayout();
             ((System.ComponentModel.ISupportInitialize)(this.picMemorial)).BeginInit();
             this.pnlMemorialInfo.SuspendLayout();
-            this.pnlBurialPlotsPage.SuspendLayout();
-            this.tlpBurialRoot.SuspendLayout();
-            this.pnlBPHeader.SuspendLayout();
-            this.tlpBPStats.SuspendLayout();
-            this.pnlBPTotal.SuspendLayout();
-            this.pnlBPAvailable.SuspendLayout();
-            this.pnlBPOccupied.SuspendLayout();
-            this.pnlBPReserved.SuspendLayout();
-            this.pnlBPFilters.SuspendLayout();
-            this.pnlBPRegistry.SuspendLayout();
-            ((System.ComponentModel.ISupportInitialize)(this.dgvBurialPlots)).BeginInit();
             this.pnlFooter.SuspendLayout();
-            this.pnlCLS002Status.SuspendLayout();
-            this.pnlCLS002Deed.SuspendLayout();
-            this.pnlCLS003Deed.SuspendLayout();
-            this.pnlCLS003Status.SuspendLayout();
+            this.pnlFAMSearchFilter.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvFamiliesOwnership)).BeginInit();
             this.SuspendLayout();
             // 
             // tlpRoot
@@ -440,6 +530,7 @@
             this.btnFamilies.Text = "Families && Ownership";
             this.btnFamilies.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnFamilies.UseVisualStyleBackColor = false;
+            this.btnFamilies.Click += new System.EventHandler(this.btnFamilies_Click);
             // 
             // btnReservations
             // 
@@ -456,6 +547,7 @@
             this.btnReservations.Text = "Reservations";
             this.btnReservations.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnReservations.UseVisualStyleBackColor = false;
+            this.btnReservations.Click += new System.EventHandler(this.btnReservations_Click);
             // 
             // btnClassification
             // 
@@ -493,7 +585,7 @@
             // 
             // btnDashboard
             // 
-            this.btnDashboard.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(134)))), ((int)(((byte)(117)))));
+            this.btnDashboard.BackColor = System.Drawing.Color.Transparent;
             this.btnDashboard.Cursor = System.Windows.Forms.Cursors.Hand;
             this.btnDashboard.FlatAppearance.BorderSize = 0;
             this.btnDashboard.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
@@ -510,6 +602,8 @@
             // 
             // pnlDashboard
             // 
+            this.pnlDashboard.Controls.Add(this.pnlFamiliesOwnershipPage);
+            this.pnlDashboard.Controls.Add(this.pnlReservationsPage);
             this.pnlDashboard.Controls.Add(this.pnlGraveClassificationPage);
             this.pnlDashboard.Controls.Add(this.pnlBurialPlotsPage);
             this.pnlDashboard.Controls.Add(this.tlpDashboard);
@@ -521,6 +615,749 @@
             this.pnlDashboard.Size = new System.Drawing.Size(1734, 662);
             this.pnlDashboard.TabIndex = 1;
             this.pnlDashboard.Visible = false;
+            // 
+            // pnlFamiliesOwnershipPage
+            // 
+            this.pnlFamiliesOwnershipPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(246)))), ((int)(((byte)(243)))), ((int)(((byte)(234)))));
+            this.pnlFamiliesOwnershipPage.Controls.Add(this.tlpFamiliesRoot);
+            this.pnlFamiliesOwnershipPage.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlFamiliesOwnershipPage.Location = new System.Drawing.Point(16, 16);
+            this.pnlFamiliesOwnershipPage.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlFamiliesOwnershipPage.Name = "pnlFamiliesOwnershipPage";
+            this.pnlFamiliesOwnershipPage.Padding = new System.Windows.Forms.Padding(20);
+            this.pnlFamiliesOwnershipPage.Size = new System.Drawing.Size(1702, 630);
+            this.pnlFamiliesOwnershipPage.TabIndex = 4;
+            this.pnlFamiliesOwnershipPage.Visible = false;
+            // 
+            // tlpFamiliesRoot
+            // 
+            this.tlpFamiliesRoot.ColumnCount = 1;
+            this.tlpFamiliesRoot.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpFamiliesRoot.Controls.Add(this.pnlFAMHeader, 0, 0);
+            this.tlpFamiliesRoot.Controls.Add(this.tlpFAMStats, 0, 1);
+            this.tlpFamiliesRoot.Controls.Add(this.pnlFAMRegistry, 0, 2);
+            this.tlpFamiliesRoot.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpFamiliesRoot.Location = new System.Drawing.Point(20, 20);
+            this.tlpFamiliesRoot.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpFamiliesRoot.Name = "tlpFamiliesRoot";
+            this.tlpFamiliesRoot.RowCount = 3;
+            this.tlpFamiliesRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 150F));
+            this.tlpFamiliesRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 190F));
+            this.tlpFamiliesRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpFamiliesRoot.Size = new System.Drawing.Size(1662, 590);
+            this.tlpFamiliesRoot.TabIndex = 0;
+            // 
+            // pnlFAMHeader
+            // 
+            this.pnlFAMHeader.Controls.Add(this.btnAddFamily);
+            this.pnlFAMHeader.Controls.Add(this.lblFAMSubtitle);
+            this.pnlFAMHeader.Controls.Add(this.lblFAMTitle);
+            this.pnlFAMHeader.Controls.Add(this.lblFAMSection);
+            this.pnlFAMHeader.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlFAMHeader.Location = new System.Drawing.Point(0, 0);
+            this.pnlFAMHeader.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlFAMHeader.Name = "pnlFAMHeader";
+            this.pnlFAMHeader.Size = new System.Drawing.Size(1662, 150);
+            this.pnlFAMHeader.TabIndex = 0;
+            // 
+            // btnAddFamily
+            // 
+            this.btnAddFamily.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAddFamily.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(65)))), ((int)(((byte)(47)))));
+            this.btnAddFamily.FlatAppearance.BorderSize = 0;
+            this.btnAddFamily.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAddFamily.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAddFamily.ForeColor = System.Drawing.Color.White;
+            this.btnAddFamily.Location = new System.Drawing.Point(1300, 45);
+            this.btnAddFamily.Name = "btnAddFamily";
+            this.btnAddFamily.Size = new System.Drawing.Size(285, 50);
+            this.btnAddFamily.TabIndex = 3;
+            this.btnAddFamily.Text = "+ Add Family && Land Title";
+            this.btnAddFamily.UseVisualStyleBackColor = false;
+            // 
+            // lblFAMSubtitle
+            // 
+            this.lblFAMSubtitle.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblFAMSubtitle.Location = new System.Drawing.Point(0, 96);
+            this.lblFAMSubtitle.Name = "lblFAMSubtitle";
+            this.lblFAMSubtitle.Size = new System.Drawing.Size(900, 25);
+            this.lblFAMSubtitle.TabIndex = 2;
+            this.lblFAMSubtitle.Text = "Manage land ownership titles, Transfer Certificates of Title (TCT), cadastral sur" +
+    "vey plans, and family dossiers.";
+            // 
+            // lblFAMTitle
+            // 
+            this.lblFAMTitle.Font = new System.Drawing.Font("Georgia", 31.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblFAMTitle.Location = new System.Drawing.Point(0, 30);
+            this.lblFAMTitle.Name = "lblFAMTitle";
+            this.lblFAMTitle.Size = new System.Drawing.Size(700, 62);
+            this.lblFAMTitle.TabIndex = 1;
+            this.lblFAMTitle.Text = "Families && Ownership";
+            // 
+            // lblFAMSection
+            // 
+            this.lblFAMSection.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMSection.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(105)))), ((int)(((byte)(82)))));
+            this.lblFAMSection.Location = new System.Drawing.Point(5, 5);
+            this.lblFAMSection.Name = "lblFAMSection";
+            this.lblFAMSection.Size = new System.Drawing.Size(500, 22);
+            this.lblFAMSection.TabIndex = 0;
+            this.lblFAMSection.Text = "— OWNERSHIP && LAND TITLE REGISTRY";
+            // 
+            // tlpFAMStats
+            // 
+            this.tlpFAMStats.ColumnCount = 4;
+            this.tlpFAMStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpFAMStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpFAMStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpFAMStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpFAMStats.Controls.Add(this.pnlFAMTotal, 0, 0);
+            this.tlpFAMStats.Controls.Add(this.pnlFAMDeedHolders, 1, 0);
+            this.tlpFAMStats.Controls.Add(this.pnlFAMLinkedPlots, 2, 0);
+            this.tlpFAMStats.Controls.Add(this.pnlFAMLegalDeeds, 3, 0);
+            this.tlpFAMStats.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpFAMStats.Location = new System.Drawing.Point(0, 150);
+            this.tlpFAMStats.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpFAMStats.Name = "tlpFAMStats";
+            this.tlpFAMStats.RowCount = 1;
+            this.tlpFAMStats.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpFAMStats.Size = new System.Drawing.Size(1662, 190);
+            this.tlpFAMStats.TabIndex = 1;
+            // 
+            // pnlFAMTotal
+            // 
+            this.pnlFAMTotal.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlFAMTotal.Controls.Add(this.lblFAMTotalDescription);
+            this.pnlFAMTotal.Controls.Add(this.lblFAMTotalValue);
+            this.pnlFAMTotal.Controls.Add(this.lblFAMTotalTitle);
+            this.pnlFAMTotal.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlFAMTotal.Location = new System.Drawing.Point(8, 8);
+            this.pnlFAMTotal.Margin = new System.Windows.Forms.Padding(8);
+            this.pnlFAMTotal.Name = "pnlFAMTotal";
+            this.pnlFAMTotal.Padding = new System.Windows.Forms.Padding(20);
+            this.pnlFAMTotal.Size = new System.Drawing.Size(399, 174);
+            this.pnlFAMTotal.TabIndex = 0;
+            // 
+            // lblFAMTotalDescription
+            // 
+            this.lblFAMTotalDescription.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMTotalDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblFAMTotalDescription.Location = new System.Drawing.Point(10, 112);
+            this.lblFAMTotalDescription.Name = "lblFAMTotalDescription";
+            this.lblFAMTotalDescription.Size = new System.Drawing.Size(280, 24);
+            this.lblFAMTotalDescription.TabIndex = 2;
+            this.lblFAMTotalDescription.Text = "Registered family accounts";
+            // 
+            // lblFAMTotalValue
+            // 
+            this.lblFAMTotalValue.Font = new System.Drawing.Font("Georgia", 25.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMTotalValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblFAMTotalValue.Location = new System.Drawing.Point(10, 54);
+            this.lblFAMTotalValue.Name = "lblFAMTotalValue";
+            this.lblFAMTotalValue.Size = new System.Drawing.Size(150, 48);
+            this.lblFAMTotalValue.TabIndex = 1;
+            this.lblFAMTotalValue.Text = "0";
+            // 
+            // lblFAMTotalTitle
+            // 
+            this.lblFAMTotalTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMTotalTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(67)))), ((int)(((byte)(78)))), ((int)(((byte)(70)))));
+            this.lblFAMTotalTitle.Location = new System.Drawing.Point(10, 12);
+            this.lblFAMTotalTitle.Name = "lblFAMTotalTitle";
+            this.lblFAMTotalTitle.Size = new System.Drawing.Size(280, 24);
+            this.lblFAMTotalTitle.TabIndex = 0;
+            this.lblFAMTotalTitle.Text = "TOTAL FAMILIES";
+            // 
+            // pnlFAMDeedHolders
+            // 
+            this.pnlFAMDeedHolders.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlFAMDeedHolders.Controls.Add(this.lblFAMDeedDescription);
+            this.pnlFAMDeedHolders.Controls.Add(this.lblFAMDeedValue);
+            this.pnlFAMDeedHolders.Controls.Add(this.lblFAMDeedTitle);
+            this.pnlFAMDeedHolders.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlFAMDeedHolders.Location = new System.Drawing.Point(423, 8);
+            this.pnlFAMDeedHolders.Margin = new System.Windows.Forms.Padding(8);
+            this.pnlFAMDeedHolders.Name = "pnlFAMDeedHolders";
+            this.pnlFAMDeedHolders.Padding = new System.Windows.Forms.Padding(20);
+            this.pnlFAMDeedHolders.Size = new System.Drawing.Size(399, 174);
+            this.pnlFAMDeedHolders.TabIndex = 1;
+            // 
+            // lblFAMDeedDescription
+            // 
+            this.lblFAMDeedDescription.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMDeedDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblFAMDeedDescription.Location = new System.Drawing.Point(10, 112);
+            this.lblFAMDeedDescription.Name = "lblFAMDeedDescription";
+            this.lblFAMDeedDescription.Size = new System.Drawing.Size(280, 24);
+            this.lblFAMDeedDescription.TabIndex = 2;
+            this.lblFAMDeedDescription.Text = "Verified land title signatories";
+            // 
+            // lblFAMDeedValue
+            // 
+            this.lblFAMDeedValue.Font = new System.Drawing.Font("Georgia", 25.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMDeedValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblFAMDeedValue.Location = new System.Drawing.Point(10, 54);
+            this.lblFAMDeedValue.Name = "lblFAMDeedValue";
+            this.lblFAMDeedValue.Size = new System.Drawing.Size(150, 48);
+            this.lblFAMDeedValue.TabIndex = 1;
+            this.lblFAMDeedValue.Text = "0";
+            // 
+            // lblFAMDeedTitle
+            // 
+            this.lblFAMDeedTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMDeedTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(67)))), ((int)(((byte)(78)))), ((int)(((byte)(70)))));
+            this.lblFAMDeedTitle.Location = new System.Drawing.Point(10, 12);
+            this.lblFAMDeedTitle.Name = "lblFAMDeedTitle";
+            this.lblFAMDeedTitle.Size = new System.Drawing.Size(280, 24);
+            this.lblFAMDeedTitle.TabIndex = 0;
+            this.lblFAMDeedTitle.Text = "TITLE DEED HOLDERS";
+            // 
+            // pnlFAMLinkedPlots
+            // 
+            this.pnlFAMLinkedPlots.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlFAMLinkedPlots.Controls.Add(this.lblFAMPlotsDescription);
+            this.pnlFAMLinkedPlots.Controls.Add(this.lblFAMPlotsValue);
+            this.pnlFAMLinkedPlots.Controls.Add(this.lblFAMPlotsTitle);
+            this.pnlFAMLinkedPlots.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlFAMLinkedPlots.Location = new System.Drawing.Point(838, 8);
+            this.pnlFAMLinkedPlots.Margin = new System.Windows.Forms.Padding(8);
+            this.pnlFAMLinkedPlots.Name = "pnlFAMLinkedPlots";
+            this.pnlFAMLinkedPlots.Padding = new System.Windows.Forms.Padding(20);
+            this.pnlFAMLinkedPlots.Size = new System.Drawing.Size(399, 174);
+            this.pnlFAMLinkedPlots.TabIndex = 2;
+            // 
+            // lblFAMPlotsDescription
+            // 
+            this.lblFAMPlotsDescription.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMPlotsDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblFAMPlotsDescription.Location = new System.Drawing.Point(10, 112);
+            this.lblFAMPlotsDescription.Name = "lblFAMPlotsDescription";
+            this.lblFAMPlotsDescription.Size = new System.Drawing.Size(280, 24);
+            this.lblFAMPlotsDescription.TabIndex = 2;
+            this.lblFAMPlotsDescription.Text = "Cadastral surveyed parcels";
+            // 
+            // lblFAMPlotsValue
+            // 
+            this.lblFAMPlotsValue.Font = new System.Drawing.Font("Georgia", 25.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMPlotsValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblFAMPlotsValue.Location = new System.Drawing.Point(10, 54);
+            this.lblFAMPlotsValue.Name = "lblFAMPlotsValue";
+            this.lblFAMPlotsValue.Size = new System.Drawing.Size(150, 48);
+            this.lblFAMPlotsValue.TabIndex = 1;
+            this.lblFAMPlotsValue.Text = "0";
+            // 
+            // lblFAMPlotsTitle
+            // 
+            this.lblFAMPlotsTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMPlotsTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(67)))), ((int)(((byte)(78)))), ((int)(((byte)(70)))));
+            this.lblFAMPlotsTitle.Location = new System.Drawing.Point(10, 12);
+            this.lblFAMPlotsTitle.Name = "lblFAMPlotsTitle";
+            this.lblFAMPlotsTitle.Size = new System.Drawing.Size(280, 24);
+            this.lblFAMPlotsTitle.TabIndex = 0;
+            this.lblFAMPlotsTitle.Text = "LINKED LAND PLOTS";
+            // 
+            // pnlFAMLegalDeeds
+            // 
+            this.pnlFAMLegalDeeds.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlFAMLegalDeeds.Controls.Add(this.lblFAMLegalDescription);
+            this.pnlFAMLegalDeeds.Controls.Add(this.lblFAMLegalValue);
+            this.pnlFAMLegalDeeds.Controls.Add(this.lblFAMLegalTitle);
+            this.pnlFAMLegalDeeds.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlFAMLegalDeeds.Location = new System.Drawing.Point(1253, 8);
+            this.pnlFAMLegalDeeds.Margin = new System.Windows.Forms.Padding(8);
+            this.pnlFAMLegalDeeds.Name = "pnlFAMLegalDeeds";
+            this.pnlFAMLegalDeeds.Padding = new System.Windows.Forms.Padding(20);
+            this.pnlFAMLegalDeeds.Size = new System.Drawing.Size(401, 174);
+            this.pnlFAMLegalDeeds.TabIndex = 3;
+            // 
+            // lblFAMLegalDescription
+            // 
+            this.lblFAMLegalDescription.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMLegalDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblFAMLegalDescription.Location = new System.Drawing.Point(10, 112);
+            this.lblFAMLegalDescription.Name = "lblFAMLegalDescription";
+            this.lblFAMLegalDescription.Size = new System.Drawing.Size(280, 24);
+            this.lblFAMLegalDescription.TabIndex = 2;
+            this.lblFAMLegalDescription.Text = "LRA certified titles & deeds";
+            // 
+            // lblFAMLegalValue
+            // 
+            this.lblFAMLegalValue.Font = new System.Drawing.Font("Georgia", 25.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMLegalValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblFAMLegalValue.Location = new System.Drawing.Point(10, 54);
+            this.lblFAMLegalValue.Name = "lblFAMLegalValue";
+            this.lblFAMLegalValue.Size = new System.Drawing.Size(150, 48);
+            this.lblFAMLegalValue.TabIndex = 1;
+            this.lblFAMLegalValue.Text = "0";
+            // 
+            // lblFAMLegalTitle
+            // 
+            this.lblFAMLegalTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblFAMLegalTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(67)))), ((int)(((byte)(78)))), ((int)(((byte)(70)))));
+            this.lblFAMLegalTitle.Location = new System.Drawing.Point(10, 12);
+            this.lblFAMLegalTitle.Name = "lblFAMLegalTitle";
+            this.lblFAMLegalTitle.Size = new System.Drawing.Size(280, 24);
+            this.lblFAMLegalTitle.TabIndex = 0;
+            this.lblFAMLegalTitle.Text = "LEGAL DEEDS ON FILE";
+            // 
+            // pnlFAMRegistry
+            // 
+            this.pnlFAMRegistry.Controls.Add(this.tlpFAMRegistryContent);
+            this.pnlFAMRegistry.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlFAMRegistry.Location = new System.Drawing.Point(0, 348);
+            this.pnlFAMRegistry.Margin = new System.Windows.Forms.Padding(0, 8, 0, 0);
+            this.pnlFAMRegistry.Name = "pnlFAMRegistry";
+            this.pnlFAMRegistry.Padding = new System.Windows.Forms.Padding(30, 20, 30, 10);
+            this.pnlFAMRegistry.Size = new System.Drawing.Size(1662, 242);
+            this.pnlFAMRegistry.TabIndex = 2;
+            // 
+            // tlpFAMRegistryContent
+            // 
+            this.tlpFAMRegistryContent.ColumnCount = 1;
+            this.tlpFAMRegistryContent.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpFAMRegistryContent.Controls.Add(this.pnlFAMSearchFilter, 0, 0);
+            this.tlpFAMRegistryContent.Controls.Add(this.dgvFamiliesOwnership, 0, 1);
+            this.tlpFAMRegistryContent.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpFAMRegistryContent.Location = new System.Drawing.Point(30, 20);
+            this.tlpFAMRegistryContent.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpFAMRegistryContent.Name = "tlpFAMRegistryContent";
+            this.tlpFAMRegistryContent.RowCount = 2;
+            this.tlpFAMRegistryContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 62F));
+            this.tlpFAMRegistryContent.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpFAMRegistryContent.Size = new System.Drawing.Size(1602, 212);
+            this.tlpFAMRegistryContent.TabIndex = 0;
+            // 
+            // pnlReservationsPage
+            // 
+            this.pnlReservationsPage.AutoScroll = true;
+            this.pnlReservationsPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(246)))), ((int)(((byte)(243)))), ((int)(((byte)(234)))));
+            this.pnlReservationsPage.Controls.Add(this.tlpReservationsRoot);
+            this.pnlReservationsPage.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlReservationsPage.Location = new System.Drawing.Point(16, 16);
+            this.pnlReservationsPage.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlReservationsPage.Name = "pnlReservationsPage";
+            this.pnlReservationsPage.Padding = new System.Windows.Forms.Padding(20);
+            this.pnlReservationsPage.Size = new System.Drawing.Size(1702, 630);
+            this.pnlReservationsPage.TabIndex = 3;
+            this.pnlReservationsPage.Visible = false;
+            // 
+            // tlpReservationsRoot
+            // 
+            this.tlpReservationsRoot.ColumnCount = 1;
+            this.tlpReservationsRoot.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpReservationsRoot.Controls.Add(this.pnlRSVHeader, 0, 0);
+            this.tlpReservationsRoot.Controls.Add(this.tlpRSVStats, 0, 1);
+            this.tlpReservationsRoot.Controls.Add(this.pnlRSVRegistry, 0, 2);
+            this.tlpReservationsRoot.Dock = System.Windows.Forms.DockStyle.Top;
+            this.tlpReservationsRoot.Location = new System.Drawing.Point(20, 20);
+            this.tlpReservationsRoot.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpReservationsRoot.Name = "tlpReservationsRoot";
+            this.tlpReservationsRoot.RowCount = 3;
+            this.tlpReservationsRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 135F));
+            this.tlpReservationsRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 190F));
+            this.tlpReservationsRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 540F));
+            this.tlpReservationsRoot.Size = new System.Drawing.Size(1641, 865);
+            this.tlpReservationsRoot.TabIndex = 0;
+            // 
+            // pnlRSVHeader
+            // 
+            this.pnlRSVHeader.Controls.Add(this.btnAddReservation);
+            this.pnlRSVHeader.Controls.Add(this.lblRSVSubtitle);
+            this.pnlRSVHeader.Controls.Add(this.lblRSVTitle);
+            this.pnlRSVHeader.Controls.Add(this.lblRSVSection);
+            this.pnlRSVHeader.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlRSVHeader.Location = new System.Drawing.Point(0, 0);
+            this.pnlRSVHeader.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlRSVHeader.Name = "pnlRSVHeader";
+            this.pnlRSVHeader.Size = new System.Drawing.Size(1641, 135);
+            this.pnlRSVHeader.TabIndex = 0;
+            // 
+            // btnAddReservation
+            // 
+            this.btnAddReservation.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAddReservation.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(65)))), ((int)(((byte)(47)))));
+            this.btnAddReservation.FlatAppearance.BorderSize = 0;
+            this.btnAddReservation.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAddReservation.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAddReservation.ForeColor = System.Drawing.Color.White;
+            this.btnAddReservation.Location = new System.Drawing.Point(1300, 33);
+            this.btnAddReservation.Name = "btnAddReservation";
+            this.btnAddReservation.Size = new System.Drawing.Size(228, 50);
+            this.btnAddReservation.TabIndex = 3;
+            this.btnAddReservation.Text = "+  Add Reservation";
+            this.btnAddReservation.UseVisualStyleBackColor = false;
+            // 
+            // lblRSVSubtitle
+            // 
+            this.lblRSVSubtitle.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblRSVSubtitle.Location = new System.Drawing.Point(0, 86);
+            this.lblRSVSubtitle.Name = "lblRSVSubtitle";
+            this.lblRSVSubtitle.Size = new System.Drawing.Size(850, 25);
+            this.lblRSVSubtitle.TabIndex = 2;
+            this.lblRSVSubtitle.Text = "Monitor plot reservations, track expiration dates, verify holding deposits, and c" +
+    "onfirm deeds.";
+            // 
+            // lblRSVTitle
+            // 
+            this.lblRSVTitle.Font = new System.Drawing.Font("Georgia", 31.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblRSVTitle.Location = new System.Drawing.Point(0, 28);
+            this.lblRSVTitle.Name = "lblRSVTitle";
+            this.lblRSVTitle.Size = new System.Drawing.Size(450, 55);
+            this.lblRSVTitle.TabIndex = 1;
+            this.lblRSVTitle.Text = "Reservations";
+            // 
+            // lblRSVSection
+            // 
+            this.lblRSVSection.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVSection.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(50)))), ((int)(((byte)(105)))), ((int)(((byte)(82)))));
+            this.lblRSVSection.Location = new System.Drawing.Point(0, 5);
+            this.lblRSVSection.Name = "lblRSVSection";
+            this.lblRSVSection.Size = new System.Drawing.Size(300, 20);
+            this.lblRSVSection.TabIndex = 0;
+            this.lblRSVSection.Text = "— BOOKING && HOLD DESK";
+            // 
+            // tlpRSVStats
+            // 
+            this.tlpRSVStats.ColumnCount = 4;
+            this.tlpRSVStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpRSVStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpRSVStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpRSVStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpRSVStats.Controls.Add(this.pnlRSVTotal, 0, 0);
+            this.tlpRSVStats.Controls.Add(this.pnlRSVPending, 1, 0);
+            this.tlpRSVStats.Controls.Add(this.pnlRSVConfirmed, 2, 0);
+            this.tlpRSVStats.Controls.Add(this.pnlRSVCancelled, 3, 0);
+            this.tlpRSVStats.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpRSVStats.Location = new System.Drawing.Point(0, 135);
+            this.tlpRSVStats.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpRSVStats.Name = "tlpRSVStats";
+            this.tlpRSVStats.RowCount = 1;
+            this.tlpRSVStats.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpRSVStats.Size = new System.Drawing.Size(1641, 190);
+            this.tlpRSVStats.TabIndex = 1;
+            // 
+            // pnlRSVTotal
+            // 
+            this.pnlRSVTotal.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlRSVTotal.Controls.Add(this.lblRSVTotalDescription);
+            this.pnlRSVTotal.Controls.Add(this.lblRSVTotalValue);
+            this.pnlRSVTotal.Controls.Add(this.lblRSVTotalTitle);
+            this.pnlRSVTotal.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlRSVTotal.Location = new System.Drawing.Point(8, 8);
+            this.pnlRSVTotal.Margin = new System.Windows.Forms.Padding(8);
+            this.pnlRSVTotal.Name = "pnlRSVTotal";
+            this.pnlRSVTotal.Padding = new System.Windows.Forms.Padding(20);
+            this.pnlRSVTotal.Size = new System.Drawing.Size(394, 174);
+            this.pnlRSVTotal.TabIndex = 0;
+            // 
+            // lblRSVTotalDescription
+            // 
+            this.lblRSVTotalDescription.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVTotalDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblRSVTotalDescription.Location = new System.Drawing.Point(20, 123);
+            this.lblRSVTotalDescription.Name = "lblRSVTotalDescription";
+            this.lblRSVTotalDescription.Size = new System.Drawing.Size(260, 24);
+            this.lblRSVTotalDescription.TabIndex = 2;
+            this.lblRSVTotalDescription.Text = "Active, pending && completed";
+            // 
+            // lblRSVTotalValue
+            // 
+            this.lblRSVTotalValue.Font = new System.Drawing.Font("Georgia", 25.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVTotalValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblRSVTotalValue.Location = new System.Drawing.Point(20, 63);
+            this.lblRSVTotalValue.Name = "lblRSVTotalValue";
+            this.lblRSVTotalValue.Size = new System.Drawing.Size(150, 48);
+            this.lblRSVTotalValue.TabIndex = 1;
+            this.lblRSVTotalValue.Text = "0";
+            // 
+            // lblRSVTotalTitle
+            // 
+            this.lblRSVTotalTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVTotalTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(67)))), ((int)(((byte)(78)))), ((int)(((byte)(70)))));
+            this.lblRSVTotalTitle.Location = new System.Drawing.Point(20, 25);
+            this.lblRSVTotalTitle.Name = "lblRSVTotalTitle";
+            this.lblRSVTotalTitle.Size = new System.Drawing.Size(260, 24);
+            this.lblRSVTotalTitle.TabIndex = 0;
+            this.lblRSVTotalTitle.Text = "TOTAL BOOKINGS";
+            // 
+            // pnlRSVPending
+            // 
+            this.pnlRSVPending.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlRSVPending.Controls.Add(this.lblRSVPendingDescription);
+            this.pnlRSVPending.Controls.Add(this.lblRSVPendingValue);
+            this.pnlRSVPending.Controls.Add(this.lblRSVPendingTitle);
+            this.pnlRSVPending.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlRSVPending.Location = new System.Drawing.Point(418, 8);
+            this.pnlRSVPending.Margin = new System.Windows.Forms.Padding(8);
+            this.pnlRSVPending.Name = "pnlRSVPending";
+            this.pnlRSVPending.Padding = new System.Windows.Forms.Padding(20);
+            this.pnlRSVPending.Size = new System.Drawing.Size(394, 174);
+            this.pnlRSVPending.TabIndex = 1;
+            // 
+            // lblRSVPendingDescription
+            // 
+            this.lblRSVPendingDescription.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVPendingDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblRSVPendingDescription.Location = new System.Drawing.Point(20, 123);
+            this.lblRSVPendingDescription.Name = "lblRSVPendingDescription";
+            this.lblRSVPendingDescription.Size = new System.Drawing.Size(260, 24);
+            this.lblRSVPendingDescription.TabIndex = 2;
+            this.lblRSVPendingDescription.Text = "Awaiting balance or docs";
+            // 
+            // lblRSVPendingValue
+            // 
+            this.lblRSVPendingValue.Font = new System.Drawing.Font("Georgia", 25.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVPendingValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(164)))), ((int)(((byte)(81)))), ((int)(((byte)(11)))));
+            this.lblRSVPendingValue.Location = new System.Drawing.Point(20, 63);
+            this.lblRSVPendingValue.Name = "lblRSVPendingValue";
+            this.lblRSVPendingValue.Size = new System.Drawing.Size(150, 48);
+            this.lblRSVPendingValue.TabIndex = 1;
+            this.lblRSVPendingValue.Text = "0";
+            // 
+            // lblRSVPendingTitle
+            // 
+            this.lblRSVPendingTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVPendingTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(67)))), ((int)(((byte)(78)))), ((int)(((byte)(70)))));
+            this.lblRSVPendingTitle.Location = new System.Drawing.Point(20, 25);
+            this.lblRSVPendingTitle.Name = "lblRSVPendingTitle";
+            this.lblRSVPendingTitle.Size = new System.Drawing.Size(260, 24);
+            this.lblRSVPendingTitle.TabIndex = 0;
+            this.lblRSVPendingTitle.Text = "PENDING CONFIRMATION";
+            // 
+            // pnlRSVConfirmed
+            // 
+            this.pnlRSVConfirmed.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlRSVConfirmed.Controls.Add(this.lblRSVConfirmedDescription);
+            this.pnlRSVConfirmed.Controls.Add(this.lblRSVConfirmedValue);
+            this.pnlRSVConfirmed.Controls.Add(this.lblRSVConfirmedTitle);
+            this.pnlRSVConfirmed.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlRSVConfirmed.Location = new System.Drawing.Point(828, 8);
+            this.pnlRSVConfirmed.Margin = new System.Windows.Forms.Padding(8);
+            this.pnlRSVConfirmed.Name = "pnlRSVConfirmed";
+            this.pnlRSVConfirmed.Padding = new System.Windows.Forms.Padding(20);
+            this.pnlRSVConfirmed.Size = new System.Drawing.Size(394, 174);
+            this.pnlRSVConfirmed.TabIndex = 2;
+            // 
+            // lblRSVConfirmedDescription
+            // 
+            this.lblRSVConfirmedDescription.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVConfirmedDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblRSVConfirmedDescription.Location = new System.Drawing.Point(20, 123);
+            this.lblRSVConfirmedDescription.Name = "lblRSVConfirmedDescription";
+            this.lblRSVConfirmedDescription.Size = new System.Drawing.Size(260, 24);
+            this.lblRSVConfirmedDescription.TabIndex = 2;
+            this.lblRSVConfirmedDescription.Text = "Payment verified & locked";
+            // 
+            // lblRSVConfirmedValue
+            // 
+            this.lblRSVConfirmedValue.Font = new System.Drawing.Font("Georgia", 25.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVConfirmedValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
+            this.lblRSVConfirmedValue.Location = new System.Drawing.Point(20, 63);
+            this.lblRSVConfirmedValue.Name = "lblRSVConfirmedValue";
+            this.lblRSVConfirmedValue.Size = new System.Drawing.Size(150, 48);
+            this.lblRSVConfirmedValue.TabIndex = 1;
+            this.lblRSVConfirmedValue.Text = "0";
+            // 
+            // lblRSVConfirmedTitle
+            // 
+            this.lblRSVConfirmedTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVConfirmedTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(67)))), ((int)(((byte)(78)))), ((int)(((byte)(70)))));
+            this.lblRSVConfirmedTitle.Location = new System.Drawing.Point(20, 25);
+            this.lblRSVConfirmedTitle.Name = "lblRSVConfirmedTitle";
+            this.lblRSVConfirmedTitle.Size = new System.Drawing.Size(260, 24);
+            this.lblRSVConfirmedTitle.TabIndex = 0;
+            this.lblRSVConfirmedTitle.Text = "CONFIRMED DEEDS";
+            // 
+            // pnlRSVCancelled
+            // 
+            this.pnlRSVCancelled.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlRSVCancelled.Controls.Add(this.lblRSVCancelledDescription);
+            this.pnlRSVCancelled.Controls.Add(this.lblRSVCancelledValue);
+            this.pnlRSVCancelled.Controls.Add(this.lblRSVCancelledTitle);
+            this.pnlRSVCancelled.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlRSVCancelled.Location = new System.Drawing.Point(1238, 8);
+            this.pnlRSVCancelled.Margin = new System.Windows.Forms.Padding(8);
+            this.pnlRSVCancelled.Name = "pnlRSVCancelled";
+            this.pnlRSVCancelled.Padding = new System.Windows.Forms.Padding(20);
+            this.pnlRSVCancelled.Size = new System.Drawing.Size(395, 174);
+            this.pnlRSVCancelled.TabIndex = 3;
+            // 
+            // lblRSVCancelledDescription
+            // 
+            this.lblRSVCancelledDescription.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVCancelledDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblRSVCancelledDescription.Location = new System.Drawing.Point(20, 123);
+            this.lblRSVCancelledDescription.Name = "lblRSVCancelledDescription";
+            this.lblRSVCancelledDescription.Size = new System.Drawing.Size(260, 24);
+            this.lblRSVCancelledDescription.TabIndex = 2;
+            this.lblRSVCancelledDescription.Text = "Released back to inventory";
+            // 
+            // lblRSVCancelledValue
+            // 
+            this.lblRSVCancelledValue.Font = new System.Drawing.Font("Georgia", 25.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVCancelledValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(165)))), ((int)(((byte)(0)))), ((int)(((byte)(61)))));
+            this.lblRSVCancelledValue.Location = new System.Drawing.Point(20, 63);
+            this.lblRSVCancelledValue.Name = "lblRSVCancelledValue";
+            this.lblRSVCancelledValue.Size = new System.Drawing.Size(150, 48);
+            this.lblRSVCancelledValue.TabIndex = 1;
+            this.lblRSVCancelledValue.Text = "0";
+            // 
+            // lblRSVCancelledTitle
+            // 
+            this.lblRSVCancelledTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblRSVCancelledTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(67)))), ((int)(((byte)(78)))), ((int)(((byte)(70)))));
+            this.lblRSVCancelledTitle.Location = new System.Drawing.Point(20, 25);
+            this.lblRSVCancelledTitle.Name = "lblRSVCancelledTitle";
+            this.lblRSVCancelledTitle.Size = new System.Drawing.Size(260, 24);
+            this.lblRSVCancelledTitle.TabIndex = 0;
+            this.lblRSVCancelledTitle.Text = "CANCELLED / EXPIRED";
+            // 
+            // pnlRSVRegistry
+            // 
+            this.pnlRSVRegistry.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlRSVRegistry.Controls.Add(this.dgvReservations);
+            this.pnlRSVRegistry.Controls.Add(this.cmbReservationStatus);
+            this.pnlRSVRegistry.Controls.Add(this.txtReservationSearch);
+            this.pnlRSVRegistry.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlRSVRegistry.Location = new System.Drawing.Point(0, 333);
+            this.pnlRSVRegistry.Margin = new System.Windows.Forms.Padding(0, 8, 0, 0);
+            this.pnlRSVRegistry.Name = "pnlRSVRegistry";
+            this.pnlRSVRegistry.Padding = new System.Windows.Forms.Padding(20, 15, 20, 15);
+            this.pnlRSVRegistry.Size = new System.Drawing.Size(1641, 532);
+            this.pnlRSVRegistry.TabIndex = 2;
+            // 
+            // dgvReservations
+            // 
+            this.dgvReservations.AllowUserToAddRows = false;
+            this.dgvReservations.AllowUserToDeleteRows = false;
+            this.dgvReservations.Anchor = ((System.Windows.Forms.AnchorStyles)((((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Bottom) 
+            | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.dgvReservations.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvReservations.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.dgvReservations.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvReservations.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            this.dgvReservations.ColumnHeadersHeight = 38;
+            this.dgvReservations.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.dgvReservations.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colReservationID,
+            this.colApplicantName,
+            this.colReservedPlot,
+            this.colReservedOn,
+            this.colExpirationDate,
+            this.colReservationStatus,
+            this.colReservationActions});
+            this.dgvReservations.EnableHeadersVisualStyles = false;
+            this.dgvReservations.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(225)))), ((int)(((byte)(220)))), ((int)(((byte)(209)))));
+            this.dgvReservations.Location = new System.Drawing.Point(30, 90);
+            this.dgvReservations.MultiSelect = false;
+            this.dgvReservations.Name = "dgvReservations";
+            this.dgvReservations.ReadOnly = true;
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(231)))), ((int)(((byte)(222)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvReservations.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            this.dgvReservations.RowHeadersVisible = false;
+            this.dgvReservations.RowHeadersWidth = 51;
+            this.dgvReservations.RowTemplate.Height = 65;
+            this.dgvReservations.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvReservations.Size = new System.Drawing.Size(1400, 400);
+            this.dgvReservations.TabIndex = 2;
+            // 
+            // colReservationID
+            // 
+            this.colReservationID.FillWeight = 105F;
+            this.colReservationID.HeaderText = "Reservation ID";
+            this.colReservationID.MinimumWidth = 6;
+            this.colReservationID.Name = "colReservationID";
+            this.colReservationID.ReadOnly = true;
+            // 
+            // colApplicantName
+            // 
+            this.colApplicantName.FillWeight = 120F;
+            this.colApplicantName.HeaderText = "Applicant Name";
+            this.colApplicantName.MinimumWidth = 6;
+            this.colApplicantName.Name = "colApplicantName";
+            this.colApplicantName.ReadOnly = true;
+            // 
+            // colReservedPlot
+            // 
+            this.colReservedPlot.FillWeight = 120F;
+            this.colReservedPlot.HeaderText = "Plot ID & Section";
+            this.colReservedPlot.MinimumWidth = 6;
+            this.colReservedPlot.Name = "colReservedPlot";
+            this.colReservedPlot.ReadOnly = true;
+            // 
+            // colReservedOn
+            // 
+            this.colReservedOn.HeaderText = "Reserved On";
+            this.colReservedOn.MinimumWidth = 6;
+            this.colReservedOn.Name = "colReservedOn";
+            this.colReservedOn.ReadOnly = true;
+            // 
+            // colExpirationDate
+            // 
+            this.colExpirationDate.FillWeight = 115F;
+            this.colExpirationDate.HeaderText = "Expiration Date";
+            this.colExpirationDate.MinimumWidth = 6;
+            this.colExpirationDate.Name = "colExpirationDate";
+            this.colExpirationDate.ReadOnly = true;
+            // 
+            // colReservationStatus
+            // 
+            this.colReservationStatus.FillWeight = 90F;
+            this.colReservationStatus.HeaderText = "Status";
+            this.colReservationStatus.MinimumWidth = 6;
+            this.colReservationStatus.Name = "colReservationStatus";
+            this.colReservationStatus.ReadOnly = true;
+            // 
+            // colReservationActions
+            // 
+            this.colReservationActions.FillWeight = 145F;
+            this.colReservationActions.HeaderText = "Actions";
+            this.colReservationActions.MinimumWidth = 6;
+            this.colReservationActions.Name = "colReservationActions";
+            this.colReservationActions.ReadOnly = true;
+            // 
+            // cmbReservationStatus
+            // 
+            this.cmbReservationStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.cmbReservationStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbReservationStatus.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbReservationStatus.FormattingEnabled = true;
+            this.cmbReservationStatus.Items.AddRange(new object[] {
+            "All Statuses",
+            "Pending",
+            "Confirmed",
+            "Cancelled",
+            "Expired"});
+            this.cmbReservationStatus.Location = new System.Drawing.Point(1300, 24);
+            this.cmbReservationStatus.Name = "cmbReservationStatus";
+            this.cmbReservationStatus.Size = new System.Drawing.Size(165, 28);
+            this.cmbReservationStatus.TabIndex = 1;
+            // 
+            // txtReservationSearch
+            // 
+            this.txtReservationSearch.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtReservationSearch.Location = new System.Drawing.Point(30, 22);
+            this.txtReservationSearch.Name = "txtReservationSearch";
+            this.txtReservationSearch.Size = new System.Drawing.Size(560, 30);
+            this.txtReservationSearch.TabIndex = 0;
             // 
             // pnlGraveClassificationPage
             // 
@@ -575,7 +1412,7 @@
             this.btnAddClassification.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
             this.btnAddClassification.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.btnAddClassification.ForeColor = System.Drawing.Color.White;
-            this.btnAddClassification.Location = new System.Drawing.Point(1107, 35);
+            this.btnAddClassification.Location = new System.Drawing.Point(1311, 41);
             this.btnAddClassification.Name = "btnAddClassification";
             this.btnAddClassification.Size = new System.Drawing.Size(190, 48);
             this.btnAddClassification.TabIndex = 3;
@@ -1027,6 +1864,285 @@
             this.pnlCLS002.Size = new System.Drawing.Size(526, 530);
             this.pnlCLS002.TabIndex = 1;
             // 
+            // btnCLS002Delete
+            // 
+            this.btnCLS002Delete.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.btnCLS002Delete.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCLS002Delete.FlatAppearance.BorderSize = 0;
+            this.btnCLS002Delete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCLS002Delete.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCLS002Delete.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
+            this.btnCLS002Delete.Location = new System.Drawing.Point(430, 470);
+            this.btnCLS002Delete.Name = "btnCLS002Delete";
+            this.btnCLS002Delete.Size = new System.Drawing.Size(28, 36);
+            this.btnCLS002Delete.TabIndex = 27;
+            this.btnCLS002Delete.Text = "▤";
+            this.btnCLS002Delete.UseVisualStyleBackColor = true;
+            // 
+            // btnCLS002Edit
+            // 
+            this.btnCLS002Edit.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.btnCLS002Edit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.btnCLS002Edit.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCLS002Edit.FlatAppearance.BorderSize = 0;
+            this.btnCLS002Edit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCLS002Edit.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCLS002Edit.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
+            this.btnCLS002Edit.Location = new System.Drawing.Point(400, 470);
+            this.btnCLS002Edit.Name = "btnCLS002Edit";
+            this.btnCLS002Edit.Size = new System.Drawing.Size(28, 36);
+            this.btnCLS002Edit.TabIndex = 26;
+            this.btnCLS002Edit.Text = "✎";
+            this.btnCLS002Edit.UseVisualStyleBackColor = false;
+            // 
+            // btnCLS002View
+            // 
+            this.btnCLS002View.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.btnCLS002View.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCLS002View.FlatAppearance.BorderSize = 0;
+            this.btnCLS002View.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCLS002View.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCLS002View.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
+            this.btnCLS002View.Location = new System.Drawing.Point(370, 470);
+            this.btnCLS002View.Name = "btnCLS002View";
+            this.btnCLS002View.Size = new System.Drawing.Size(28, 36);
+            this.btnCLS002View.TabIndex = 25;
+            this.btnCLS002View.Text = "◉";
+            this.btnCLS002View.UseVisualStyleBackColor = true;
+            // 
+            // btnCLS002Legal
+            // 
+            this.btnCLS002Legal.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.btnCLS002Legal.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.btnCLS002Legal.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCLS002Legal.FlatAppearance.BorderSize = 0;
+            this.btnCLS002Legal.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCLS002Legal.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCLS002Legal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
+            this.btnCLS002Legal.Location = new System.Drawing.Point(340, 470);
+            this.btnCLS002Legal.Name = "btnCLS002Legal";
+            this.btnCLS002Legal.Size = new System.Drawing.Size(28, 36);
+            this.btnCLS002Legal.TabIndex = 24;
+            this.btnCLS002Legal.Text = "⚖";
+            this.btnCLS002Legal.UseVisualStyleBackColor = false;
+            // 
+            // lblCLS002Price
+            // 
+            this.lblCLS002Price.BackColor = System.Drawing.Color.Transparent;
+            this.lblCLS002Price.Font = new System.Drawing.Font("Georgia", 19.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002Price.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(72)))), ((int)(((byte)(52)))));
+            this.lblCLS002Price.Location = new System.Drawing.Point(28, 490);
+            this.lblCLS002Price.Name = "lblCLS002Price";
+            this.lblCLS002Price.Size = new System.Drawing.Size(180, 38);
+            this.lblCLS002Price.TabIndex = 23;
+            this.lblCLS002Price.Text = "₱280,000";
+            // 
+            // lblCLS002PriceHeading
+            // 
+            this.lblCLS002PriceHeading.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002PriceHeading.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblCLS002PriceHeading.Location = new System.Drawing.Point(30, 470);
+            this.lblCLS002PriceHeading.Name = "lblCLS002PriceHeading";
+            this.lblCLS002PriceHeading.Size = new System.Drawing.Size(220, 20);
+            this.lblCLS002PriceHeading.TabIndex = 22;
+            this.lblCLS002PriceHeading.Text = "GROUND VALUATION PRICE";
+            // 
+            // pnlCLS002Deed
+            // 
+            this.pnlCLS002Deed.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlCLS002Deed.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            this.pnlCLS002Deed.Controls.Add(this.lblCLS002Trust);
+            this.pnlCLS002Deed.Controls.Add(this.lblCLS002Cadastral);
+            this.pnlCLS002Deed.Controls.Add(this.lblCLS002DeedTitle);
+            this.pnlCLS002Deed.Controls.Add(this.lblCLS002ViewDocument);
+            this.pnlCLS002Deed.Controls.Add(this.lblCLS002DeedHeading);
+            this.pnlCLS002Deed.Location = new System.Drawing.Point(30, 335);
+            this.pnlCLS002Deed.Name = "pnlCLS002Deed";
+            this.pnlCLS002Deed.Size = new System.Drawing.Size(466, 112);
+            this.pnlCLS002Deed.TabIndex = 21;
+            // 
+            // lblCLS002Trust
+            // 
+            this.lblCLS002Trust.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002Trust.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
+            this.lblCLS002Trust.Location = new System.Drawing.Point(220, 78);
+            this.lblCLS002Trust.Name = "lblCLS002Trust";
+            this.lblCLS002Trust.Size = new System.Drawing.Size(115, 20);
+            this.lblCLS002Trust.TabIndex = 4;
+            this.lblCLS002Trust.Text = "Trust Protected";
+            this.lblCLS002Trust.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblCLS002Cadastral
+            // 
+            this.lblCLS002Cadastral.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002Cadastral.Location = new System.Drawing.Point(12, 78);
+            this.lblCLS002Cadastral.Name = "lblCLS002Cadastral";
+            this.lblCLS002Cadastral.Size = new System.Drawing.Size(225, 20);
+            this.lblCLS002Cadastral.TabIndex = 3;
+            this.lblCLS002Cadastral.Text = "Cadastral: Multi-Lot Memorial Estate Parcel (Registered Cadastral Survey)";
+            // 
+            // lblCLS002DeedTitle
+            // 
+            this.lblCLS002DeedTitle.AutoSize = true;
+            this.lblCLS002DeedTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002DeedTitle.Location = new System.Drawing.Point(12, 38);
+            this.lblCLS002DeedTitle.Name = "lblCLS002DeedTitle";
+            this.lblCLS002DeedTitle.Size = new System.Drawing.Size(288, 40);
+            this.lblCLS002DeedTitle.TabIndex = 2;
+            this.lblCLS002DeedTitle.Text = "Perpetual Family Memorial Estate Deed \r\nof Grant & Land Title";
+            // 
+            // lblCLS002ViewDocument
+            // 
+            this.lblCLS002ViewDocument.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002ViewDocument.Location = new System.Drawing.Point(235, 10);
+            this.lblCLS002ViewDocument.Name = "lblCLS002ViewDocument";
+            this.lblCLS002ViewDocument.Size = new System.Drawing.Size(110, 20);
+            this.lblCLS002ViewDocument.TabIndex = 1;
+            this.lblCLS002ViewDocument.Text = "View Document →";
+            // 
+            // lblCLS002DeedHeading
+            // 
+            this.lblCLS002DeedHeading.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002DeedHeading.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblCLS002DeedHeading.Location = new System.Drawing.Point(12, 10);
+            this.lblCLS002DeedHeading.Name = "lblCLS002DeedHeading";
+            this.lblCLS002DeedHeading.Size = new System.Drawing.Size(150, 20);
+            this.lblCLS002DeedHeading.TabIndex = 0;
+            this.lblCLS002DeedHeading.Text = "Legal Deed Title:";
+            // 
+            // pnlCLS002Divider1
+            // 
+            this.pnlCLS002Divider1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlCLS002Divider1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(215)))), ((int)(((byte)(201)))));
+            this.pnlCLS002Divider1.Location = new System.Drawing.Point(30, 315);
+            this.pnlCLS002Divider1.Name = "pnlCLS002Divider1";
+            this.pnlCLS002Divider1.Size = new System.Drawing.Size(673, 1);
+            this.pnlCLS002Divider1.TabIndex = 20;
+            // 
+            // lblCLS002InventoryValue
+            // 
+            this.lblCLS002InventoryValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002InventoryValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblCLS002InventoryValue.Location = new System.Drawing.Point(145, 280);
+            this.lblCLS002InventoryValue.Name = "lblCLS002InventoryValue";
+            this.lblCLS002InventoryValue.Size = new System.Drawing.Size(245, 24);
+            this.lblCLS002InventoryValue.TabIndex = 19;
+            this.lblCLS002InventoryValue.Text = "4 available / 20 total";
+            this.lblCLS002InventoryValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblCLS002InventoryLabel
+            // 
+            this.lblCLS002InventoryLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002InventoryLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblCLS002InventoryLabel.Location = new System.Drawing.Point(30, 280);
+            this.lblCLS002InventoryLabel.Name = "lblCLS002InventoryLabel";
+            this.lblCLS002InventoryLabel.Size = new System.Drawing.Size(115, 24);
+            this.lblCLS002InventoryLabel.TabIndex = 18;
+            this.lblCLS002InventoryLabel.Text = "Active Inventory:";
+            // 
+            // lblCLS002CapacityValue
+            // 
+            this.lblCLS002CapacityValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002CapacityValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblCLS002CapacityValue.Location = new System.Drawing.Point(145, 238);
+            this.lblCLS002CapacityValue.Name = "lblCLS002CapacityValue";
+            this.lblCLS002CapacityValue.Size = new System.Drawing.Size(245, 38);
+            this.lblCLS002CapacityValue.TabIndex = 17;
+            this.lblCLS002CapacityValue.Text = "8 underground interments + above-ground\r\nmemorial monument";
+            this.lblCLS002CapacityValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblCLS002CapacityLabel
+            // 
+            this.lblCLS002CapacityLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002CapacityLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblCLS002CapacityLabel.Location = new System.Drawing.Point(30, 238);
+            this.lblCLS002CapacityLabel.Name = "lblCLS002CapacityLabel";
+            this.lblCLS002CapacityLabel.Size = new System.Drawing.Size(110, 24);
+            this.lblCLS002CapacityLabel.TabIndex = 16;
+            this.lblCLS002CapacityLabel.Text = "Capacity:";
+            // 
+            // lblCLS002DimensionsValue
+            // 
+            this.lblCLS002DimensionsValue.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblCLS002DimensionsValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002DimensionsValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblCLS002DimensionsValue.Location = new System.Drawing.Point(267, 207);
+            this.lblCLS002DimensionsValue.Name = "lblCLS002DimensionsValue";
+            this.lblCLS002DimensionsValue.Size = new System.Drawing.Size(245, 24);
+            this.lblCLS002DimensionsValue.TabIndex = 15;
+            this.lblCLS002DimensionsValue.Text = "3.6m x 3.6m (12.96 sq.m)";
+            this.lblCLS002DimensionsValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblCLS002DimensionsLabel
+            // 
+            this.lblCLS002DimensionsLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002DimensionsLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblCLS002DimensionsLabel.Location = new System.Drawing.Point(30, 205);
+            this.lblCLS002DimensionsLabel.Name = "lblCLS002DimensionsLabel";
+            this.lblCLS002DimensionsLabel.Size = new System.Drawing.Size(110, 24);
+            this.lblCLS002DimensionsLabel.TabIndex = 14;
+            this.lblCLS002DimensionsLabel.Text = "Dimensions:";
+            // 
+            // lblCLS002Description
+            // 
+            this.lblCLS002Description.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblCLS002Description.BackColor = System.Drawing.Color.Transparent;
+            this.lblCLS002Description.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002Description.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(65)))), ((int)(((byte)(78)))), ((int)(((byte)(69)))));
+            this.lblCLS002Description.Location = new System.Drawing.Point(30, 120);
+            this.lblCLS002Description.Name = "lblCLS002Description";
+            this.lblCLS002Description.Size = new System.Drawing.Size(673, 48);
+            this.lblCLS002Description.TabIndex = 13;
+            this.lblCLS002Description.Text = "Contiguous multi-lot perimeter surrounded by decorative\r\nstone curb, accommodatin" +
+    "g multiple family members.";
+            // 
+            // lblCLS002Title
+            // 
+            this.lblCLS002Title.BackColor = System.Drawing.Color.Transparent;
+            this.lblCLS002Title.Font = new System.Drawing.Font("Georgia", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002Title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblCLS002Title.Location = new System.Drawing.Point(30, 78);
+            this.lblCLS002Title.Name = "lblCLS002Title";
+            this.lblCLS002Title.Size = new System.Drawing.Size(367, 32);
+            this.lblCLS002Title.TabIndex = 12;
+            this.lblCLS002Title.Text = "Family Plot (Estate Lot)";
+            // 
+            // pnlCLS002Status
+            // 
+            this.pnlCLS002Status.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlCLS002Status.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(247)))), ((int)(((byte)(230)))));
+            this.pnlCLS002Status.Controls.Add(this.lblCLS002Status);
+            this.pnlCLS002Status.Location = new System.Drawing.Point(442, 25);
+            this.pnlCLS002Status.Name = "pnlCLS002Status";
+            this.pnlCLS002Status.Size = new System.Drawing.Size(78, 26);
+            this.pnlCLS002Status.TabIndex = 11;
+            // 
+            // lblCLS002Status
+            // 
+            this.lblCLS002Status.BackColor = System.Drawing.Color.Transparent;
+            this.lblCLS002Status.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002Status.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
+            this.lblCLS002Status.Location = new System.Drawing.Point(0, 0);
+            this.lblCLS002Status.Name = "lblCLS002Status";
+            this.lblCLS002Status.Size = new System.Drawing.Size(78, 26);
+            this.lblCLS002Status.TabIndex = 0;
+            this.lblCLS002Status.Text = "● Active";
+            this.lblCLS002Status.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // lblCLS002Code
+            // 
+            this.lblCLS002Code.BackColor = System.Drawing.Color.Transparent;
+            this.lblCLS002Code.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS002Code.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblCLS002Code.Location = new System.Drawing.Point(30, 30);
+            this.lblCLS002Code.Name = "lblCLS002Code";
+            this.lblCLS002Code.Size = new System.Drawing.Size(100, 20);
+            this.lblCLS002Code.TabIndex = 10;
+            this.lblCLS002Code.Text = "CLS-002";
+            // 
             // pnlCLS003
             // 
             this.pnlCLS003.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
@@ -1057,6 +2173,285 @@
             this.pnlCLS003.Size = new System.Drawing.Size(529, 530);
             this.pnlCLS003.TabIndex = 2;
             // 
+            // pnlCLS003Status
+            // 
+            this.pnlCLS003Status.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlCLS003Status.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(247)))), ((int)(((byte)(230)))));
+            this.pnlCLS003Status.Controls.Add(this.lblCLS003Status);
+            this.pnlCLS003Status.Location = new System.Drawing.Point(442, 25);
+            this.pnlCLS003Status.Name = "pnlCLS003Status";
+            this.pnlCLS003Status.Size = new System.Drawing.Size(78, 26);
+            this.pnlCLS003Status.TabIndex = 45;
+            // 
+            // lblCLS003Status
+            // 
+            this.lblCLS003Status.BackColor = System.Drawing.Color.Transparent;
+            this.lblCLS003Status.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003Status.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
+            this.lblCLS003Status.Location = new System.Drawing.Point(0, 0);
+            this.lblCLS003Status.Name = "lblCLS003Status";
+            this.lblCLS003Status.Size = new System.Drawing.Size(78, 26);
+            this.lblCLS003Status.TabIndex = 0;
+            this.lblCLS003Status.Text = "● Active";
+            this.lblCLS003Status.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // 
+            // btnCLS003Delete
+            // 
+            this.btnCLS003Delete.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.btnCLS003Delete.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCLS003Delete.FlatAppearance.BorderSize = 0;
+            this.btnCLS003Delete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCLS003Delete.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCLS003Delete.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
+            this.btnCLS003Delete.Location = new System.Drawing.Point(430, 470);
+            this.btnCLS003Delete.Name = "btnCLS003Delete";
+            this.btnCLS003Delete.Size = new System.Drawing.Size(28, 36);
+            this.btnCLS003Delete.TabIndex = 44;
+            this.btnCLS003Delete.Text = "▤";
+            this.btnCLS003Delete.UseVisualStyleBackColor = true;
+            // 
+            // btnCLS003Edit
+            // 
+            this.btnCLS003Edit.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.btnCLS003Edit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.btnCLS003Edit.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCLS003Edit.FlatAppearance.BorderSize = 0;
+            this.btnCLS003Edit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCLS003Edit.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCLS003Edit.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
+            this.btnCLS003Edit.Location = new System.Drawing.Point(400, 470);
+            this.btnCLS003Edit.Name = "btnCLS003Edit";
+            this.btnCLS003Edit.Size = new System.Drawing.Size(28, 36);
+            this.btnCLS003Edit.TabIndex = 43;
+            this.btnCLS003Edit.Text = "✎";
+            this.btnCLS003Edit.UseVisualStyleBackColor = false;
+            // 
+            // btnCLS003View
+            // 
+            this.btnCLS003View.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.btnCLS003View.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCLS003View.FlatAppearance.BorderSize = 0;
+            this.btnCLS003View.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCLS003View.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCLS003View.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
+            this.btnCLS003View.Location = new System.Drawing.Point(370, 470);
+            this.btnCLS003View.Name = "btnCLS003View";
+            this.btnCLS003View.Size = new System.Drawing.Size(28, 36);
+            this.btnCLS003View.TabIndex = 42;
+            this.btnCLS003View.Text = "◉";
+            this.btnCLS003View.UseVisualStyleBackColor = true;
+            // 
+            // btnCLS003Legal
+            // 
+            this.btnCLS003Legal.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
+            this.btnCLS003Legal.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.btnCLS003Legal.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnCLS003Legal.FlatAppearance.BorderSize = 0;
+            this.btnCLS003Legal.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnCLS003Legal.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnCLS003Legal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
+            this.btnCLS003Legal.Location = new System.Drawing.Point(340, 470);
+            this.btnCLS003Legal.Name = "btnCLS003Legal";
+            this.btnCLS003Legal.Size = new System.Drawing.Size(28, 36);
+            this.btnCLS003Legal.TabIndex = 41;
+            this.btnCLS003Legal.Text = "⚖";
+            this.btnCLS003Legal.UseVisualStyleBackColor = false;
+            // 
+            // lblCLS003Price
+            // 
+            this.lblCLS003Price.BackColor = System.Drawing.Color.Transparent;
+            this.lblCLS003Price.Font = new System.Drawing.Font("Georgia", 19.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003Price.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(72)))), ((int)(((byte)(52)))));
+            this.lblCLS003Price.Location = new System.Drawing.Point(28, 490);
+            this.lblCLS003Price.Name = "lblCLS003Price";
+            this.lblCLS003Price.Size = new System.Drawing.Size(180, 38);
+            this.lblCLS003Price.TabIndex = 40;
+            this.lblCLS003Price.Text = "₱145,000";
+            // 
+            // lblCLS003PriceHeading
+            // 
+            this.lblCLS003PriceHeading.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003PriceHeading.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblCLS003PriceHeading.Location = new System.Drawing.Point(30, 470);
+            this.lblCLS003PriceHeading.Name = "lblCLS003PriceHeading";
+            this.lblCLS003PriceHeading.Size = new System.Drawing.Size(220, 20);
+            this.lblCLS003PriceHeading.TabIndex = 39;
+            this.lblCLS003PriceHeading.Text = "GROUND VALUATION PRICE";
+            // 
+            // pnlCLS003Deed
+            // 
+            this.pnlCLS003Deed.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlCLS003Deed.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            this.pnlCLS003Deed.Controls.Add(this.lblCLS003Trust);
+            this.pnlCLS003Deed.Controls.Add(this.lblCLS003Cadastral);
+            this.pnlCLS003Deed.Controls.Add(this.lblCLS003DeedTitle);
+            this.pnlCLS003Deed.Controls.Add(this.lblCLS003ViewDocument);
+            this.pnlCLS003Deed.Controls.Add(this.lblCLS003DeedHeading);
+            this.pnlCLS003Deed.Location = new System.Drawing.Point(30, 335);
+            this.pnlCLS003Deed.Name = "pnlCLS003Deed";
+            this.pnlCLS003Deed.Size = new System.Drawing.Size(466, 112);
+            this.pnlCLS003Deed.TabIndex = 38;
+            // 
+            // lblCLS003Trust
+            // 
+            this.lblCLS003Trust.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003Trust.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
+            this.lblCLS003Trust.Location = new System.Drawing.Point(220, 78);
+            this.lblCLS003Trust.Name = "lblCLS003Trust";
+            this.lblCLS003Trust.Size = new System.Drawing.Size(115, 20);
+            this.lblCLS003Trust.TabIndex = 4;
+            this.lblCLS003Trust.Text = "Trust Protected";
+            this.lblCLS003Trust.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblCLS003Cadastral
+            // 
+            this.lblCLS003Cadastral.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003Cadastral.Location = new System.Drawing.Point(12, 78);
+            this.lblCLS003Cadastral.Name = "lblCLS003Cadastral";
+            this.lblCLS003Cadastral.Size = new System.Drawing.Size(225, 20);
+            this.lblCLS003Cadastral.TabIndex = 3;
+            this.lblCLS003Cadastral.Text = "Cadastral: Garden Walkway Cluster Parcel (Designated Eco-Heritage Lot)";
+            // 
+            // lblCLS003DeedTitle
+            // 
+            this.lblCLS003DeedTitle.AutoSize = true;
+            this.lblCLS003DeedTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003DeedTitle.Location = new System.Drawing.Point(12, 38);
+            this.lblCLS003DeedTitle.Name = "lblCLS003DeedTitle";
+            this.lblCLS003DeedTitle.Size = new System.Drawing.Size(396, 20);
+            this.lblCLS003DeedTitle.TabIndex = 2;
+            this.lblCLS003DeedTitle.Text = "Perpetual Garden Heritage Sepulture Certificate of Title";
+            // 
+            // lblCLS003ViewDocument
+            // 
+            this.lblCLS003ViewDocument.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003ViewDocument.Location = new System.Drawing.Point(235, 10);
+            this.lblCLS003ViewDocument.Name = "lblCLS003ViewDocument";
+            this.lblCLS003ViewDocument.Size = new System.Drawing.Size(110, 20);
+            this.lblCLS003ViewDocument.TabIndex = 1;
+            this.lblCLS003ViewDocument.Text = "View Document →";
+            // 
+            // lblCLS003DeedHeading
+            // 
+            this.lblCLS003DeedHeading.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003DeedHeading.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblCLS003DeedHeading.Location = new System.Drawing.Point(12, 10);
+            this.lblCLS003DeedHeading.Name = "lblCLS003DeedHeading";
+            this.lblCLS003DeedHeading.Size = new System.Drawing.Size(150, 20);
+            this.lblCLS003DeedHeading.TabIndex = 0;
+            this.lblCLS003DeedHeading.Text = "Legal Deed Title:";
+            // 
+            // pnlCLS003Divider1
+            // 
+            this.pnlCLS003Divider1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlCLS003Divider1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(215)))), ((int)(((byte)(201)))));
+            this.pnlCLS003Divider1.Location = new System.Drawing.Point(23, 312);
+            this.pnlCLS003Divider1.Name = "pnlCLS003Divider1";
+            this.pnlCLS003Divider1.Size = new System.Drawing.Size(673, 1);
+            this.pnlCLS003Divider1.TabIndex = 37;
+            // 
+            // lblCLS003InventoryValue
+            // 
+            this.lblCLS003InventoryValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003InventoryValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblCLS003InventoryValue.Location = new System.Drawing.Point(145, 280);
+            this.lblCLS003InventoryValue.Name = "lblCLS003InventoryValue";
+            this.lblCLS003InventoryValue.Size = new System.Drawing.Size(245, 24);
+            this.lblCLS003InventoryValue.TabIndex = 36;
+            this.lblCLS003InventoryValue.Text = "3 available / 15 total";
+            this.lblCLS003InventoryValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblCLS003InventoryLabel
+            // 
+            this.lblCLS003InventoryLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003InventoryLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblCLS003InventoryLabel.Location = new System.Drawing.Point(30, 280);
+            this.lblCLS003InventoryLabel.Name = "lblCLS003InventoryLabel";
+            this.lblCLS003InventoryLabel.Size = new System.Drawing.Size(115, 24);
+            this.lblCLS003InventoryLabel.TabIndex = 35;
+            this.lblCLS003InventoryLabel.Text = "Active Inventory:";
+            // 
+            // lblCLS003CapacityValue
+            // 
+            this.lblCLS003CapacityValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003CapacityValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblCLS003CapacityValue.Location = new System.Drawing.Point(145, 238);
+            this.lblCLS003CapacityValue.Name = "lblCLS003CapacityValue";
+            this.lblCLS003CapacityValue.Size = new System.Drawing.Size(245, 38);
+            this.lblCLS003CapacityValue.TabIndex = 34;
+            this.lblCLS003CapacityValue.Text = "4 interments + personal granite ledger";
+            this.lblCLS003CapacityValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblCLS003CapacityLabel
+            // 
+            this.lblCLS003CapacityLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003CapacityLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblCLS003CapacityLabel.Location = new System.Drawing.Point(30, 238);
+            this.lblCLS003CapacityLabel.Name = "lblCLS003CapacityLabel";
+            this.lblCLS003CapacityLabel.Size = new System.Drawing.Size(110, 24);
+            this.lblCLS003CapacityLabel.TabIndex = 33;
+            this.lblCLS003CapacityLabel.Text = "Capacity:";
+            // 
+            // lblCLS003DimensionsValue
+            // 
+            this.lblCLS003DimensionsValue.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblCLS003DimensionsValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003DimensionsValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblCLS003DimensionsValue.Location = new System.Drawing.Point(267, 207);
+            this.lblCLS003DimensionsValue.Name = "lblCLS003DimensionsValue";
+            this.lblCLS003DimensionsValue.Size = new System.Drawing.Size(245, 24);
+            this.lblCLS003DimensionsValue.TabIndex = 32;
+            this.lblCLS003DimensionsValue.Text = "2.5m x 3.0m (7.5 sq.m)";
+            this.lblCLS003DimensionsValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
+            // 
+            // lblCLS003DimensionsLabel
+            // 
+            this.lblCLS003DimensionsLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003DimensionsLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblCLS003DimensionsLabel.Location = new System.Drawing.Point(30, 205);
+            this.lblCLS003DimensionsLabel.Name = "lblCLS003DimensionsLabel";
+            this.lblCLS003DimensionsLabel.Size = new System.Drawing.Size(110, 24);
+            this.lblCLS003DimensionsLabel.TabIndex = 31;
+            this.lblCLS003DimensionsLabel.Text = "Dimensions:";
+            // 
+            // lblCLS003Description
+            // 
+            this.lblCLS003Description.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblCLS003Description.BackColor = System.Drawing.Color.Transparent;
+            this.lblCLS003Description.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003Description.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(65)))), ((int)(((byte)(78)))), ((int)(((byte)(69)))));
+            this.lblCLS003Description.Location = new System.Drawing.Point(30, 120);
+            this.lblCLS003Description.Name = "lblCLS003Description";
+            this.lblCLS003Description.Size = new System.Drawing.Size(673, 48);
+            this.lblCLS003Description.TabIndex = 30;
+            this.lblCLS003Description.Text = "Prominently landscaped plots nestled along tranquil paved\r\npathways with dedicate" +
+    "d flora and memorial bench.";
+            // 
+            // lblCLS003Title
+            // 
+            this.lblCLS003Title.BackColor = System.Drawing.Color.Transparent;
+            this.lblCLS003Title.Font = new System.Drawing.Font("Georgia", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003Title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblCLS003Title.Location = new System.Drawing.Point(30, 78);
+            this.lblCLS003Title.Name = "lblCLS003Title";
+            this.lblCLS003Title.Size = new System.Drawing.Size(367, 32);
+            this.lblCLS003Title.TabIndex = 29;
+            this.lblCLS003Title.Text = "Premium Garden Plot";
+            // 
+            // lblCLS003Code
+            // 
+            this.lblCLS003Code.BackColor = System.Drawing.Color.Transparent;
+            this.lblCLS003Code.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblCLS003Code.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblCLS003Code.Location = new System.Drawing.Point(30, 30);
+            this.lblCLS003Code.Name = "lblCLS003Code";
+            this.lblCLS003Code.Size = new System.Drawing.Size(100, 20);
+            this.lblCLS003Code.TabIndex = 28;
+            this.lblCLS003Code.Text = "CLS-003";
+            // 
             // pnlCLS004
             // 
             this.pnlCLS004.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
@@ -1080,6 +2475,565 @@
             this.pnlCLS005.Padding = new System.Windows.Forms.Padding(20);
             this.pnlCLS005.Size = new System.Drawing.Size(526, 550);
             this.pnlCLS005.TabIndex = 4;
+            // 
+            // pnlBurialPlotsPage
+            // 
+            this.pnlBurialPlotsPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(246)))), ((int)(((byte)(243)))), ((int)(((byte)(234)))));
+            this.pnlBurialPlotsPage.Controls.Add(this.tlpBurialRoot);
+            this.pnlBurialPlotsPage.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBurialPlotsPage.Location = new System.Drawing.Point(16, 16);
+            this.pnlBurialPlotsPage.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBurialPlotsPage.Name = "pnlBurialPlotsPage";
+            this.pnlBurialPlotsPage.Size = new System.Drawing.Size(1702, 630);
+            this.pnlBurialPlotsPage.TabIndex = 1;
+            this.pnlBurialPlotsPage.Visible = false;
+            // 
+            // tlpBurialRoot
+            // 
+            this.tlpBurialRoot.ColumnCount = 1;
+            this.tlpBurialRoot.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpBurialRoot.Controls.Add(this.pnlBPHeader, 0, 0);
+            this.tlpBurialRoot.Controls.Add(this.tlpBPStats, 0, 1);
+            this.tlpBurialRoot.Controls.Add(this.pnlBPFilters, 0, 2);
+            this.tlpBurialRoot.Controls.Add(this.pnlBPRegistry, 0, 3);
+            this.tlpBurialRoot.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpBurialRoot.Location = new System.Drawing.Point(0, 0);
+            this.tlpBurialRoot.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpBurialRoot.Name = "tlpBurialRoot";
+            this.tlpBurialRoot.RowCount = 4;
+            this.tlpBurialRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 92F));
+            this.tlpBurialRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 92F));
+            this.tlpBurialRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 94F));
+            this.tlpBurialRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpBurialRoot.Size = new System.Drawing.Size(1702, 630);
+            this.tlpBurialRoot.TabIndex = 0;
+            // 
+            // pnlBPHeader
+            // 
+            this.pnlBPHeader.Controls.Add(this.lblBPSubtitle);
+            this.pnlBPHeader.Controls.Add(this.btnAddBurialPlot);
+            this.pnlBPHeader.Controls.Add(this.lblBPTitle);
+            this.pnlBPHeader.Controls.Add(this.lblBPSection);
+            this.pnlBPHeader.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBPHeader.Location = new System.Drawing.Point(0, 0);
+            this.pnlBPHeader.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlBPHeader.Name = "pnlBPHeader";
+            this.pnlBPHeader.Size = new System.Drawing.Size(1702, 92);
+            this.pnlBPHeader.TabIndex = 0;
+            // 
+            // lblBPSubtitle
+            // 
+            this.lblBPSubtitle.AutoSize = true;
+            this.lblBPSubtitle.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblBPSubtitle.Location = new System.Drawing.Point(2, 61);
+            this.lblBPSubtitle.Name = "lblBPSubtitle";
+            this.lblBPSubtitle.Size = new System.Drawing.Size(522, 17);
+            this.lblBPSubtitle.TabIndex = 2;
+            this.lblBPSubtitle.Text = "Manage cemetery plot records, track availability status, and review occupant allo" +
+    "cations.";
+            // 
+            // btnAddBurialPlot
+            // 
+            this.btnAddBurialPlot.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAddBurialPlot.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(48)))), ((int)(((byte)(57)))));
+            this.btnAddBurialPlot.FlatAppearance.BorderSize = 0;
+            this.btnAddBurialPlot.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnAddBurialPlot.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAddBurialPlot.ForeColor = System.Drawing.Color.White;
+            this.btnAddBurialPlot.Location = new System.Drawing.Point(1579, 16);
+            this.btnAddBurialPlot.Name = "btnAddBurialPlot";
+            this.btnAddBurialPlot.Size = new System.Drawing.Size(120, 34);
+            this.btnAddBurialPlot.TabIndex = 1;
+            this.btnAddBurialPlot.Text = "+ Add Burial Plot";
+            this.btnAddBurialPlot.UseVisualStyleBackColor = false;
+            // 
+            // lblBPTitle
+            // 
+            this.lblBPTitle.AutoSize = true;
+            this.lblBPTitle.Font = new System.Drawing.Font("Georgia", 25.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblBPTitle.Location = new System.Drawing.Point(0, 18);
+            this.lblBPTitle.Name = "lblBPTitle";
+            this.lblBPTitle.Size = new System.Drawing.Size(238, 48);
+            this.lblBPTitle.TabIndex = 1;
+            this.lblBPTitle.Text = "Burial Plots";
+            // 
+            // lblBPSection
+            // 
+            this.lblBPSection.AutoSize = true;
+            this.lblBPSection.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPSection.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(38)))), ((int)(((byte)(111)))), ((int)(((byte)(83)))));
+            this.lblBPSection.Location = new System.Drawing.Point(0, 2);
+            this.lblBPSection.Name = "lblBPSection";
+            this.lblBPSection.Size = new System.Drawing.Size(139, 15);
+            this.lblBPSection.TabIndex = 0;
+            this.lblBPSection.Text = "\t— CEMETERY REGISTRY";
+            // 
+            // tlpBPStats
+            // 
+            this.tlpBPStats.ColumnCount = 4;
+            this.tlpBPStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpBPStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpBPStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpBPStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
+            this.tlpBPStats.Controls.Add(this.pnlBPTotal, 0, 0);
+            this.tlpBPStats.Controls.Add(this.pnlBPAvailable, 1, 0);
+            this.tlpBPStats.Controls.Add(this.pnlBPOccupied, 2, 0);
+            this.tlpBPStats.Controls.Add(this.pnlBPReserved, 3, 0);
+            this.tlpBPStats.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.tlpBPStats.Location = new System.Drawing.Point(0, 92);
+            this.tlpBPStats.Margin = new System.Windows.Forms.Padding(0);
+            this.tlpBPStats.Name = "tlpBPStats";
+            this.tlpBPStats.RowCount = 1;
+            this.tlpBPStats.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpBPStats.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 92F));
+            this.tlpBPStats.Size = new System.Drawing.Size(1702, 92);
+            this.tlpBPStats.TabIndex = 1;
+            // 
+            // pnlBPTotal
+            // 
+            this.pnlBPTotal.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlBPTotal.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBPTotal.Controls.Add(this.lblBPTotalDescription);
+            this.pnlBPTotal.Controls.Add(this.lblBPTotalValue);
+            this.pnlBPTotal.Controls.Add(this.lblBPTotalTitle);
+            this.pnlBPTotal.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBPTotal.Location = new System.Drawing.Point(4, 3);
+            this.pnlBPTotal.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.pnlBPTotal.Name = "pnlBPTotal";
+            this.pnlBPTotal.Padding = new System.Windows.Forms.Padding(10, 8, 8, 5);
+            this.pnlBPTotal.Size = new System.Drawing.Size(417, 86);
+            this.pnlBPTotal.TabIndex = 0;
+            // 
+            // lblBPTotalDescription
+            // 
+            this.lblBPTotalDescription.AutoSize = true;
+            this.lblBPTotalDescription.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPTotalDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblBPTotalDescription.Location = new System.Drawing.Point(10, 60);
+            this.lblBPTotalDescription.Name = "lblBPTotalDescription";
+            this.lblBPTotalDescription.Size = new System.Drawing.Size(76, 15);
+            this.lblBPTotalDescription.TabIndex = 2;
+            this.lblBPTotalDescription.Text = "All 4 sections";
+            // 
+            // lblBPTotalValue
+            // 
+            this.lblBPTotalValue.AutoSize = true;
+            this.lblBPTotalValue.Font = new System.Drawing.Font("Georgia", 19.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPTotalValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblBPTotalValue.Location = new System.Drawing.Point(10, 27);
+            this.lblBPTotalValue.Name = "lblBPTotalValue";
+            this.lblBPTotalValue.Size = new System.Drawing.Size(37, 38);
+            this.lblBPTotalValue.TabIndex = 1;
+            this.lblBPTotalValue.Text = "0";
+            // 
+            // lblBPTotalTitle
+            // 
+            this.lblBPTotalTitle.AutoSize = true;
+            this.lblBPTotalTitle.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPTotalTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblBPTotalTitle.Location = new System.Drawing.Point(10, 9);
+            this.lblBPTotalTitle.Name = "lblBPTotalTitle";
+            this.lblBPTotalTitle.Size = new System.Drawing.Size(82, 15);
+            this.lblBPTotalTitle.TabIndex = 0;
+            this.lblBPTotalTitle.Text = "TOTAL PLOTS";
+            // 
+            // pnlBPAvailable
+            // 
+            this.pnlBPAvailable.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlBPAvailable.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBPAvailable.Controls.Add(this.lblBPAvailableDescription);
+            this.pnlBPAvailable.Controls.Add(this.lblBPAvailableValue);
+            this.pnlBPAvailable.Controls.Add(this.lblBPAvailableTitle);
+            this.pnlBPAvailable.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBPAvailable.Location = new System.Drawing.Point(429, 3);
+            this.pnlBPAvailable.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.pnlBPAvailable.Name = "pnlBPAvailable";
+            this.pnlBPAvailable.Padding = new System.Windows.Forms.Padding(10, 8, 8, 5);
+            this.pnlBPAvailable.Size = new System.Drawing.Size(417, 86);
+            this.pnlBPAvailable.TabIndex = 1;
+            // 
+            // lblBPAvailableDescription
+            // 
+            this.lblBPAvailableDescription.AutoSize = true;
+            this.lblBPAvailableDescription.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPAvailableDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblBPAvailableDescription.Location = new System.Drawing.Point(10, 60);
+            this.lblBPAvailableDescription.Name = "lblBPAvailableDescription";
+            this.lblBPAvailableDescription.Size = new System.Drawing.Size(80, 15);
+            this.lblBPAvailableDescription.TabIndex = 3;
+            this.lblBPAvailableDescription.Text = "Ready for sale";
+            // 
+            // lblBPAvailableValue
+            // 
+            this.lblBPAvailableValue.AutoSize = true;
+            this.lblBPAvailableValue.Font = new System.Drawing.Font("Georgia", 19.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPAvailableValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblBPAvailableValue.Location = new System.Drawing.Point(10, 27);
+            this.lblBPAvailableValue.Name = "lblBPAvailableValue";
+            this.lblBPAvailableValue.Size = new System.Drawing.Size(37, 38);
+            this.lblBPAvailableValue.TabIndex = 2;
+            this.lblBPAvailableValue.Text = "0";
+            // 
+            // lblBPAvailableTitle
+            // 
+            this.lblBPAvailableTitle.AutoSize = true;
+            this.lblBPAvailableTitle.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPAvailableTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblBPAvailableTitle.Location = new System.Drawing.Point(10, 9);
+            this.lblBPAvailableTitle.Name = "lblBPAvailableTitle";
+            this.lblBPAvailableTitle.Size = new System.Drawing.Size(106, 15);
+            this.lblBPAvailableTitle.TabIndex = 0;
+            this.lblBPAvailableTitle.Text = "AVAILABLE PLOTS";
+            // 
+            // pnlBPOccupied
+            // 
+            this.pnlBPOccupied.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlBPOccupied.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBPOccupied.Controls.Add(this.lblBPOccupiedDescription);
+            this.pnlBPOccupied.Controls.Add(this.lblBPOccupiedValue);
+            this.pnlBPOccupied.Controls.Add(this.lblBPOccupiedTitle);
+            this.pnlBPOccupied.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBPOccupied.Location = new System.Drawing.Point(854, 3);
+            this.pnlBPOccupied.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.pnlBPOccupied.Name = "pnlBPOccupied";
+            this.pnlBPOccupied.Padding = new System.Windows.Forms.Padding(10, 8, 8, 5);
+            this.pnlBPOccupied.Size = new System.Drawing.Size(417, 86);
+            this.pnlBPOccupied.TabIndex = 2;
+            // 
+            // lblBPOccupiedDescription
+            // 
+            this.lblBPOccupiedDescription.AutoSize = true;
+            this.lblBPOccupiedDescription.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPOccupiedDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblBPOccupiedDescription.Location = new System.Drawing.Point(10, 60);
+            this.lblBPOccupiedDescription.Name = "lblBPOccupiedDescription";
+            this.lblBPOccupiedDescription.Size = new System.Drawing.Size(92, 15);
+            this.lblBPOccupiedDescription.TabIndex = 3;
+            this.lblBPOccupiedDescription.Text = "Deed confirmed";
+            // 
+            // lblBPOccupiedValue
+            // 
+            this.lblBPOccupiedValue.AutoSize = true;
+            this.lblBPOccupiedValue.Font = new System.Drawing.Font("Georgia", 19.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPOccupiedValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblBPOccupiedValue.Location = new System.Drawing.Point(10, 27);
+            this.lblBPOccupiedValue.Name = "lblBPOccupiedValue";
+            this.lblBPOccupiedValue.Size = new System.Drawing.Size(37, 38);
+            this.lblBPOccupiedValue.TabIndex = 2;
+            this.lblBPOccupiedValue.Text = "0";
+            // 
+            // lblBPOccupiedTitle
+            // 
+            this.lblBPOccupiedTitle.AutoSize = true;
+            this.lblBPOccupiedTitle.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPOccupiedTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblBPOccupiedTitle.Location = new System.Drawing.Point(10, 9);
+            this.lblBPOccupiedTitle.Name = "lblBPOccupiedTitle";
+            this.lblBPOccupiedTitle.Size = new System.Drawing.Size(104, 15);
+            this.lblBPOccupiedTitle.TabIndex = 0;
+            this.lblBPOccupiedTitle.Text = "OCCUPIED PLOTS";
+            // 
+            // pnlBPReserved
+            // 
+            this.pnlBPReserved.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlBPReserved.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBPReserved.Controls.Add(this.lblBPReservedDescription);
+            this.pnlBPReserved.Controls.Add(this.lblBPReservedValue);
+            this.pnlBPReserved.Controls.Add(this.lblBPReservedTitle);
+            this.pnlBPReserved.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBPReserved.Location = new System.Drawing.Point(1279, 3);
+            this.pnlBPReserved.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
+            this.pnlBPReserved.Name = "pnlBPReserved";
+            this.pnlBPReserved.Padding = new System.Windows.Forms.Padding(10, 8, 8, 5);
+            this.pnlBPReserved.Size = new System.Drawing.Size(419, 86);
+            this.pnlBPReserved.TabIndex = 3;
+            // 
+            // lblBPReservedDescription
+            // 
+            this.lblBPReservedDescription.AutoSize = true;
+            this.lblBPReservedDescription.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPReservedDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
+            this.lblBPReservedDescription.Location = new System.Drawing.Point(10, 60);
+            this.lblBPReservedDescription.Name = "lblBPReservedDescription";
+            this.lblBPReservedDescription.Size = new System.Drawing.Size(72, 15);
+            this.lblBPReservedDescription.TabIndex = 3;
+            this.lblBPReservedDescription.Text = "Active holds";
+            // 
+            // lblBPReservedValue
+            // 
+            this.lblBPReservedValue.AutoSize = true;
+            this.lblBPReservedValue.Font = new System.Drawing.Font("Georgia", 19.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPReservedValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblBPReservedValue.Location = new System.Drawing.Point(10, 27);
+            this.lblBPReservedValue.Name = "lblBPReservedValue";
+            this.lblBPReservedValue.Size = new System.Drawing.Size(37, 38);
+            this.lblBPReservedValue.TabIndex = 2;
+            this.lblBPReservedValue.Text = "0";
+            // 
+            // lblBPReservedTitle
+            // 
+            this.lblBPReservedTitle.AutoSize = true;
+            this.lblBPReservedTitle.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblBPReservedTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblBPReservedTitle.Location = new System.Drawing.Point(10, 9);
+            this.lblBPReservedTitle.Name = "lblBPReservedTitle";
+            this.lblBPReservedTitle.Size = new System.Drawing.Size(104, 15);
+            this.lblBPReservedTitle.TabIndex = 0;
+            this.lblBPReservedTitle.Text = "RESERVED PLOTS";
+            // 
+            // pnlBPFilters
+            // 
+            this.pnlBPFilters.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlBPFilters.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.pnlBPFilters.Controls.Add(this.cmbPlotSection);
+            this.pnlBPFilters.Controls.Add(this.cmbPlotType);
+            this.pnlBPFilters.Controls.Add(this.lblMoreFilters);
+            this.pnlBPFilters.Controls.Add(this.btnReservedFilter);
+            this.pnlBPFilters.Controls.Add(this.btnOccupiedFilter);
+            this.pnlBPFilters.Controls.Add(this.btnAvailableFilter);
+            this.pnlBPFilters.Controls.Add(this.btnAllStatus);
+            this.pnlBPFilters.Controls.Add(this.lblStatusFilter);
+            this.pnlBPFilters.Controls.Add(this.txtPlotSearch);
+            this.pnlBPFilters.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBPFilters.Location = new System.Drawing.Point(4, 189);
+            this.pnlBPFilters.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
+            this.pnlBPFilters.Name = "pnlBPFilters";
+            this.pnlBPFilters.Padding = new System.Windows.Forms.Padding(10);
+            this.pnlBPFilters.Size = new System.Drawing.Size(1694, 84);
+            this.pnlBPFilters.TabIndex = 2;
+            // 
+            // cmbPlotSection
+            // 
+            this.cmbPlotSection.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPlotSection.FormattingEnabled = true;
+            this.cmbPlotSection.Items.AddRange(new object[] {
+            "All Sections",
+            "Section A - St. Gabriel",
+            "Section B - St. Michael",
+            "Section C - St. Raphael",
+            "Section D - Holy Cross"});
+            this.cmbPlotSection.Location = new System.Drawing.Point(293, 44);
+            this.cmbPlotSection.Name = "cmbPlotSection";
+            this.cmbPlotSection.Size = new System.Drawing.Size(120, 27);
+            this.cmbPlotSection.TabIndex = 8;
+            // 
+            // cmbPlotType
+            // 
+            this.cmbPlotType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbPlotType.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbPlotType.FormattingEnabled = true;
+            this.cmbPlotType.Items.AddRange(new object[] {
+            "All Plot Types",
+            "Burial Plot",
+            "Family Plot",
+            "Standard Plot",
+            "Cremation Plot",
+            "Premium Garden"});
+            this.cmbPlotType.Location = new System.Drawing.Point(138, 44);
+            this.cmbPlotType.Name = "cmbPlotType";
+            this.cmbPlotType.Size = new System.Drawing.Size(148, 25);
+            this.cmbPlotType.TabIndex = 7;
+            // 
+            // lblMoreFilters
+            // 
+            this.lblMoreFilters.AutoSize = true;
+            this.lblMoreFilters.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMoreFilters.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblMoreFilters.Location = new System.Drawing.Point(28, 55);
+            this.lblMoreFilters.Name = "lblMoreFilters";
+            this.lblMoreFilters.Size = new System.Drawing.Size(90, 15);
+            this.lblMoreFilters.TabIndex = 6;
+            this.lblMoreFilters.Text = "MORE FILTERS:";
+            // 
+            // btnReservedFilter
+            // 
+            this.btnReservedFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnReservedFilter.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnReservedFilter.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnReservedFilter.Location = new System.Drawing.Point(1304, 18);
+            this.btnReservedFilter.Name = "btnReservedFilter";
+            this.btnReservedFilter.Size = new System.Drawing.Size(80, 26);
+            this.btnReservedFilter.TabIndex = 5;
+            this.btnReservedFilter.Text = "Reserved 0";
+            this.btnReservedFilter.UseVisualStyleBackColor = true;
+            // 
+            // btnOccupiedFilter
+            // 
+            this.btnOccupiedFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnOccupiedFilter.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnOccupiedFilter.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnOccupiedFilter.Location = new System.Drawing.Point(1480, 18);
+            this.btnOccupiedFilter.Name = "btnOccupiedFilter";
+            this.btnOccupiedFilter.Size = new System.Drawing.Size(80, 26);
+            this.btnOccupiedFilter.TabIndex = 4;
+            this.btnOccupiedFilter.Text = "Occupied 0";
+            this.btnOccupiedFilter.UseVisualStyleBackColor = true;
+            // 
+            // btnAvailableFilter
+            // 
+            this.btnAvailableFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAvailableFilter.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnAvailableFilter.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAvailableFilter.Location = new System.Drawing.Point(1392, 18);
+            this.btnAvailableFilter.Name = "btnAvailableFilter";
+            this.btnAvailableFilter.Size = new System.Drawing.Size(80, 26);
+            this.btnAvailableFilter.TabIndex = 3;
+            this.btnAvailableFilter.Text = "Available 0";
+            this.btnAvailableFilter.UseVisualStyleBackColor = true;
+            // 
+            // btnAllStatus
+            // 
+            this.btnAllStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnAllStatus.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
+            this.btnAllStatus.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnAllStatus.Location = new System.Drawing.Point(1568, 18);
+            this.btnAllStatus.Name = "btnAllStatus";
+            this.btnAllStatus.Size = new System.Drawing.Size(76, 26);
+            this.btnAllStatus.TabIndex = 2;
+            this.btnAllStatus.Text = "All (0)";
+            this.btnAllStatus.UseVisualStyleBackColor = true;
+            // 
+            // lblStatusFilter
+            // 
+            this.lblStatusFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.lblStatusFilter.AutoSize = true;
+            this.lblStatusFilter.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblStatusFilter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblStatusFilter.Location = new System.Drawing.Point(1514, 4);
+            this.lblStatusFilter.Name = "lblStatusFilter";
+            this.lblStatusFilter.Size = new System.Drawing.Size(164, 15);
+            this.lblStatusFilter.TabIndex = 1;
+            this.lblStatusFilter.Text = "FILTER BY CURRENT STATUS";
+            // 
+            // txtPlotSearch
+            // 
+            this.txtPlotSearch.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtPlotSearch.Location = new System.Drawing.Point(12, 12);
+            this.txtPlotSearch.Name = "txtPlotSearch";
+            this.txtPlotSearch.Size = new System.Drawing.Size(300, 25);
+            this.txtPlotSearch.TabIndex = 0;
+            // 
+            // pnlBPRegistry
+            // 
+            this.pnlBPRegistry.Controls.Add(this.dgvBurialPlots);
+            this.pnlBPRegistry.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlBPRegistry.Location = new System.Drawing.Point(4, 283);
+            this.pnlBPRegistry.Margin = new System.Windows.Forms.Padding(4, 5, 4, 0);
+            this.pnlBPRegistry.Name = "pnlBPRegistry";
+            this.pnlBPRegistry.Size = new System.Drawing.Size(1694, 347);
+            this.pnlBPRegistry.TabIndex = 3;
+            // 
+            // dgvBurialPlots
+            // 
+            this.dgvBurialPlots.AllowUserToAddRows = false;
+            this.dgvBurialPlots.AllowUserToDeleteRows = false;
+            this.dgvBurialPlots.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvBurialPlots.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            this.dgvBurialPlots.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            dataGridViewCellStyle4.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(87)))), ((int)(((byte)(111)))), ((int)(((byte)(99)))));
+            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvBurialPlots.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
+            this.dgvBurialPlots.ColumnHeadersHeight = 32;
+            this.dgvBurialPlots.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.dgvBurialPlots.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colPlotID,
+            this.colSection,
+            this.colPlotType,
+            this.colStatu,
+            this.colOccupant,
+            this.colDateRegistered,
+            this.colActions});
+            this.dgvBurialPlots.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvBurialPlots.EnableHeadersVisualStyles = false;
+            this.dgvBurialPlots.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(228)))), ((int)(((byte)(223)))), ((int)(((byte)(212)))));
+            this.dgvBurialPlots.Location = new System.Drawing.Point(0, 0);
+            this.dgvBurialPlots.Margin = new System.Windows.Forms.Padding(0);
+            this.dgvBurialPlots.MultiSelect = false;
+            this.dgvBurialPlots.Name = "dgvBurialPlots";
+            this.dgvBurialPlots.ReadOnly = true;
+            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            dataGridViewCellStyle5.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(231)))), ((int)(((byte)(222)))));
+            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(228)))), ((int)(((byte)(223)))), ((int)(((byte)(222)))));
+            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvBurialPlots.RowHeadersDefaultCellStyle = dataGridViewCellStyle5;
+            this.dgvBurialPlots.RowHeadersVisible = false;
+            this.dgvBurialPlots.RowHeadersWidth = 51;
+            this.dgvBurialPlots.RowTemplate.Height = 42;
+            this.dgvBurialPlots.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvBurialPlots.Size = new System.Drawing.Size(1694, 347);
+            this.dgvBurialPlots.TabIndex = 0;
+            // 
+            // colPlotID
+            // 
+            this.colPlotID.FillWeight = 90F;
+            this.colPlotID.HeaderText = "PLOT ID";
+            this.colPlotID.MinimumWidth = 6;
+            this.colPlotID.Name = "colPlotID";
+            this.colPlotID.ReadOnly = true;
+            this.colPlotID.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colSection
+            // 
+            this.colSection.FillWeight = 125F;
+            this.colSection.HeaderText = "SECTION & GRID";
+            this.colSection.MinimumWidth = 6;
+            this.colSection.Name = "colSection";
+            this.colSection.ReadOnly = true;
+            this.colSection.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colPlotType
+            // 
+            this.colPlotType.HeaderText = "PLOT TYPE";
+            this.colPlotType.MinimumWidth = 6;
+            this.colPlotType.Name = "colPlotType";
+            this.colPlotType.ReadOnly = true;
+            this.colPlotType.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colStatu
+            // 
+            this.colStatu.FillWeight = 85F;
+            this.colStatu.HeaderText = "STATUS";
+            this.colStatu.MinimumWidth = 6;
+            this.colStatu.Name = "colStatu";
+            this.colStatu.ReadOnly = true;
+            this.colStatu.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colOccupant
+            // 
+            this.colOccupant.FillWeight = 125F;
+            this.colOccupant.HeaderText = "OCCUPANT / OWNER";
+            this.colOccupant.MinimumWidth = 6;
+            this.colOccupant.Name = "colOccupant";
+            this.colOccupant.ReadOnly = true;
+            this.colOccupant.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colDateRegistered
+            // 
+            this.colDateRegistered.FillWeight = 95F;
+            this.colDateRegistered.HeaderText = "DATE REGISTERED";
+            this.colDateRegistered.MinimumWidth = 6;
+            this.colDateRegistered.Name = "colDateRegistered";
+            this.colDateRegistered.ReadOnly = true;
+            this.colDateRegistered.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
+            // 
+            // colActions
+            // 
+            this.colActions.FillWeight = 70F;
+            this.colActions.HeaderText = "ACTIONS";
+            this.colActions.MinimumWidth = 6;
+            this.colActions.Name = "colActions";
+            this.colActions.ReadOnly = true;
+            this.colActions.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
             // 
             // tlpDashboard
             // 
@@ -1370,8 +3324,8 @@
             this.tlpLowerDashboard.Name = "tlpLowerDashboard";
             this.tlpLowerDashboard.RowCount = 1;
             this.tlpLowerDashboard.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpLowerDashboard.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 243F));
-            this.tlpLowerDashboard.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 243F));
+            this.tlpLowerDashboard.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 362F));
+            this.tlpLowerDashboard.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 362F));
             this.tlpLowerDashboard.Size = new System.Drawing.Size(1662, 362);
             this.tlpLowerDashboard.TabIndex = 2;
             // 
@@ -1399,14 +3353,14 @@
             this.dgvRecentRecords.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvRecentRecords.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(246)))), ((int)(((byte)(240)))));
             this.dgvRecentRecords.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(238)))), ((int)(((byte)(234)))), ((int)(((byte)(224)))));
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(55)))), ((int)(((byte)(47)))));
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvRecentRecords.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(238)))), ((int)(((byte)(234)))), ((int)(((byte)(224)))));
+            dataGridViewCellStyle6.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(55)))), ((int)(((byte)(47)))));
+            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvRecentRecords.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle6;
             this.dgvRecentRecords.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvRecentRecords.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colDate,
@@ -1624,601 +3578,6 @@
             this.pnlQuickActions.Size = new System.Drawing.Size(520, 137);
             this.pnlQuickActions.TabIndex = 1;
             // 
-            // pnlBurialPlotsPage
-            // 
-            this.pnlBurialPlotsPage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(246)))), ((int)(((byte)(243)))), ((int)(((byte)(234)))));
-            this.pnlBurialPlotsPage.Controls.Add(this.tlpBurialRoot);
-            this.pnlBurialPlotsPage.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlBurialPlotsPage.Location = new System.Drawing.Point(16, 16);
-            this.pnlBurialPlotsPage.Margin = new System.Windows.Forms.Padding(0);
-            this.pnlBurialPlotsPage.Name = "pnlBurialPlotsPage";
-            this.pnlBurialPlotsPage.Size = new System.Drawing.Size(1702, 630);
-            this.pnlBurialPlotsPage.TabIndex = 1;
-            this.pnlBurialPlotsPage.Visible = false;
-            // 
-            // tlpBurialRoot
-            // 
-            this.tlpBurialRoot.ColumnCount = 1;
-            this.tlpBurialRoot.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpBurialRoot.Controls.Add(this.pnlBPHeader, 0, 0);
-            this.tlpBurialRoot.Controls.Add(this.tlpBPStats, 0, 1);
-            this.tlpBurialRoot.Controls.Add(this.pnlBPFilters, 0, 2);
-            this.tlpBurialRoot.Controls.Add(this.pnlBPRegistry, 0, 3);
-            this.tlpBurialRoot.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tlpBurialRoot.Location = new System.Drawing.Point(0, 0);
-            this.tlpBurialRoot.Margin = new System.Windows.Forms.Padding(0);
-            this.tlpBurialRoot.Name = "tlpBurialRoot";
-            this.tlpBurialRoot.RowCount = 4;
-            this.tlpBurialRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 92F));
-            this.tlpBurialRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 92F));
-            this.tlpBurialRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 94F));
-            this.tlpBurialRoot.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpBurialRoot.Size = new System.Drawing.Size(1702, 630);
-            this.tlpBurialRoot.TabIndex = 0;
-            // 
-            // pnlBPHeader
-            // 
-            this.pnlBPHeader.Controls.Add(this.lblBPSubtitle);
-            this.pnlBPHeader.Controls.Add(this.btnAddBurialPlot);
-            this.pnlBPHeader.Controls.Add(this.lblBPTitle);
-            this.pnlBPHeader.Controls.Add(this.lblBPSection);
-            this.pnlBPHeader.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlBPHeader.Location = new System.Drawing.Point(0, 0);
-            this.pnlBPHeader.Margin = new System.Windows.Forms.Padding(0);
-            this.pnlBPHeader.Name = "pnlBPHeader";
-            this.pnlBPHeader.Size = new System.Drawing.Size(1702, 92);
-            this.pnlBPHeader.TabIndex = 0;
-            // 
-            // lblBPSubtitle
-            // 
-            this.lblBPSubtitle.AutoSize = true;
-            this.lblBPSubtitle.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
-            this.lblBPSubtitle.Location = new System.Drawing.Point(2, 61);
-            this.lblBPSubtitle.Name = "lblBPSubtitle";
-            this.lblBPSubtitle.Size = new System.Drawing.Size(522, 17);
-            this.lblBPSubtitle.TabIndex = 2;
-            this.lblBPSubtitle.Text = "Manage cemetery plot records, track availability status, and review occupant allo" +
-    "cations.";
-            // 
-            // btnAddBurialPlot
-            // 
-            this.btnAddBurialPlot.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnAddBurialPlot.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(48)))), ((int)(((byte)(57)))));
-            this.btnAddBurialPlot.FlatAppearance.BorderSize = 0;
-            this.btnAddBurialPlot.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnAddBurialPlot.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnAddBurialPlot.ForeColor = System.Drawing.Color.White;
-            this.btnAddBurialPlot.Location = new System.Drawing.Point(1579, 16);
-            this.btnAddBurialPlot.Name = "btnAddBurialPlot";
-            this.btnAddBurialPlot.Size = new System.Drawing.Size(120, 34);
-            this.btnAddBurialPlot.TabIndex = 1;
-            this.btnAddBurialPlot.Text = "+ Add Burial Plot";
-            this.btnAddBurialPlot.UseVisualStyleBackColor = false;
-            // 
-            // lblBPTitle
-            // 
-            this.lblBPTitle.AutoSize = true;
-            this.lblBPTitle.Font = new System.Drawing.Font("Georgia", 25.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblBPTitle.Location = new System.Drawing.Point(0, 18);
-            this.lblBPTitle.Name = "lblBPTitle";
-            this.lblBPTitle.Size = new System.Drawing.Size(238, 48);
-            this.lblBPTitle.TabIndex = 1;
-            this.lblBPTitle.Text = "Burial Plots";
-            // 
-            // lblBPSection
-            // 
-            this.lblBPSection.AutoSize = true;
-            this.lblBPSection.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPSection.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(38)))), ((int)(((byte)(111)))), ((int)(((byte)(83)))));
-            this.lblBPSection.Location = new System.Drawing.Point(0, 2);
-            this.lblBPSection.Name = "lblBPSection";
-            this.lblBPSection.Size = new System.Drawing.Size(139, 15);
-            this.lblBPSection.TabIndex = 0;
-            this.lblBPSection.Text = "\t— CEMETERY REGISTRY";
-            // 
-            // tlpBPStats
-            // 
-            this.tlpBPStats.ColumnCount = 4;
-            this.tlpBPStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.tlpBPStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.tlpBPStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.tlpBPStats.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 25F));
-            this.tlpBPStats.Controls.Add(this.pnlBPTotal, 0, 0);
-            this.tlpBPStats.Controls.Add(this.pnlBPAvailable, 1, 0);
-            this.tlpBPStats.Controls.Add(this.pnlBPOccupied, 2, 0);
-            this.tlpBPStats.Controls.Add(this.pnlBPReserved, 3, 0);
-            this.tlpBPStats.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.tlpBPStats.Location = new System.Drawing.Point(0, 92);
-            this.tlpBPStats.Margin = new System.Windows.Forms.Padding(0);
-            this.tlpBPStats.Name = "tlpBPStats";
-            this.tlpBPStats.RowCount = 1;
-            this.tlpBPStats.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
-            this.tlpBPStats.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
-            this.tlpBPStats.Size = new System.Drawing.Size(1702, 92);
-            this.tlpBPStats.TabIndex = 1;
-            // 
-            // pnlBPTotal
-            // 
-            this.pnlBPTotal.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            this.pnlBPTotal.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlBPTotal.Controls.Add(this.lblBPTotalDescription);
-            this.pnlBPTotal.Controls.Add(this.lblBPTotalValue);
-            this.pnlBPTotal.Controls.Add(this.lblBPTotalTitle);
-            this.pnlBPTotal.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlBPTotal.Location = new System.Drawing.Point(4, 3);
-            this.pnlBPTotal.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.pnlBPTotal.Name = "pnlBPTotal";
-            this.pnlBPTotal.Padding = new System.Windows.Forms.Padding(10, 8, 8, 5);
-            this.pnlBPTotal.Size = new System.Drawing.Size(417, 86);
-            this.pnlBPTotal.TabIndex = 0;
-            // 
-            // lblBPTotalDescription
-            // 
-            this.lblBPTotalDescription.AutoSize = true;
-            this.lblBPTotalDescription.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPTotalDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
-            this.lblBPTotalDescription.Location = new System.Drawing.Point(10, 60);
-            this.lblBPTotalDescription.Name = "lblBPTotalDescription";
-            this.lblBPTotalDescription.Size = new System.Drawing.Size(76, 15);
-            this.lblBPTotalDescription.TabIndex = 2;
-            this.lblBPTotalDescription.Text = "All 4 sections";
-            // 
-            // lblBPTotalValue
-            // 
-            this.lblBPTotalValue.AutoSize = true;
-            this.lblBPTotalValue.Font = new System.Drawing.Font("Georgia", 19.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPTotalValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblBPTotalValue.Location = new System.Drawing.Point(10, 27);
-            this.lblBPTotalValue.Name = "lblBPTotalValue";
-            this.lblBPTotalValue.Size = new System.Drawing.Size(37, 38);
-            this.lblBPTotalValue.TabIndex = 1;
-            this.lblBPTotalValue.Text = "0";
-            // 
-            // lblBPTotalTitle
-            // 
-            this.lblBPTotalTitle.AutoSize = true;
-            this.lblBPTotalTitle.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPTotalTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblBPTotalTitle.Location = new System.Drawing.Point(10, 9);
-            this.lblBPTotalTitle.Name = "lblBPTotalTitle";
-            this.lblBPTotalTitle.Size = new System.Drawing.Size(82, 15);
-            this.lblBPTotalTitle.TabIndex = 0;
-            this.lblBPTotalTitle.Text = "TOTAL PLOTS";
-            // 
-            // pnlBPAvailable
-            // 
-            this.pnlBPAvailable.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            this.pnlBPAvailable.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlBPAvailable.Controls.Add(this.lblBPAvailableDescription);
-            this.pnlBPAvailable.Controls.Add(this.lblBPAvailableValue);
-            this.pnlBPAvailable.Controls.Add(this.lblBPAvailableTitle);
-            this.pnlBPAvailable.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlBPAvailable.Location = new System.Drawing.Point(429, 3);
-            this.pnlBPAvailable.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.pnlBPAvailable.Name = "pnlBPAvailable";
-            this.pnlBPAvailable.Padding = new System.Windows.Forms.Padding(10, 8, 8, 5);
-            this.pnlBPAvailable.Size = new System.Drawing.Size(417, 86);
-            this.pnlBPAvailable.TabIndex = 1;
-            // 
-            // lblBPAvailableDescription
-            // 
-            this.lblBPAvailableDescription.AutoSize = true;
-            this.lblBPAvailableDescription.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPAvailableDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
-            this.lblBPAvailableDescription.Location = new System.Drawing.Point(10, 60);
-            this.lblBPAvailableDescription.Name = "lblBPAvailableDescription";
-            this.lblBPAvailableDescription.Size = new System.Drawing.Size(80, 15);
-            this.lblBPAvailableDescription.TabIndex = 3;
-            this.lblBPAvailableDescription.Text = "Ready for sale";
-            // 
-            // lblBPAvailableValue
-            // 
-            this.lblBPAvailableValue.AutoSize = true;
-            this.lblBPAvailableValue.Font = new System.Drawing.Font("Georgia", 19.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPAvailableValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblBPAvailableValue.Location = new System.Drawing.Point(10, 27);
-            this.lblBPAvailableValue.Name = "lblBPAvailableValue";
-            this.lblBPAvailableValue.Size = new System.Drawing.Size(37, 38);
-            this.lblBPAvailableValue.TabIndex = 2;
-            this.lblBPAvailableValue.Text = "0";
-            // 
-            // lblBPAvailableTitle
-            // 
-            this.lblBPAvailableTitle.AutoSize = true;
-            this.lblBPAvailableTitle.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPAvailableTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblBPAvailableTitle.Location = new System.Drawing.Point(10, 9);
-            this.lblBPAvailableTitle.Name = "lblBPAvailableTitle";
-            this.lblBPAvailableTitle.Size = new System.Drawing.Size(106, 15);
-            this.lblBPAvailableTitle.TabIndex = 0;
-            this.lblBPAvailableTitle.Text = "AVAILABLE PLOTS";
-            // 
-            // pnlBPOccupied
-            // 
-            this.pnlBPOccupied.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            this.pnlBPOccupied.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlBPOccupied.Controls.Add(this.lblBPOccupiedDescription);
-            this.pnlBPOccupied.Controls.Add(this.lblBPOccupiedValue);
-            this.pnlBPOccupied.Controls.Add(this.lblBPOccupiedTitle);
-            this.pnlBPOccupied.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlBPOccupied.Location = new System.Drawing.Point(854, 3);
-            this.pnlBPOccupied.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.pnlBPOccupied.Name = "pnlBPOccupied";
-            this.pnlBPOccupied.Padding = new System.Windows.Forms.Padding(10, 8, 8, 5);
-            this.pnlBPOccupied.Size = new System.Drawing.Size(417, 86);
-            this.pnlBPOccupied.TabIndex = 2;
-            // 
-            // lblBPOccupiedDescription
-            // 
-            this.lblBPOccupiedDescription.AutoSize = true;
-            this.lblBPOccupiedDescription.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPOccupiedDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
-            this.lblBPOccupiedDescription.Location = new System.Drawing.Point(10, 60);
-            this.lblBPOccupiedDescription.Name = "lblBPOccupiedDescription";
-            this.lblBPOccupiedDescription.Size = new System.Drawing.Size(92, 15);
-            this.lblBPOccupiedDescription.TabIndex = 3;
-            this.lblBPOccupiedDescription.Text = "Deed confirmed";
-            // 
-            // lblBPOccupiedValue
-            // 
-            this.lblBPOccupiedValue.AutoSize = true;
-            this.lblBPOccupiedValue.Font = new System.Drawing.Font("Georgia", 19.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPOccupiedValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblBPOccupiedValue.Location = new System.Drawing.Point(10, 27);
-            this.lblBPOccupiedValue.Name = "lblBPOccupiedValue";
-            this.lblBPOccupiedValue.Size = new System.Drawing.Size(37, 38);
-            this.lblBPOccupiedValue.TabIndex = 2;
-            this.lblBPOccupiedValue.Text = "0";
-            // 
-            // lblBPOccupiedTitle
-            // 
-            this.lblBPOccupiedTitle.AutoSize = true;
-            this.lblBPOccupiedTitle.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPOccupiedTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblBPOccupiedTitle.Location = new System.Drawing.Point(10, 9);
-            this.lblBPOccupiedTitle.Name = "lblBPOccupiedTitle";
-            this.lblBPOccupiedTitle.Size = new System.Drawing.Size(104, 15);
-            this.lblBPOccupiedTitle.TabIndex = 0;
-            this.lblBPOccupiedTitle.Text = "OCCUPIED PLOTS";
-            // 
-            // pnlBPReserved
-            // 
-            this.pnlBPReserved.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            this.pnlBPReserved.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlBPReserved.Controls.Add(this.lblBPReservedDescription);
-            this.pnlBPReserved.Controls.Add(this.lblBPReservedValue);
-            this.pnlBPReserved.Controls.Add(this.lblBPReservedTitle);
-            this.pnlBPReserved.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlBPReserved.Location = new System.Drawing.Point(1279, 3);
-            this.pnlBPReserved.Margin = new System.Windows.Forms.Padding(4, 3, 4, 3);
-            this.pnlBPReserved.Name = "pnlBPReserved";
-            this.pnlBPReserved.Padding = new System.Windows.Forms.Padding(10, 8, 8, 5);
-            this.pnlBPReserved.Size = new System.Drawing.Size(419, 86);
-            this.pnlBPReserved.TabIndex = 3;
-            // 
-            // lblBPReservedDescription
-            // 
-            this.lblBPReservedDescription.AutoSize = true;
-            this.lblBPReservedDescription.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPReservedDescription.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
-            this.lblBPReservedDescription.Location = new System.Drawing.Point(10, 60);
-            this.lblBPReservedDescription.Name = "lblBPReservedDescription";
-            this.lblBPReservedDescription.Size = new System.Drawing.Size(72, 15);
-            this.lblBPReservedDescription.TabIndex = 3;
-            this.lblBPReservedDescription.Text = "Active holds";
-            // 
-            // lblBPReservedValue
-            // 
-            this.lblBPReservedValue.AutoSize = true;
-            this.lblBPReservedValue.Font = new System.Drawing.Font("Georgia", 19.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPReservedValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblBPReservedValue.Location = new System.Drawing.Point(10, 27);
-            this.lblBPReservedValue.Name = "lblBPReservedValue";
-            this.lblBPReservedValue.Size = new System.Drawing.Size(37, 38);
-            this.lblBPReservedValue.TabIndex = 2;
-            this.lblBPReservedValue.Text = "0";
-            // 
-            // lblBPReservedTitle
-            // 
-            this.lblBPReservedTitle.AutoSize = true;
-            this.lblBPReservedTitle.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblBPReservedTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblBPReservedTitle.Location = new System.Drawing.Point(10, 9);
-            this.lblBPReservedTitle.Name = "lblBPReservedTitle";
-            this.lblBPReservedTitle.Size = new System.Drawing.Size(104, 15);
-            this.lblBPReservedTitle.TabIndex = 0;
-            this.lblBPReservedTitle.Text = "RESERVED PLOTS";
-            // 
-            // pnlBPFilters
-            // 
-            this.pnlBPFilters.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            this.pnlBPFilters.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
-            this.pnlBPFilters.Controls.Add(this.cmbPlotSection);
-            this.pnlBPFilters.Controls.Add(this.cmbPlotType);
-            this.pnlBPFilters.Controls.Add(this.lblMoreFilters);
-            this.pnlBPFilters.Controls.Add(this.btnReservedFilter);
-            this.pnlBPFilters.Controls.Add(this.btnOccupiedFilter);
-            this.pnlBPFilters.Controls.Add(this.btnAvailableFilter);
-            this.pnlBPFilters.Controls.Add(this.btnAllStatus);
-            this.pnlBPFilters.Controls.Add(this.lblStatusFilter);
-            this.pnlBPFilters.Controls.Add(this.txtPlotSearch);
-            this.pnlBPFilters.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlBPFilters.Location = new System.Drawing.Point(4, 189);
-            this.pnlBPFilters.Margin = new System.Windows.Forms.Padding(4, 5, 4, 5);
-            this.pnlBPFilters.Name = "pnlBPFilters";
-            this.pnlBPFilters.Padding = new System.Windows.Forms.Padding(10);
-            this.pnlBPFilters.Size = new System.Drawing.Size(1694, 84);
-            this.pnlBPFilters.TabIndex = 2;
-            // 
-            // cmbPlotSection
-            // 
-            this.cmbPlotSection.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbPlotSection.FormattingEnabled = true;
-            this.cmbPlotSection.Items.AddRange(new object[] {
-            "All Sections",
-            "",
-            "",
-            "",
-            "",
-            "Section A - St. Gabriel",
-            "",
-            "",
-            "",
-            "",
-            "Section B - St. Michael",
-            "",
-            "",
-            "",
-            "",
-            "Section C - St. Raphael",
-            "",
-            "",
-            "",
-            "",
-            "Section D - Holy Cross"});
-            this.cmbPlotSection.Location = new System.Drawing.Point(293, 44);
-            this.cmbPlotSection.Name = "cmbPlotSection";
-            this.cmbPlotSection.Size = new System.Drawing.Size(120, 27);
-            this.cmbPlotSection.TabIndex = 8;
-            // 
-            // cmbPlotType
-            // 
-            this.cmbPlotType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
-            this.cmbPlotType.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.cmbPlotType.FormattingEnabled = true;
-            this.cmbPlotType.Items.AddRange(new object[] {
-            "All Plot Types",
-            "",
-            "",
-            "",
-            "",
-            "Burial Plot",
-            "",
-            "",
-            "",
-            "",
-            "Family Plot",
-            "",
-            "",
-            "",
-            "",
-            "Standard Plot",
-            "",
-            "",
-            "",
-            "",
-            "Cremation Plot",
-            "",
-            "",
-            "",
-            "",
-            "Premium Garden"});
-            this.cmbPlotType.Location = new System.Drawing.Point(138, 44);
-            this.cmbPlotType.Name = "cmbPlotType";
-            this.cmbPlotType.Size = new System.Drawing.Size(148, 25);
-            this.cmbPlotType.TabIndex = 7;
-            // 
-            // lblMoreFilters
-            // 
-            this.lblMoreFilters.AutoSize = true;
-            this.lblMoreFilters.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblMoreFilters.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblMoreFilters.Location = new System.Drawing.Point(28, 55);
-            this.lblMoreFilters.Name = "lblMoreFilters";
-            this.lblMoreFilters.Size = new System.Drawing.Size(90, 15);
-            this.lblMoreFilters.TabIndex = 6;
-            this.lblMoreFilters.Text = "MORE FILTERS:";
-            // 
-            // btnReservedFilter
-            // 
-            this.btnReservedFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnReservedFilter.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
-            this.btnReservedFilter.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnReservedFilter.Location = new System.Drawing.Point(1304, 18);
-            this.btnReservedFilter.Name = "btnReservedFilter";
-            this.btnReservedFilter.Size = new System.Drawing.Size(80, 26);
-            this.btnReservedFilter.TabIndex = 5;
-            this.btnReservedFilter.Text = "Reserved 0";
-            this.btnReservedFilter.UseVisualStyleBackColor = true;
-            // 
-            // btnOccupiedFilter
-            // 
-            this.btnOccupiedFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnOccupiedFilter.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
-            this.btnOccupiedFilter.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnOccupiedFilter.Location = new System.Drawing.Point(1480, 18);
-            this.btnOccupiedFilter.Name = "btnOccupiedFilter";
-            this.btnOccupiedFilter.Size = new System.Drawing.Size(80, 26);
-            this.btnOccupiedFilter.TabIndex = 4;
-            this.btnOccupiedFilter.Text = "Occupied 0";
-            this.btnOccupiedFilter.UseVisualStyleBackColor = true;
-            // 
-            // btnAvailableFilter
-            // 
-            this.btnAvailableFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnAvailableFilter.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
-            this.btnAvailableFilter.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnAvailableFilter.Location = new System.Drawing.Point(1392, 18);
-            this.btnAvailableFilter.Name = "btnAvailableFilter";
-            this.btnAvailableFilter.Size = new System.Drawing.Size(80, 26);
-            this.btnAvailableFilter.TabIndex = 3;
-            this.btnAvailableFilter.Text = "Available 0";
-            this.btnAvailableFilter.UseVisualStyleBackColor = true;
-            // 
-            // btnAllStatus
-            // 
-            this.btnAllStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.btnAllStatus.FlatStyle = System.Windows.Forms.FlatStyle.Popup;
-            this.btnAllStatus.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnAllStatus.Location = new System.Drawing.Point(1568, 18);
-            this.btnAllStatus.Name = "btnAllStatus";
-            this.btnAllStatus.Size = new System.Drawing.Size(76, 26);
-            this.btnAllStatus.TabIndex = 2;
-            this.btnAllStatus.Text = "All (0)";
-            this.btnAllStatus.UseVisualStyleBackColor = true;
-            // 
-            // lblStatusFilter
-            // 
-            this.lblStatusFilter.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblStatusFilter.AutoSize = true;
-            this.lblStatusFilter.Font = new System.Drawing.Font("Segoe UI", 7.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblStatusFilter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblStatusFilter.Location = new System.Drawing.Point(1514, 4);
-            this.lblStatusFilter.Name = "lblStatusFilter";
-            this.lblStatusFilter.Size = new System.Drawing.Size(164, 15);
-            this.lblStatusFilter.TabIndex = 1;
-            this.lblStatusFilter.Text = "FILTER BY CURRENT STATUS";
-            // 
-            // txtPlotSearch
-            // 
-            this.txtPlotSearch.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.txtPlotSearch.Location = new System.Drawing.Point(12, 12);
-            this.txtPlotSearch.Name = "txtPlotSearch";
-            this.txtPlotSearch.Size = new System.Drawing.Size(300, 25);
-            this.txtPlotSearch.TabIndex = 0;
-            // 
-            // pnlBPRegistry
-            // 
-            this.pnlBPRegistry.Controls.Add(this.dgvBurialPlots);
-            this.pnlBPRegistry.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.pnlBPRegistry.Location = new System.Drawing.Point(4, 283);
-            this.pnlBPRegistry.Margin = new System.Windows.Forms.Padding(4, 5, 4, 0);
-            this.pnlBPRegistry.Name = "pnlBPRegistry";
-            this.pnlBPRegistry.Size = new System.Drawing.Size(1694, 347);
-            this.pnlBPRegistry.TabIndex = 3;
-            // 
-            // dgvBurialPlots
-            // 
-            this.dgvBurialPlots.AllowUserToAddRows = false;
-            this.dgvBurialPlots.AllowUserToDeleteRows = false;
-            this.dgvBurialPlots.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
-            this.dgvBurialPlots.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
-            this.dgvBurialPlots.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(87)))), ((int)(((byte)(111)))), ((int)(((byte)(99)))));
-            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvBurialPlots.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
-            this.dgvBurialPlots.ColumnHeadersHeight = 32;
-            this.dgvBurialPlots.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
-            this.dgvBurialPlots.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
-            this.colPlotID,
-            this.colSection,
-            this.colPlotType,
-            this.colStatu,
-            this.colOccupant,
-            this.colDateRegistered,
-            this.colActions});
-            this.dgvBurialPlots.Dock = System.Windows.Forms.DockStyle.Fill;
-            this.dgvBurialPlots.EnableHeadersVisualStyles = false;
-            this.dgvBurialPlots.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(228)))), ((int)(((byte)(223)))), ((int)(((byte)(212)))));
-            this.dgvBurialPlots.Location = new System.Drawing.Point(0, 0);
-            this.dgvBurialPlots.Margin = new System.Windows.Forms.Padding(0);
-            this.dgvBurialPlots.MultiSelect = false;
-            this.dgvBurialPlots.Name = "dgvBurialPlots";
-            this.dgvBurialPlots.ReadOnly = true;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(231)))), ((int)(((byte)(222)))));
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(228)))), ((int)(((byte)(223)))), ((int)(((byte)(222)))));
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvBurialPlots.RowHeadersDefaultCellStyle = dataGridViewCellStyle2;
-            this.dgvBurialPlots.RowHeadersVisible = false;
-            this.dgvBurialPlots.RowHeadersWidth = 51;
-            this.dgvBurialPlots.RowTemplate.Height = 42;
-            this.dgvBurialPlots.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
-            this.dgvBurialPlots.Size = new System.Drawing.Size(1694, 347);
-            this.dgvBurialPlots.TabIndex = 0;
-            // 
-            // colPlotID
-            // 
-            this.colPlotID.FillWeight = 90F;
-            this.colPlotID.HeaderText = "PLOT ID";
-            this.colPlotID.MinimumWidth = 6;
-            this.colPlotID.Name = "colPlotID";
-            this.colPlotID.ReadOnly = true;
-            this.colPlotID.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            // 
-            // colSection
-            // 
-            this.colSection.FillWeight = 125F;
-            this.colSection.HeaderText = "SECTION & GRID";
-            this.colSection.MinimumWidth = 6;
-            this.colSection.Name = "colSection";
-            this.colSection.ReadOnly = true;
-            this.colSection.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            // 
-            // colPlotType
-            // 
-            this.colPlotType.HeaderText = "PLOT TYPE";
-            this.colPlotType.MinimumWidth = 6;
-            this.colPlotType.Name = "colPlotType";
-            this.colPlotType.ReadOnly = true;
-            this.colPlotType.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            // 
-            // colStatu
-            // 
-            this.colStatu.FillWeight = 85F;
-            this.colStatu.HeaderText = "STATUS";
-            this.colStatu.MinimumWidth = 6;
-            this.colStatu.Name = "colStatu";
-            this.colStatu.ReadOnly = true;
-            this.colStatu.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            // 
-            // colOccupant
-            // 
-            this.colOccupant.FillWeight = 125F;
-            this.colOccupant.HeaderText = "OCCUPANT / OWNER";
-            this.colOccupant.MinimumWidth = 6;
-            this.colOccupant.Name = "colOccupant";
-            this.colOccupant.ReadOnly = true;
-            this.colOccupant.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            // 
-            // colDateRegistered
-            // 
-            this.colDateRegistered.FillWeight = 95F;
-            this.colDateRegistered.HeaderText = "DATE REGISTERED";
-            this.colDateRegistered.MinimumWidth = 6;
-            this.colDateRegistered.Name = "colDateRegistered";
-            this.colDateRegistered.ReadOnly = true;
-            this.colDateRegistered.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            // 
-            // colActions
-            // 
-            this.colActions.FillWeight = 70F;
-            this.colActions.HeaderText = "ACTIONS";
-            this.colActions.MinimumWidth = 6;
-            this.colActions.Name = "colActions";
-            this.colActions.ReadOnly = true;
-            this.colActions.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.NotSortable;
-            // 
             // pnlFooter
             // 
             this.pnlFooter.Controls.Add(this.lblFooter);
@@ -2242,563 +3601,65 @@
             this.lblFooter.TabIndex = 0;
             this.lblFooter.Text = "© 2026 TAHANAN - Cemetery Management System";
             // 
-            // lblCLS002InventoryValue
-            // 
-            this.lblCLS002InventoryValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002InventoryValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblCLS002InventoryValue.Location = new System.Drawing.Point(145, 280);
-            this.lblCLS002InventoryValue.Name = "lblCLS002InventoryValue";
-            this.lblCLS002InventoryValue.Size = new System.Drawing.Size(245, 24);
-            this.lblCLS002InventoryValue.TabIndex = 19;
-            this.lblCLS002InventoryValue.Text = "4 available / 20 total";
-            this.lblCLS002InventoryValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lblCLS002InventoryLabel
-            // 
-            this.lblCLS002InventoryLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002InventoryLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
-            this.lblCLS002InventoryLabel.Location = new System.Drawing.Point(30, 280);
-            this.lblCLS002InventoryLabel.Name = "lblCLS002InventoryLabel";
-            this.lblCLS002InventoryLabel.Size = new System.Drawing.Size(115, 24);
-            this.lblCLS002InventoryLabel.TabIndex = 18;
-            this.lblCLS002InventoryLabel.Text = "Active Inventory:";
-            // 
-            // lblCLS002CapacityValue
-            // 
-            this.lblCLS002CapacityValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002CapacityValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblCLS002CapacityValue.Location = new System.Drawing.Point(145, 238);
-            this.lblCLS002CapacityValue.Name = "lblCLS002CapacityValue";
-            this.lblCLS002CapacityValue.Size = new System.Drawing.Size(245, 38);
-            this.lblCLS002CapacityValue.TabIndex = 17;
-            this.lblCLS002CapacityValue.Text = "8 underground interments + above-ground\r\nmemorial monument";
-            this.lblCLS002CapacityValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lblCLS002CapacityLabel
-            // 
-            this.lblCLS002CapacityLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002CapacityLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
-            this.lblCLS002CapacityLabel.Location = new System.Drawing.Point(30, 238);
-            this.lblCLS002CapacityLabel.Name = "lblCLS002CapacityLabel";
-            this.lblCLS002CapacityLabel.Size = new System.Drawing.Size(110, 24);
-            this.lblCLS002CapacityLabel.TabIndex = 16;
-            this.lblCLS002CapacityLabel.Text = "Capacity:";
-            // 
-            // lblCLS002DimensionsValue
-            // 
-            this.lblCLS002DimensionsValue.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblCLS002DimensionsValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002DimensionsValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblCLS002DimensionsValue.Location = new System.Drawing.Point(267, 207);
-            this.lblCLS002DimensionsValue.Name = "lblCLS002DimensionsValue";
-            this.lblCLS002DimensionsValue.Size = new System.Drawing.Size(245, 24);
-            this.lblCLS002DimensionsValue.TabIndex = 15;
-            this.lblCLS002DimensionsValue.Text = "3.6m x 3.6m (12.96 sq.m)";
-            this.lblCLS002DimensionsValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lblCLS002DimensionsLabel
-            // 
-            this.lblCLS002DimensionsLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002DimensionsLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
-            this.lblCLS002DimensionsLabel.Location = new System.Drawing.Point(30, 205);
-            this.lblCLS002DimensionsLabel.Name = "lblCLS002DimensionsLabel";
-            this.lblCLS002DimensionsLabel.Size = new System.Drawing.Size(110, 24);
-            this.lblCLS002DimensionsLabel.TabIndex = 14;
-            this.lblCLS002DimensionsLabel.Text = "Dimensions:";
-            // 
-            // lblCLS002Description
-            // 
-            this.lblCLS002Description.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblCLS002Description.BackColor = System.Drawing.Color.Transparent;
-            this.lblCLS002Description.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002Description.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(65)))), ((int)(((byte)(78)))), ((int)(((byte)(69)))));
-            this.lblCLS002Description.Location = new System.Drawing.Point(30, 120);
-            this.lblCLS002Description.Name = "lblCLS002Description";
-            this.lblCLS002Description.Size = new System.Drawing.Size(673, 48);
-            this.lblCLS002Description.TabIndex = 13;
-            this.lblCLS002Description.Text = "Contiguous multi-lot perimeter surrounded by decorative\r\nstone curb, accommodatin" +
-    "g multiple family members.";
-            // 
-            // lblCLS002Title
-            // 
-            this.lblCLS002Title.BackColor = System.Drawing.Color.Transparent;
-            this.lblCLS002Title.Font = new System.Drawing.Font("Georgia", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002Title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblCLS002Title.Location = new System.Drawing.Point(30, 78);
-            this.lblCLS002Title.Name = "lblCLS002Title";
-            this.lblCLS002Title.Size = new System.Drawing.Size(367, 32);
-            this.lblCLS002Title.TabIndex = 12;
-            this.lblCLS002Title.Text = "Family Plot (Estate Lot)";
-            // 
-            // pnlCLS002Status
-            // 
-            this.pnlCLS002Status.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlCLS002Status.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(247)))), ((int)(((byte)(230)))));
-            this.pnlCLS002Status.Controls.Add(this.lblCLS002Status);
-            this.pnlCLS002Status.Location = new System.Drawing.Point(442, 25);
-            this.pnlCLS002Status.Name = "pnlCLS002Status";
-            this.pnlCLS002Status.Size = new System.Drawing.Size(78, 26);
-            this.pnlCLS002Status.TabIndex = 11;
-            // 
-            // lblCLS002Status
-            // 
-            this.lblCLS002Status.BackColor = System.Drawing.Color.Transparent;
-            this.lblCLS002Status.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002Status.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
-            this.lblCLS002Status.Location = new System.Drawing.Point(0, 0);
-            this.lblCLS002Status.Name = "lblCLS002Status";
-            this.lblCLS002Status.Size = new System.Drawing.Size(78, 26);
-            this.lblCLS002Status.TabIndex = 0;
-            this.lblCLS002Status.Text = "● Active";
-            this.lblCLS002Status.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
-            // 
-            // lblCLS002Code
-            // 
-            this.lblCLS002Code.BackColor = System.Drawing.Color.Transparent;
-            this.lblCLS002Code.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002Code.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblCLS002Code.Location = new System.Drawing.Point(30, 30);
-            this.lblCLS002Code.Name = "lblCLS002Code";
-            this.lblCLS002Code.Size = new System.Drawing.Size(100, 20);
-            this.lblCLS002Code.TabIndex = 10;
-            this.lblCLS002Code.Text = "CLS-002";
-            // 
-            // pnlCLS002Divider1
-            // 
-            this.pnlCLS002Divider1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlCLS002Divider1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(215)))), ((int)(((byte)(201)))));
-            this.pnlCLS002Divider1.Location = new System.Drawing.Point(30, 315);
-            this.pnlCLS002Divider1.Name = "pnlCLS002Divider1";
-            this.pnlCLS002Divider1.Size = new System.Drawing.Size(673, 1);
-            this.pnlCLS002Divider1.TabIndex = 20;
-            // 
-            // pnlCLS002Deed
-            // 
-            this.pnlCLS002Deed.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlCLS002Deed.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
-            this.pnlCLS002Deed.Controls.Add(this.lblCLS002Trust);
-            this.pnlCLS002Deed.Controls.Add(this.lblCLS002Cadastral);
-            this.pnlCLS002Deed.Controls.Add(this.lblCLS002DeedTitle);
-            this.pnlCLS002Deed.Controls.Add(this.lblCLS002ViewDocument);
-            this.pnlCLS002Deed.Controls.Add(this.lblCLS002DeedHeading);
-            this.pnlCLS002Deed.Location = new System.Drawing.Point(30, 335);
-            this.pnlCLS002Deed.Name = "pnlCLS002Deed";
-            this.pnlCLS002Deed.Size = new System.Drawing.Size(466, 112);
-            this.pnlCLS002Deed.TabIndex = 21;
-            // 
-            // lblCLS002Trust
-            // 
-            this.lblCLS002Trust.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002Trust.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
-            this.lblCLS002Trust.Location = new System.Drawing.Point(220, 78);
-            this.lblCLS002Trust.Name = "lblCLS002Trust";
-            this.lblCLS002Trust.Size = new System.Drawing.Size(115, 20);
-            this.lblCLS002Trust.TabIndex = 4;
-            this.lblCLS002Trust.Text = "Trust Protected";
-            this.lblCLS002Trust.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lblCLS002Cadastral
-            // 
-            this.lblCLS002Cadastral.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002Cadastral.Location = new System.Drawing.Point(12, 78);
-            this.lblCLS002Cadastral.Name = "lblCLS002Cadastral";
-            this.lblCLS002Cadastral.Size = new System.Drawing.Size(225, 20);
-            this.lblCLS002Cadastral.TabIndex = 3;
-            this.lblCLS002Cadastral.Text = "Cadastral: Multi-Lot Memorial Estate Parcel (Registered Cadastral Survey)";
-            // 
-            // lblCLS002DeedTitle
-            // 
-            this.lblCLS002DeedTitle.AutoSize = true;
-            this.lblCLS002DeedTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002DeedTitle.Location = new System.Drawing.Point(12, 38);
-            this.lblCLS002DeedTitle.Name = "lblCLS002DeedTitle";
-            this.lblCLS002DeedTitle.Size = new System.Drawing.Size(288, 40);
-            this.lblCLS002DeedTitle.TabIndex = 2;
-            this.lblCLS002DeedTitle.Text = "Perpetual Family Memorial Estate Deed \r\nof Grant & Land Title";
-            // 
-            // lblCLS002ViewDocument
-            // 
-            this.lblCLS002ViewDocument.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002ViewDocument.Location = new System.Drawing.Point(235, 10);
-            this.lblCLS002ViewDocument.Name = "lblCLS002ViewDocument";
-            this.lblCLS002ViewDocument.Size = new System.Drawing.Size(110, 20);
-            this.lblCLS002ViewDocument.TabIndex = 1;
-            this.lblCLS002ViewDocument.Text = "View Document →";
-            // 
-            // lblCLS002DeedHeading
-            // 
-            this.lblCLS002DeedHeading.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002DeedHeading.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblCLS002DeedHeading.Location = new System.Drawing.Point(12, 10);
-            this.lblCLS002DeedHeading.Name = "lblCLS002DeedHeading";
-            this.lblCLS002DeedHeading.Size = new System.Drawing.Size(150, 20);
-            this.lblCLS002DeedHeading.TabIndex = 0;
-            this.lblCLS002DeedHeading.Text = "Legal Deed Title:";
-            // 
-            // btnCLS002Delete
-            // 
-            this.btnCLS002Delete.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
-            this.btnCLS002Delete.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCLS002Delete.FlatAppearance.BorderSize = 0;
-            this.btnCLS002Delete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCLS002Delete.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCLS002Delete.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
-            this.btnCLS002Delete.Location = new System.Drawing.Point(430, 470);
-            this.btnCLS002Delete.Name = "btnCLS002Delete";
-            this.btnCLS002Delete.Size = new System.Drawing.Size(28, 36);
-            this.btnCLS002Delete.TabIndex = 27;
-            this.btnCLS002Delete.Text = "▤";
-            this.btnCLS002Delete.UseVisualStyleBackColor = true;
-            // 
-            // btnCLS002Edit
-            // 
-            this.btnCLS002Edit.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
-            this.btnCLS002Edit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            this.btnCLS002Edit.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCLS002Edit.FlatAppearance.BorderSize = 0;
-            this.btnCLS002Edit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCLS002Edit.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCLS002Edit.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
-            this.btnCLS002Edit.Location = new System.Drawing.Point(400, 470);
-            this.btnCLS002Edit.Name = "btnCLS002Edit";
-            this.btnCLS002Edit.Size = new System.Drawing.Size(28, 36);
-            this.btnCLS002Edit.TabIndex = 26;
-            this.btnCLS002Edit.Text = "✎";
-            this.btnCLS002Edit.UseVisualStyleBackColor = false;
-            // 
-            // btnCLS002View
-            // 
-            this.btnCLS002View.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
-            this.btnCLS002View.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCLS002View.FlatAppearance.BorderSize = 0;
-            this.btnCLS002View.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCLS002View.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCLS002View.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
-            this.btnCLS002View.Location = new System.Drawing.Point(370, 470);
-            this.btnCLS002View.Name = "btnCLS002View";
-            this.btnCLS002View.Size = new System.Drawing.Size(28, 36);
-            this.btnCLS002View.TabIndex = 25;
-            this.btnCLS002View.Text = "◉";
-            this.btnCLS002View.UseVisualStyleBackColor = true;
-            // 
-            // btnCLS002Legal
-            // 
-            this.btnCLS002Legal.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
-            this.btnCLS002Legal.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            this.btnCLS002Legal.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCLS002Legal.FlatAppearance.BorderSize = 0;
-            this.btnCLS002Legal.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCLS002Legal.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCLS002Legal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
-            this.btnCLS002Legal.Location = new System.Drawing.Point(340, 470);
-            this.btnCLS002Legal.Name = "btnCLS002Legal";
-            this.btnCLS002Legal.Size = new System.Drawing.Size(28, 36);
-            this.btnCLS002Legal.TabIndex = 24;
-            this.btnCLS002Legal.Text = "⚖";
-            this.btnCLS002Legal.UseVisualStyleBackColor = false;
-            // 
-            // lblCLS002Price
-            // 
-            this.lblCLS002Price.BackColor = System.Drawing.Color.Transparent;
-            this.lblCLS002Price.Font = new System.Drawing.Font("Georgia", 19.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002Price.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(72)))), ((int)(((byte)(52)))));
-            this.lblCLS002Price.Location = new System.Drawing.Point(28, 490);
-            this.lblCLS002Price.Name = "lblCLS002Price";
-            this.lblCLS002Price.Size = new System.Drawing.Size(180, 38);
-            this.lblCLS002Price.TabIndex = 23;
-            this.lblCLS002Price.Text = "₱280,000";
-            // 
-            // lblCLS002PriceHeading
-            // 
-            this.lblCLS002PriceHeading.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS002PriceHeading.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblCLS002PriceHeading.Location = new System.Drawing.Point(30, 470);
-            this.lblCLS002PriceHeading.Name = "lblCLS002PriceHeading";
-            this.lblCLS002PriceHeading.Size = new System.Drawing.Size(220, 20);
-            this.lblCLS002PriceHeading.TabIndex = 22;
-            this.lblCLS002PriceHeading.Text = "GROUND VALUATION PRICE";
-            // 
-            // btnCLS003Delete
-            // 
-            this.btnCLS003Delete.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
-            this.btnCLS003Delete.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCLS003Delete.FlatAppearance.BorderSize = 0;
-            this.btnCLS003Delete.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCLS003Delete.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCLS003Delete.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
-            this.btnCLS003Delete.Location = new System.Drawing.Point(430, 470);
-            this.btnCLS003Delete.Name = "btnCLS003Delete";
-            this.btnCLS003Delete.Size = new System.Drawing.Size(28, 36);
-            this.btnCLS003Delete.TabIndex = 44;
-            this.btnCLS003Delete.Text = "▤";
-            this.btnCLS003Delete.UseVisualStyleBackColor = true;
-            // 
-            // btnCLS003Edit
-            // 
-            this.btnCLS003Edit.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
-            this.btnCLS003Edit.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            this.btnCLS003Edit.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCLS003Edit.FlatAppearance.BorderSize = 0;
-            this.btnCLS003Edit.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCLS003Edit.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCLS003Edit.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
-            this.btnCLS003Edit.Location = new System.Drawing.Point(400, 470);
-            this.btnCLS003Edit.Name = "btnCLS003Edit";
-            this.btnCLS003Edit.Size = new System.Drawing.Size(28, 36);
-            this.btnCLS003Edit.TabIndex = 43;
-            this.btnCLS003Edit.Text = "✎";
-            this.btnCLS003Edit.UseVisualStyleBackColor = false;
-            // 
-            // btnCLS003View
-            // 
-            this.btnCLS003View.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
-            this.btnCLS003View.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCLS003View.FlatAppearance.BorderSize = 0;
-            this.btnCLS003View.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCLS003View.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCLS003View.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(75)))), ((int)(((byte)(85)))), ((int)(((byte)(78)))));
-            this.btnCLS003View.Location = new System.Drawing.Point(370, 470);
-            this.btnCLS003View.Name = "btnCLS003View";
-            this.btnCLS003View.Size = new System.Drawing.Size(28, 36);
-            this.btnCLS003View.TabIndex = 42;
-            this.btnCLS003View.Text = "◉";
-            this.btnCLS003View.UseVisualStyleBackColor = true;
-            // 
-            // btnCLS003Legal
-            // 
-            this.btnCLS003Legal.Anchor = System.Windows.Forms.AnchorStyles.Bottom;
-            this.btnCLS003Legal.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            this.btnCLS003Legal.Cursor = System.Windows.Forms.Cursors.Hand;
-            this.btnCLS003Legal.FlatAppearance.BorderSize = 0;
-            this.btnCLS003Legal.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
-            this.btnCLS003Legal.Font = new System.Drawing.Font("Segoe UI", 13.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.btnCLS003Legal.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
-            this.btnCLS003Legal.Location = new System.Drawing.Point(340, 470);
-            this.btnCLS003Legal.Name = "btnCLS003Legal";
-            this.btnCLS003Legal.Size = new System.Drawing.Size(28, 36);
-            this.btnCLS003Legal.TabIndex = 41;
-            this.btnCLS003Legal.Text = "⚖";
-            this.btnCLS003Legal.UseVisualStyleBackColor = false;
-            // 
-            // lblCLS003Price
-            // 
-            this.lblCLS003Price.BackColor = System.Drawing.Color.Transparent;
-            this.lblCLS003Price.Font = new System.Drawing.Font("Georgia", 19.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003Price.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(15)))), ((int)(((byte)(72)))), ((int)(((byte)(52)))));
-            this.lblCLS003Price.Location = new System.Drawing.Point(28, 490);
-            this.lblCLS003Price.Name = "lblCLS003Price";
-            this.lblCLS003Price.Size = new System.Drawing.Size(180, 38);
-            this.lblCLS003Price.TabIndex = 40;
-            this.lblCLS003Price.Text = "₱145,000";
-            // 
-            // lblCLS003PriceHeading
-            // 
-            this.lblCLS003PriceHeading.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003PriceHeading.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblCLS003PriceHeading.Location = new System.Drawing.Point(30, 470);
-            this.lblCLS003PriceHeading.Name = "lblCLS003PriceHeading";
-            this.lblCLS003PriceHeading.Size = new System.Drawing.Size(220, 20);
-            this.lblCLS003PriceHeading.TabIndex = 39;
-            this.lblCLS003PriceHeading.Text = "GROUND VALUATION PRICE";
-            // 
-            // pnlCLS003Deed
-            // 
-            this.pnlCLS003Deed.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlCLS003Deed.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
-            this.pnlCLS003Deed.Controls.Add(this.lblCLS003Trust);
-            this.pnlCLS003Deed.Controls.Add(this.lblCLS003Cadastral);
-            this.pnlCLS003Deed.Controls.Add(this.lblCLS003DeedTitle);
-            this.pnlCLS003Deed.Controls.Add(this.lblCLS003ViewDocument);
-            this.pnlCLS003Deed.Controls.Add(this.lblCLS003DeedHeading);
-            this.pnlCLS003Deed.Location = new System.Drawing.Point(30, 335);
-            this.pnlCLS003Deed.Name = "pnlCLS003Deed";
-            this.pnlCLS003Deed.Size = new System.Drawing.Size(466, 112);
-            this.pnlCLS003Deed.TabIndex = 38;
-            // 
-            // lblCLS003Trust
-            // 
-            this.lblCLS003Trust.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003Trust.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
-            this.lblCLS003Trust.Location = new System.Drawing.Point(220, 78);
-            this.lblCLS003Trust.Name = "lblCLS003Trust";
-            this.lblCLS003Trust.Size = new System.Drawing.Size(115, 20);
-            this.lblCLS003Trust.TabIndex = 4;
-            this.lblCLS003Trust.Text = "Trust Protected";
-            this.lblCLS003Trust.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lblCLS003Cadastral
-            // 
-            this.lblCLS003Cadastral.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003Cadastral.Location = new System.Drawing.Point(12, 78);
-            this.lblCLS003Cadastral.Name = "lblCLS003Cadastral";
-            this.lblCLS003Cadastral.Size = new System.Drawing.Size(225, 20);
-            this.lblCLS003Cadastral.TabIndex = 3;
-            this.lblCLS003Cadastral.Text = "Cadastral: Garden Walkway Cluster Parcel (Designated Eco-Heritage Lot)";
-            // 
-            // lblCLS003DeedTitle
-            // 
-            this.lblCLS003DeedTitle.AutoSize = true;
-            this.lblCLS003DeedTitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003DeedTitle.Location = new System.Drawing.Point(12, 38);
-            this.lblCLS003DeedTitle.Name = "lblCLS003DeedTitle";
-            this.lblCLS003DeedTitle.Size = new System.Drawing.Size(396, 20);
-            this.lblCLS003DeedTitle.TabIndex = 2;
-            this.lblCLS003DeedTitle.Text = "Perpetual Garden Heritage Sepulture Certificate of Title";
-            // 
-            // lblCLS003ViewDocument
-            // 
-            this.lblCLS003ViewDocument.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003ViewDocument.Location = new System.Drawing.Point(235, 10);
-            this.lblCLS003ViewDocument.Name = "lblCLS003ViewDocument";
-            this.lblCLS003ViewDocument.Size = new System.Drawing.Size(110, 20);
-            this.lblCLS003ViewDocument.TabIndex = 1;
-            this.lblCLS003ViewDocument.Text = "View Document →";
-            // 
-            // lblCLS003DeedHeading
-            // 
-            this.lblCLS003DeedHeading.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003DeedHeading.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblCLS003DeedHeading.Location = new System.Drawing.Point(12, 10);
-            this.lblCLS003DeedHeading.Name = "lblCLS003DeedHeading";
-            this.lblCLS003DeedHeading.Size = new System.Drawing.Size(150, 20);
-            this.lblCLS003DeedHeading.TabIndex = 0;
-            this.lblCLS003DeedHeading.Text = "Legal Deed Title:";
-            // 
-            // pnlCLS003Divider1
-            // 
-            this.pnlCLS003Divider1.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlCLS003Divider1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(215)))), ((int)(((byte)(201)))));
-            this.pnlCLS003Divider1.Location = new System.Drawing.Point(23, 312);
-            this.pnlCLS003Divider1.Name = "pnlCLS003Divider1";
-            this.pnlCLS003Divider1.Size = new System.Drawing.Size(673, 1);
-            this.pnlCLS003Divider1.TabIndex = 37;
-            // 
-            // lblCLS003InventoryValue
-            // 
-            this.lblCLS003InventoryValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003InventoryValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblCLS003InventoryValue.Location = new System.Drawing.Point(145, 280);
-            this.lblCLS003InventoryValue.Name = "lblCLS003InventoryValue";
-            this.lblCLS003InventoryValue.Size = new System.Drawing.Size(245, 24);
-            this.lblCLS003InventoryValue.TabIndex = 36;
-            this.lblCLS003InventoryValue.Text = "3 available / 15 total";
-            this.lblCLS003InventoryValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lblCLS003InventoryLabel
-            // 
-            this.lblCLS003InventoryLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003InventoryLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
-            this.lblCLS003InventoryLabel.Location = new System.Drawing.Point(30, 280);
-            this.lblCLS003InventoryLabel.Name = "lblCLS003InventoryLabel";
-            this.lblCLS003InventoryLabel.Size = new System.Drawing.Size(115, 24);
-            this.lblCLS003InventoryLabel.TabIndex = 35;
-            this.lblCLS003InventoryLabel.Text = "Active Inventory:";
-            // 
-            // lblCLS003CapacityValue
-            // 
-            this.lblCLS003CapacityValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003CapacityValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblCLS003CapacityValue.Location = new System.Drawing.Point(145, 238);
-            this.lblCLS003CapacityValue.Name = "lblCLS003CapacityValue";
-            this.lblCLS003CapacityValue.Size = new System.Drawing.Size(245, 38);
-            this.lblCLS003CapacityValue.TabIndex = 34;
-            this.lblCLS003CapacityValue.Text = "4 interments + personal granite ledger";
-            this.lblCLS003CapacityValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lblCLS003CapacityLabel
-            // 
-            this.lblCLS003CapacityLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003CapacityLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
-            this.lblCLS003CapacityLabel.Location = new System.Drawing.Point(30, 238);
-            this.lblCLS003CapacityLabel.Name = "lblCLS003CapacityLabel";
-            this.lblCLS003CapacityLabel.Size = new System.Drawing.Size(110, 24);
-            this.lblCLS003CapacityLabel.TabIndex = 33;
-            this.lblCLS003CapacityLabel.Text = "Capacity:";
-            // 
-            // lblCLS003DimensionsValue
-            // 
-            this.lblCLS003DimensionsValue.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblCLS003DimensionsValue.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003DimensionsValue.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblCLS003DimensionsValue.Location = new System.Drawing.Point(267, 207);
-            this.lblCLS003DimensionsValue.Name = "lblCLS003DimensionsValue";
-            this.lblCLS003DimensionsValue.Size = new System.Drawing.Size(245, 24);
-            this.lblCLS003DimensionsValue.TabIndex = 32;
-            this.lblCLS003DimensionsValue.Text = "2.5m x 3.0m (7.5 sq.m)";
-            this.lblCLS003DimensionsValue.TextAlign = System.Drawing.ContentAlignment.MiddleRight;
-            // 
-            // lblCLS003DimensionsLabel
-            // 
-            this.lblCLS003DimensionsLabel.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003DimensionsLabel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(116)))), ((int)(((byte)(139)))), ((int)(((byte)(124)))));
-            this.lblCLS003DimensionsLabel.Location = new System.Drawing.Point(30, 205);
-            this.lblCLS003DimensionsLabel.Name = "lblCLS003DimensionsLabel";
-            this.lblCLS003DimensionsLabel.Size = new System.Drawing.Size(110, 24);
-            this.lblCLS003DimensionsLabel.TabIndex = 31;
-            this.lblCLS003DimensionsLabel.Text = "Dimensions:";
-            // 
-            // lblCLS003Description
-            // 
-            this.lblCLS003Description.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
-            | System.Windows.Forms.AnchorStyles.Right)));
-            this.lblCLS003Description.BackColor = System.Drawing.Color.Transparent;
-            this.lblCLS003Description.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003Description.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(65)))), ((int)(((byte)(78)))), ((int)(((byte)(69)))));
-            this.lblCLS003Description.Location = new System.Drawing.Point(30, 120);
-            this.lblCLS003Description.Name = "lblCLS003Description";
-            this.lblCLS003Description.Size = new System.Drawing.Size(673, 48);
-            this.lblCLS003Description.TabIndex = 30;
-            this.lblCLS003Description.Text = "Prominently landscaped plots nestled along tranquil paved\r\npathways with dedicate" +
-    "d flora and memorial bench.";
-            // 
-            // lblCLS003Title
-            // 
-            this.lblCLS003Title.BackColor = System.Drawing.Color.Transparent;
-            this.lblCLS003Title.Font = new System.Drawing.Font("Georgia", 15F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003Title.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            this.lblCLS003Title.Location = new System.Drawing.Point(30, 78);
-            this.lblCLS003Title.Name = "lblCLS003Title";
-            this.lblCLS003Title.Size = new System.Drawing.Size(367, 32);
-            this.lblCLS003Title.TabIndex = 29;
-            this.lblCLS003Title.Text = "Premium Garden Plot";
-            // 
-            // lblCLS003Code
-            // 
-            this.lblCLS003Code.BackColor = System.Drawing.Color.Transparent;
-            this.lblCLS003Code.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003Code.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            this.lblCLS003Code.Location = new System.Drawing.Point(30, 30);
-            this.lblCLS003Code.Name = "lblCLS003Code";
-            this.lblCLS003Code.Size = new System.Drawing.Size(100, 20);
-            this.lblCLS003Code.TabIndex = 28;
-            this.lblCLS003Code.Text = "CLS-003";
-            // 
-            // pnlCLS003Status
-            // 
-            this.pnlCLS003Status.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
-            this.pnlCLS003Status.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(209)))), ((int)(((byte)(247)))), ((int)(((byte)(230)))));
-            this.pnlCLS003Status.Controls.Add(this.lblCLS003Status);
-            this.pnlCLS003Status.Location = new System.Drawing.Point(442, 25);
-            this.pnlCLS003Status.Name = "pnlCLS003Status";
-            this.pnlCLS003Status.Size = new System.Drawing.Size(78, 26);
-            this.pnlCLS003Status.TabIndex = 45;
-            // 
-            // lblCLS003Status
-            // 
-            this.lblCLS003Status.BackColor = System.Drawing.Color.Transparent;
-            this.lblCLS003Status.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.lblCLS003Status.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(0)))), ((int)(((byte)(105)))), ((int)(((byte)(77)))));
-            this.lblCLS003Status.Location = new System.Drawing.Point(0, 0);
-            this.lblCLS003Status.Name = "lblCLS003Status";
-            this.lblCLS003Status.Size = new System.Drawing.Size(78, 26);
-            this.lblCLS003Status.TabIndex = 0;
-            this.lblCLS003Status.Text = "● Active";
-            this.lblCLS003Status.TextAlign = System.Drawing.ContentAlignment.MiddleCenter;
+            // pnlFAMSearchFilter
+            // 
+            this.pnlFAMSearchFilter.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(237)))), ((int)(((byte)(227)))));
+            this.pnlFAMSearchFilter.Controls.Add(this.cmbFAMDeedStatus);
+            this.pnlFAMSearchFilter.Controls.Add(this.txtFamilySearch);
+            this.pnlFAMSearchFilter.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlFAMSearchFilter.Location = new System.Drawing.Point(3, 3);
+            this.pnlFAMSearchFilter.Name = "pnlFAMSearchFilter";
+            this.pnlFAMSearchFilter.Size = new System.Drawing.Size(1596, 56);
+            this.pnlFAMSearchFilter.TabIndex = 0;
+            // 
+            // txtFamilySearch
+            // 
+            this.txtFamilySearch.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtFamilySearch.Location = new System.Drawing.Point(6, 8);
+            this.txtFamilySearch.Name = "txtFamilySearch";
+            this.txtFamilySearch.Size = new System.Drawing.Size(560, 30);
+            this.txtFamilySearch.TabIndex = 0;
+            // 
+            // cmbFAMDeedStatus
+            // 
+            this.cmbFAMDeedStatus.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.cmbFAMDeedStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbFAMDeedStatus.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbFAMDeedStatus.FormattingEnabled = true;
+            this.cmbFAMDeedStatus.Items.AddRange(new object[] {
+            "All Statuses",
+            "Fully Titled & Endorsed",
+            "Deed in Escrow",
+            "Pending Documentation",
+            "Expired"});
+            this.cmbFAMDeedStatus.Location = new System.Drawing.Point(629, 8);
+            this.cmbFAMDeedStatus.Name = "cmbFAMDeedStatus";
+            this.cmbFAMDeedStatus.Size = new System.Drawing.Size(215, 28);
+            this.cmbFAMDeedStatus.TabIndex = 1;
+            // 
+            // dgvFamiliesOwnership
+            // 
+            this.dgvFamiliesOwnership.AllowUserToAddRows = false;
+            this.dgvFamiliesOwnership.AllowUserToDeleteRows = false;
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dgvFamiliesOwnership.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            this.dgvFamiliesOwnership.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
+            this.dgvFamiliesOwnership.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.dgvFamiliesOwnership.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            this.dgvFamiliesOwnership.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
+            this.dgvFamiliesOwnership.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvFamiliesOwnership.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.dgvFamiliesOwnership.Location = new System.Drawing.Point(0, 62);
+            this.dgvFamiliesOwnership.Margin = new System.Windows.Forms.Padding(0);
+            this.dgvFamiliesOwnership.MultiSelect = false;
+            this.dgvFamiliesOwnership.Name = "dgvFamiliesOwnership";
+            this.dgvFamiliesOwnership.ReadOnly = true;
+            this.dgvFamiliesOwnership.RowHeadersVisible = false;
+            this.dgvFamiliesOwnership.RowHeadersWidth = 51;
+            this.dgvFamiliesOwnership.RowTemplate.Height = 24;
+            this.dgvFamiliesOwnership.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvFamiliesOwnership.Size = new System.Drawing.Size(1602, 150);
+            this.dgvFamiliesOwnership.TabIndex = 1;
             // 
             // frmDashboard
             // 
@@ -2809,7 +3670,7 @@
             this.Controls.Add(this.tlpRoot);
             this.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
             this.Margin = new System.Windows.Forms.Padding(4);
-            this.MinimumSize = new System.Drawing.Size(1024, 680);
+            this.MinimumSize = new System.Drawing.Size(1366, 768);
             this.Name = "frmDashboard";
             this.StartPosition = System.Windows.Forms.FormStartPosition.CenterScreen;
             this.Text = "TAHANAN";
@@ -2821,6 +3682,27 @@
             this.tlpWorkspace.ResumeLayout(false);
             this.pnlSidebar.ResumeLayout(false);
             this.pnlDashboard.ResumeLayout(false);
+            this.pnlFamiliesOwnershipPage.ResumeLayout(false);
+            this.tlpFamiliesRoot.ResumeLayout(false);
+            this.pnlFAMHeader.ResumeLayout(false);
+            this.tlpFAMStats.ResumeLayout(false);
+            this.pnlFAMTotal.ResumeLayout(false);
+            this.pnlFAMDeedHolders.ResumeLayout(false);
+            this.pnlFAMLinkedPlots.ResumeLayout(false);
+            this.pnlFAMLegalDeeds.ResumeLayout(false);
+            this.pnlFAMRegistry.ResumeLayout(false);
+            this.tlpFAMRegistryContent.ResumeLayout(false);
+            this.pnlReservationsPage.ResumeLayout(false);
+            this.tlpReservationsRoot.ResumeLayout(false);
+            this.pnlRSVHeader.ResumeLayout(false);
+            this.tlpRSVStats.ResumeLayout(false);
+            this.pnlRSVTotal.ResumeLayout(false);
+            this.pnlRSVPending.ResumeLayout(false);
+            this.pnlRSVConfirmed.ResumeLayout(false);
+            this.pnlRSVCancelled.ResumeLayout(false);
+            this.pnlRSVRegistry.ResumeLayout(false);
+            this.pnlRSVRegistry.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvReservations)).EndInit();
             this.pnlGraveClassificationPage.ResumeLayout(false);
             this.tlpGCContent.ResumeLayout(false);
             this.pnlGCHeader.ResumeLayout(false);
@@ -2832,7 +3714,30 @@
             this.pnlCLS001Deed.PerformLayout();
             this.pnlCLS001Status.ResumeLayout(false);
             this.pnlCLS002.ResumeLayout(false);
+            this.pnlCLS002Deed.ResumeLayout(false);
+            this.pnlCLS002Deed.PerformLayout();
+            this.pnlCLS002Status.ResumeLayout(false);
             this.pnlCLS003.ResumeLayout(false);
+            this.pnlCLS003Status.ResumeLayout(false);
+            this.pnlCLS003Deed.ResumeLayout(false);
+            this.pnlCLS003Deed.PerformLayout();
+            this.pnlBurialPlotsPage.ResumeLayout(false);
+            this.tlpBurialRoot.ResumeLayout(false);
+            this.pnlBPHeader.ResumeLayout(false);
+            this.pnlBPHeader.PerformLayout();
+            this.tlpBPStats.ResumeLayout(false);
+            this.pnlBPTotal.ResumeLayout(false);
+            this.pnlBPTotal.PerformLayout();
+            this.pnlBPAvailable.ResumeLayout(false);
+            this.pnlBPAvailable.PerformLayout();
+            this.pnlBPOccupied.ResumeLayout(false);
+            this.pnlBPOccupied.PerformLayout();
+            this.pnlBPReserved.ResumeLayout(false);
+            this.pnlBPReserved.PerformLayout();
+            this.pnlBPFilters.ResumeLayout(false);
+            this.pnlBPFilters.PerformLayout();
+            this.pnlBPRegistry.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvBurialPlots)).EndInit();
             this.tlpDashboard.ResumeLayout(false);
             this.pnlWelcome.ResumeLayout(false);
             this.pnlWelcome.PerformLayout();
@@ -2855,31 +3760,11 @@
             ((System.ComponentModel.ISupportInitialize)(this.picMemorial)).EndInit();
             this.pnlMemorialInfo.ResumeLayout(false);
             this.pnlMemorialInfo.PerformLayout();
-            this.pnlBurialPlotsPage.ResumeLayout(false);
-            this.tlpBurialRoot.ResumeLayout(false);
-            this.pnlBPHeader.ResumeLayout(false);
-            this.pnlBPHeader.PerformLayout();
-            this.tlpBPStats.ResumeLayout(false);
-            this.pnlBPTotal.ResumeLayout(false);
-            this.pnlBPTotal.PerformLayout();
-            this.pnlBPAvailable.ResumeLayout(false);
-            this.pnlBPAvailable.PerformLayout();
-            this.pnlBPOccupied.ResumeLayout(false);
-            this.pnlBPOccupied.PerformLayout();
-            this.pnlBPReserved.ResumeLayout(false);
-            this.pnlBPReserved.PerformLayout();
-            this.pnlBPFilters.ResumeLayout(false);
-            this.pnlBPFilters.PerformLayout();
-            this.pnlBPRegistry.ResumeLayout(false);
-            ((System.ComponentModel.ISupportInitialize)(this.dgvBurialPlots)).EndInit();
             this.pnlFooter.ResumeLayout(false);
             this.pnlFooter.PerformLayout();
-            this.pnlCLS002Status.ResumeLayout(false);
-            this.pnlCLS002Deed.ResumeLayout(false);
-            this.pnlCLS002Deed.PerformLayout();
-            this.pnlCLS003Deed.ResumeLayout(false);
-            this.pnlCLS003Deed.PerformLayout();
-            this.pnlCLS003Status.ResumeLayout(false);
+            this.pnlFAMSearchFilter.ResumeLayout(false);
+            this.pnlFAMSearchFilter.PerformLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvFamiliesOwnership)).EndInit();
             this.ResumeLayout(false);
 
 		}
@@ -3079,6 +3964,71 @@
         private System.Windows.Forms.Label lblCLS003Description;
         private System.Windows.Forms.Label lblCLS003Title;
         private System.Windows.Forms.Label lblCLS003Code;
+        private System.Windows.Forms.Panel pnlReservationsPage;
+        private System.Windows.Forms.TableLayoutPanel tlpReservationsRoot;
+        private System.Windows.Forms.Panel pnlRSVHeader;
+        private System.Windows.Forms.Label lblRSVSubtitle;
+        private System.Windows.Forms.Label lblRSVTitle;
+        private System.Windows.Forms.Label lblRSVSection;
+        private System.Windows.Forms.Button btnAddReservation;
+        private System.Windows.Forms.TableLayoutPanel tlpRSVStats;
+        private System.Windows.Forms.Panel pnlRSVTotal;
+        private System.Windows.Forms.Panel pnlRSVPending;
+        private System.Windows.Forms.Panel pnlRSVConfirmed;
+        private System.Windows.Forms.Panel pnlRSVCancelled;
+        private System.Windows.Forms.Label lblRSVTotalDescription;
+        private System.Windows.Forms.Label lblRSVTotalValue;
+        private System.Windows.Forms.Label lblRSVTotalTitle;
+        private System.Windows.Forms.Label lblRSVPendingDescription;
+        private System.Windows.Forms.Label lblRSVPendingValue;
+        private System.Windows.Forms.Label lblRSVPendingTitle;
+        private System.Windows.Forms.Label lblRSVConfirmedDescription;
+        private System.Windows.Forms.Label lblRSVConfirmedValue;
+        private System.Windows.Forms.Label lblRSVConfirmedTitle;
+        private System.Windows.Forms.Label lblRSVCancelledDescription;
+        private System.Windows.Forms.Label lblRSVCancelledValue;
+        private System.Windows.Forms.Label lblRSVCancelledTitle;
+        private System.Windows.Forms.Panel pnlRSVRegistry;
+        private System.Windows.Forms.ComboBox cmbReservationStatus;
+        private System.Windows.Forms.TextBox txtReservationSearch;
+        private System.Windows.Forms.DataGridView dgvReservations;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colReservationID;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colApplicantName;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colReservedPlot;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colReservedOn;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colExpirationDate;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colReservationStatus;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colReservationActions;
+        private System.Windows.Forms.Panel pnlFamiliesOwnershipPage;
+        private System.Windows.Forms.TableLayoutPanel tlpFamiliesRoot;
+        private System.Windows.Forms.Panel pnlFAMHeader;
+        private System.Windows.Forms.Label lblFAMSubtitle;
+        private System.Windows.Forms.Label lblFAMTitle;
+        private System.Windows.Forms.Label lblFAMSection;
+        private System.Windows.Forms.Button btnAddFamily;
+        private System.Windows.Forms.TableLayoutPanel tlpFAMStats;
+        private System.Windows.Forms.Panel pnlFAMTotal;
+        private System.Windows.Forms.Label lblFAMTotalDescription;
+        private System.Windows.Forms.Label lblFAMTotalValue;
+        private System.Windows.Forms.Label lblFAMTotalTitle;
+        private System.Windows.Forms.Panel pnlFAMDeedHolders;
+        private System.Windows.Forms.Label lblFAMDeedDescription;
+        private System.Windows.Forms.Label lblFAMDeedValue;
+        private System.Windows.Forms.Label lblFAMDeedTitle;
+        private System.Windows.Forms.Panel pnlFAMLinkedPlots;
+        private System.Windows.Forms.Panel pnlFAMLegalDeeds;
+        private System.Windows.Forms.Label lblFAMPlotsDescription;
+        private System.Windows.Forms.Label lblFAMPlotsValue;
+        private System.Windows.Forms.Label lblFAMPlotsTitle;
+        private System.Windows.Forms.Label lblFAMLegalDescription;
+        private System.Windows.Forms.Label lblFAMLegalValue;
+        private System.Windows.Forms.Label lblFAMLegalTitle;
+        private System.Windows.Forms.Panel pnlFAMRegistry;
+        private System.Windows.Forms.TableLayoutPanel tlpFAMRegistryContent;
+        private System.Windows.Forms.Panel pnlFAMSearchFilter;
+        private System.Windows.Forms.ComboBox cmbFAMDeedStatus;
+        private System.Windows.Forms.TextBox txtFamilySearch;
+        private System.Windows.Forms.DataGridView dgvFamiliesOwnership;
     }
 }
 
