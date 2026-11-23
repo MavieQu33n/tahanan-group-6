@@ -31,6 +31,7 @@ namespace CMS_TAHANAN
             btnBurialPlots.Click += btnBurialPlots_Click;
             btnClassification.Click += btnClassification_Click;
             btnReservations.Click += btnReservations_Click;
+            btnFamilies.Click += btnFamilies_Click;
             ShowPage(tlpDashboard);
         }
 
@@ -168,6 +169,10 @@ namespace CMS_TAHANAN
         private void btnReservations_Click(object sender, EventArgs e)
         {
             ShowPage(pnlReservationsPage);
+        }
+        private void btnFamilies_Click(object sender, EventArgs e)
+        {
+            ShowPage(pnlFamiliesOwnershipPage);
         }
 
         private void UpdateClockDisplay()
