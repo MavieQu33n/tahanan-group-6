@@ -28,12 +28,15 @@
 		/// </summary>
 		private void InitializeComponent()
 		{
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
-            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle4 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle5 = new System.Windows.Forms.DataGridViewCellStyle();
             System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle6 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle7 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle8 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle9 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle1 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle3 = new System.Windows.Forms.DataGridViewCellStyle();
+            System.Windows.Forms.DataGridViewCellStyle dataGridViewCellStyle2 = new System.Windows.Forms.DataGridViewCellStyle();
             this.tlpRoot = new System.Windows.Forms.TableLayoutPanel();
             this.pnlHeader = new System.Windows.Forms.Panel();
             this.lblSubtitle = new System.Windows.Forms.Label();
@@ -336,6 +339,25 @@
             this.lblMNTStatInProgressTitle = new System.Windows.Forms.Label();
             this.tlpMaintenanceRegistry = new System.Windows.Forms.TableLayoutPanel();
             this.pnlMNTFilters = new System.Windows.Forms.Panel();
+            this.lblMNTSearch = new System.Windows.Forms.Label();
+            this.txtMNTSearch = new System.Windows.Forms.TextBox();
+            this.lblMNTStatusFilter = new System.Windows.Forms.Label();
+            this.cmbMNTStatus = new System.Windows.Forms.ComboBox();
+            this.lblMNTTypeFilter = new System.Windows.Forms.Label();
+            this.cmbMNTType = new System.Windows.Forms.ComboBox();
+            this.lblMNTDateFilter = new System.Windows.Forms.Label();
+            this.dtpMNTDate = new System.Windows.Forms.DateTimePicker();
+            this.btnMNTResetFilters = new System.Windows.Forms.Button();
+            this.pnlMNTTableContainer = new System.Windows.Forms.Panel();
+            this.dgvMaintenanceRequests = new System.Windows.Forms.DataGridView();
+            this.colMNTRequestID = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMNTService = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMNTLocation = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMNTDateRequested = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMNTAssignedStaff = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMNTPriority = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMNTStatus = new System.Windows.Forms.DataGridViewTextBoxColumn();
+            this.colMNTActions = new System.Windows.Forms.DataGridViewButtonColumn();
             this.tlpRoot.SuspendLayout();
             this.pnlHeader.SuspendLayout();
             this.tlpWorkspace.SuspendLayout();
@@ -423,6 +445,9 @@
             this.pnlMNTStatCompleted.SuspendLayout();
             this.pnlMNTStatInProgress.SuspendLayout();
             this.tlpMaintenanceRegistry.SuspendLayout();
+            this.pnlMNTFilters.SuspendLayout();
+            this.pnlMNTTableContainer.SuspendLayout();
+            ((System.ComponentModel.ISupportInitialize)(this.dgvMaintenanceRequests)).BeginInit();
             this.SuspendLayout();
             // 
             // tlpRoot
@@ -526,7 +551,7 @@
             this.btnSettings.Name = "btnSettings";
             this.btnSettings.Size = new System.Drawing.Size(170, 34);
             this.btnSettings.TabIndex = 8;
-            this.btnSettings.Text = "Settings";
+            this.btnSettings.Text = "⚙ Settings";
             this.btnSettings.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnSettings.UseVisualStyleBackColor = false;
             // 
@@ -542,7 +567,7 @@
             this.btnReports.Name = "btnReports";
             this.btnReports.Size = new System.Drawing.Size(170, 34);
             this.btnReports.TabIndex = 7;
-            this.btnReports.Text = "Reports";
+            this.btnReports.Text = "📊 Reports";
             this.btnReports.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnReports.UseVisualStyleBackColor = false;
             // 
@@ -558,7 +583,7 @@
             this.btnPayments.Name = "btnPayments";
             this.btnPayments.Size = new System.Drawing.Size(170, 34);
             this.btnPayments.TabIndex = 6;
-            this.btnPayments.Text = "Payments && Transactions";
+            this.btnPayments.Text = "💳 Payments && Transactions";
             this.btnPayments.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnPayments.UseVisualStyleBackColor = false;
             // 
@@ -574,7 +599,7 @@
             this.btnMaintenance.Name = "btnMaintenance";
             this.btnMaintenance.Size = new System.Drawing.Size(170, 34);
             this.btnMaintenance.TabIndex = 5;
-            this.btnMaintenance.Text = "Maintenance Requests";
+            this.btnMaintenance.Text = "🔧 Maintenance Requests";
             this.btnMaintenance.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnMaintenance.UseVisualStyleBackColor = false;
             this.btnMaintenance.Click += new System.EventHandler(this.btnMaintenance_Click);
@@ -591,7 +616,7 @@
             this.btnFamilies.Name = "btnFamilies";
             this.btnFamilies.Size = new System.Drawing.Size(170, 34);
             this.btnFamilies.TabIndex = 4;
-            this.btnFamilies.Text = "Families && Ownership";
+            this.btnFamilies.Text = "👥 Families && Ownership";
             this.btnFamilies.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnFamilies.UseVisualStyleBackColor = false;
             this.btnFamilies.Click += new System.EventHandler(this.btnFamilies_Click);
@@ -608,7 +633,7 @@
             this.btnReservations.Name = "btnReservations";
             this.btnReservations.Size = new System.Drawing.Size(170, 34);
             this.btnReservations.TabIndex = 3;
-            this.btnReservations.Text = "Reservations";
+            this.btnReservations.Text = "📅 Reservations";
             this.btnReservations.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnReservations.UseVisualStyleBackColor = false;
             this.btnReservations.Click += new System.EventHandler(this.btnReservations_Click);
@@ -625,7 +650,7 @@
             this.btnClassification.Name = "btnClassification";
             this.btnClassification.Size = new System.Drawing.Size(170, 34);
             this.btnClassification.TabIndex = 2;
-            this.btnClassification.Text = "Grave Classification";
+            this.btnClassification.Text = "☰ Grave Classification";
             this.btnClassification.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnClassification.UseVisualStyleBackColor = false;
             this.btnClassification.Click += new System.EventHandler(this.btnClassification_Click);
@@ -642,7 +667,7 @@
             this.btnBurialPlots.Name = "btnBurialPlots";
             this.btnBurialPlots.Size = new System.Drawing.Size(170, 34);
             this.btnBurialPlots.TabIndex = 1;
-            this.btnBurialPlots.Text = "Burial Plots";
+            this.btnBurialPlots.Text = "🧊 Burial Plots";
             this.btnBurialPlots.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnBurialPlots.UseVisualStyleBackColor = false;
             this.btnBurialPlots.Click += new System.EventHandler(this.btnBurialPlots_Click);
@@ -659,7 +684,7 @@
             this.btnDashboard.Name = "btnDashboard";
             this.btnDashboard.Size = new System.Drawing.Size(170, 34);
             this.btnDashboard.TabIndex = 0;
-            this.btnDashboard.Text = "Dashboard";
+            this.btnDashboard.Text = "⊞ Dashboard";
             this.btnDashboard.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
             this.btnDashboard.UseVisualStyleBackColor = false;
             this.btnDashboard.Click += new System.EventHandler(this.btnDashboard_Click);
@@ -2328,8 +2353,8 @@
             // 
             this.dgvFamiliesOwnership.AllowUserToAddRows = false;
             this.dgvFamiliesOwnership.AllowUserToDeleteRows = false;
-            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            this.dgvFamiliesOwnership.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle1;
+            dataGridViewCellStyle4.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dgvFamiliesOwnership.AlternatingRowsDefaultCellStyle = dataGridViewCellStyle4;
             this.dgvFamiliesOwnership.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvFamiliesOwnership.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
             this.dgvFamiliesOwnership.BorderStyle = System.Windows.Forms.BorderStyle.None;
@@ -2731,14 +2756,14 @@
             this.dgvReservations.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvReservations.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
             this.dgvReservations.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            dataGridViewCellStyle2.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
-            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle2.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvReservations.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle2;
+            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            dataGridViewCellStyle5.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvReservations.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle5;
             this.dgvReservations.ColumnHeadersHeight = 38;
             this.dgvReservations.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.dgvReservations.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
@@ -2755,14 +2780,14 @@
             this.dgvReservations.MultiSelect = false;
             this.dgvReservations.Name = "dgvReservations";
             this.dgvReservations.ReadOnly = true;
-            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            dataGridViewCellStyle3.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(231)))), ((int)(((byte)(222)))));
-            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvReservations.RowHeadersDefaultCellStyle = dataGridViewCellStyle3;
+            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            dataGridViewCellStyle6.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(231)))), ((int)(((byte)(222)))));
+            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvReservations.RowHeadersDefaultCellStyle = dataGridViewCellStyle6;
             this.dgvReservations.RowHeadersVisible = false;
             this.dgvReservations.RowHeadersWidth = 51;
             this.dgvReservations.RowTemplate.Height = 65;
@@ -3308,14 +3333,14 @@
             this.dgvBurialPlots.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvBurialPlots.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
             this.dgvBurialPlots.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            dataGridViewCellStyle4.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle4.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
-            dataGridViewCellStyle4.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle4.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(87)))), ((int)(((byte)(111)))), ((int)(((byte)(99)))));
-            dataGridViewCellStyle4.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle4.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle4.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvBurialPlots.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle4;
+            dataGridViewCellStyle7.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle7.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            dataGridViewCellStyle7.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle7.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(87)))), ((int)(((byte)(111)))), ((int)(((byte)(99)))));
+            dataGridViewCellStyle7.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle7.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle7.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvBurialPlots.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle7;
             this.dgvBurialPlots.ColumnHeadersHeight = 32;
             this.dgvBurialPlots.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
             this.dgvBurialPlots.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
@@ -3334,14 +3359,14 @@
             this.dgvBurialPlots.MultiSelect = false;
             this.dgvBurialPlots.Name = "dgvBurialPlots";
             this.dgvBurialPlots.ReadOnly = true;
-            dataGridViewCellStyle5.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle5.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
-            dataGridViewCellStyle5.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle5.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
-            dataGridViewCellStyle5.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(231)))), ((int)(((byte)(222)))));
-            dataGridViewCellStyle5.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(228)))), ((int)(((byte)(223)))), ((int)(((byte)(222)))));
-            dataGridViewCellStyle5.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvBurialPlots.RowHeadersDefaultCellStyle = dataGridViewCellStyle5;
+            dataGridViewCellStyle8.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle8.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            dataGridViewCellStyle8.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle8.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(35)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            dataGridViewCellStyle8.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(231)))), ((int)(((byte)(222)))));
+            dataGridViewCellStyle8.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(228)))), ((int)(((byte)(223)))), ((int)(((byte)(222)))));
+            dataGridViewCellStyle8.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvBurialPlots.RowHeadersDefaultCellStyle = dataGridViewCellStyle8;
             this.dgvBurialPlots.RowHeadersVisible = false;
             this.dgvBurialPlots.RowHeadersWidth = 51;
             this.dgvBurialPlots.RowTemplate.Height = 42;
@@ -3729,14 +3754,14 @@
             this.dgvRecentRecords.AutoSizeColumnsMode = System.Windows.Forms.DataGridViewAutoSizeColumnsMode.Fill;
             this.dgvRecentRecords.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(248)))), ((int)(((byte)(246)))), ((int)(((byte)(240)))));
             this.dgvRecentRecords.BorderStyle = System.Windows.Forms.BorderStyle.None;
-            dataGridViewCellStyle6.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
-            dataGridViewCellStyle6.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(238)))), ((int)(((byte)(234)))), ((int)(((byte)(224)))));
-            dataGridViewCellStyle6.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
-            dataGridViewCellStyle6.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(55)))), ((int)(((byte)(47)))));
-            dataGridViewCellStyle6.SelectionBackColor = System.Drawing.SystemColors.Highlight;
-            dataGridViewCellStyle6.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
-            dataGridViewCellStyle6.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
-            this.dgvRecentRecords.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle6;
+            dataGridViewCellStyle9.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle9.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(238)))), ((int)(((byte)(234)))), ((int)(((byte)(224)))));
+            dataGridViewCellStyle9.Font = new System.Drawing.Font("Arial", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle9.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(32)))), ((int)(((byte)(55)))), ((int)(((byte)(47)))));
+            dataGridViewCellStyle9.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle9.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle9.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvRecentRecords.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle9;
             this.dgvRecentRecords.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.AutoSize;
             this.dgvRecentRecords.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
             this.colDate,
@@ -4439,6 +4464,7 @@
             this.tlpMaintenanceRegistry.ColumnCount = 1;
             this.tlpMaintenanceRegistry.ColumnStyles.Add(new System.Windows.Forms.ColumnStyle(System.Windows.Forms.SizeType.Percent, 100F));
             this.tlpMaintenanceRegistry.Controls.Add(this.pnlMNTFilters, 0, 0);
+            this.tlpMaintenanceRegistry.Controls.Add(this.pnlMNTTableContainer, 0, 1);
             this.tlpMaintenanceRegistry.Dock = System.Windows.Forms.DockStyle.Fill;
             this.tlpMaintenanceRegistry.GrowStyle = System.Windows.Forms.TableLayoutPanelGrowStyle.FixedSize;
             this.tlpMaintenanceRegistry.Location = new System.Drawing.Point(0, 255);
@@ -4447,12 +4473,22 @@
             this.tlpMaintenanceRegistry.RowCount = 2;
             this.tlpMaintenanceRegistry.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 84F));
             this.tlpMaintenanceRegistry.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Percent, 100F));
+            this.tlpMaintenanceRegistry.RowStyles.Add(new System.Windows.Forms.RowStyle(System.Windows.Forms.SizeType.Absolute, 20F));
             this.tlpMaintenanceRegistry.Size = new System.Drawing.Size(1086, 304);
             this.tlpMaintenanceRegistry.TabIndex = 2;
             // 
             // pnlMNTFilters
             // 
             this.pnlMNTFilters.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(237)))), ((int)(((byte)(227)))));
+            this.pnlMNTFilters.Controls.Add(this.btnMNTResetFilters);
+            this.pnlMNTFilters.Controls.Add(this.dtpMNTDate);
+            this.pnlMNTFilters.Controls.Add(this.lblMNTDateFilter);
+            this.pnlMNTFilters.Controls.Add(this.cmbMNTType);
+            this.pnlMNTFilters.Controls.Add(this.lblMNTTypeFilter);
+            this.pnlMNTFilters.Controls.Add(this.cmbMNTStatus);
+            this.pnlMNTFilters.Controls.Add(this.lblMNTStatusFilter);
+            this.pnlMNTFilters.Controls.Add(this.txtMNTSearch);
+            this.pnlMNTFilters.Controls.Add(this.lblMNTSearch);
             this.pnlMNTFilters.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlMNTFilters.Location = new System.Drawing.Point(0, 0);
             this.pnlMNTFilters.Margin = new System.Windows.Forms.Padding(0, 0, 0, 12);
@@ -4460,6 +4496,270 @@
             this.pnlMNTFilters.Padding = new System.Windows.Forms.Padding(16, 12, 16, 12);
             this.pnlMNTFilters.Size = new System.Drawing.Size(1086, 72);
             this.pnlMNTFilters.TabIndex = 0;
+            // 
+            // lblMNTSearch
+            // 
+            this.lblMNTSearch.BackColor = System.Drawing.Color.Transparent;
+            this.lblMNTSearch.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMNTSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblMNTSearch.Location = new System.Drawing.Point(16, 5);
+            this.lblMNTSearch.Name = "lblMNTSearch";
+            this.lblMNTSearch.Size = new System.Drawing.Size(150, 18);
+            this.lblMNTSearch.TabIndex = 0;
+            this.lblMNTSearch.Text = "SEARCH REQUESTS";
+            // 
+            // txtMNTSearch
+            // 
+            this.txtMNTSearch.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            this.txtMNTSearch.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtMNTSearch.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtMNTSearch.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.txtMNTSearch.Location = new System.Drawing.Point(16, 28);
+            this.txtMNTSearch.Name = "txtMNTSearch";
+            this.txtMNTSearch.Size = new System.Drawing.Size(320, 30);
+            this.txtMNTSearch.TabIndex = 1;
+            // 
+            // lblMNTStatusFilter
+            // 
+            this.lblMNTStatusFilter.BackColor = System.Drawing.Color.Transparent;
+            this.lblMNTStatusFilter.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMNTStatusFilter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblMNTStatusFilter.Location = new System.Drawing.Point(370, 5);
+            this.lblMNTStatusFilter.Name = "lblMNTStatusFilter";
+            this.lblMNTStatusFilter.Size = new System.Drawing.Size(120, 18);
+            this.lblMNTStatusFilter.TabIndex = 2;
+            this.lblMNTStatusFilter.Text = "STATUS";
+            // 
+            // cmbMNTStatus
+            // 
+            this.cmbMNTStatus.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            this.cmbMNTStatus.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbMNTStatus.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbMNTStatus.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.cmbMNTStatus.FormattingEnabled = true;
+            this.cmbMNTStatus.Items.AddRange(new object[] {
+            "All Status",
+            "Pending",
+            "In Progress",
+            "Completed",
+            "Cancelled"});
+            this.cmbMNTStatus.Location = new System.Drawing.Point(370, 28);
+            this.cmbMNTStatus.Name = "cmbMNTStatus";
+            this.cmbMNTStatus.Size = new System.Drawing.Size(170, 28);
+            this.cmbMNTStatus.TabIndex = 3;
+            // 
+            // lblMNTTypeFilter
+            // 
+            this.lblMNTTypeFilter.BackColor = System.Drawing.Color.Transparent;
+            this.lblMNTTypeFilter.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMNTTypeFilter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblMNTTypeFilter.Location = new System.Drawing.Point(560, 5);
+            this.lblMNTTypeFilter.Name = "lblMNTTypeFilter";
+            this.lblMNTTypeFilter.Size = new System.Drawing.Size(150, 18);
+            this.lblMNTTypeFilter.TabIndex = 4;
+            this.lblMNTTypeFilter.Text = "MAINTENANCE TYPE";
+            // 
+            // cmbMNTType
+            // 
+            this.cmbMNTType.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            this.cmbMNTType.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbMNTType.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbMNTType.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.cmbMNTType.FormattingEnabled = true;
+            this.cmbMNTType.Items.AddRange(new object[] {
+            "All Types",
+            "Groundskeeping",
+            "Landscaping",
+            "Grave Repair",
+            "Cleaning",
+            "Structural Repair",
+            "Pest Control",
+            "Other"});
+            this.cmbMNTType.Location = new System.Drawing.Point(560, 28);
+            this.cmbMNTType.Name = "cmbMNTType";
+            this.cmbMNTType.Size = new System.Drawing.Size(190, 28);
+            this.cmbMNTType.TabIndex = 5;
+            // 
+            // lblMNTDateFilter
+            // 
+            this.lblMNTDateFilter.BackColor = System.Drawing.Color.Transparent;
+            this.lblMNTDateFilter.Font = new System.Drawing.Font("Segoe UI", 7.8F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblMNTDateFilter.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblMNTDateFilter.Location = new System.Drawing.Point(770, 5);
+            this.lblMNTDateFilter.Name = "lblMNTDateFilter";
+            this.lblMNTDateFilter.Size = new System.Drawing.Size(140, 18);
+            this.lblMNTDateFilter.TabIndex = 6;
+            this.lblMNTDateFilter.Text = "DATE REQUESTED";
+            // 
+            // dtpMNTDate
+            // 
+            this.dtpMNTDate.CalendarMonthBackground = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            this.dtpMNTDate.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.dtpMNTDate.Format = System.Windows.Forms.DateTimePickerFormat.Short;
+            this.dtpMNTDate.Location = new System.Drawing.Point(770, 28);
+            this.dtpMNTDate.Name = "dtpMNTDate";
+            this.dtpMNTDate.ShowCheckBox = true;
+            this.dtpMNTDate.Size = new System.Drawing.Size(180, 27);
+            this.dtpMNTDate.TabIndex = 7;
+            // 
+            // btnMNTResetFilters
+            // 
+            this.btnMNTResetFilters.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnMNTResetFilters.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.btnMNTResetFilters.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnMNTResetFilters.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(210)))), ((int)(((byte)(207)))), ((int)(((byte)(195)))));
+            this.btnMNTResetFilters.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnMNTResetFilters.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnMNTResetFilters.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.btnMNTResetFilters.Location = new System.Drawing.Point(970, 27);
+            this.btnMNTResetFilters.Name = "btnMNTResetFilters";
+            this.btnMNTResetFilters.Size = new System.Drawing.Size(90, 34);
+            this.btnMNTResetFilters.TabIndex = 8;
+            this.btnMNTResetFilters.Text = "Reset";
+            this.btnMNTResetFilters.UseVisualStyleBackColor = false;
+            // 
+            // pnlMNTTableContainer
+            // 
+            this.pnlMNTTableContainer.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlMNTTableContainer.Controls.Add(this.dgvMaintenanceRequests);
+            this.pnlMNTTableContainer.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.pnlMNTTableContainer.Location = new System.Drawing.Point(0, 84);
+            this.pnlMNTTableContainer.Margin = new System.Windows.Forms.Padding(0);
+            this.pnlMNTTableContainer.Name = "pnlMNTTableContainer";
+            this.pnlMNTTableContainer.Size = new System.Drawing.Size(1086, 220);
+            this.pnlMNTTableContainer.TabIndex = 1;
+            // 
+            // dgvMaintenanceRequests
+            // 
+            this.dgvMaintenanceRequests.AllowUserToAddRows = false;
+            this.dgvMaintenanceRequests.AllowUserToDeleteRows = false;
+            this.dgvMaintenanceRequests.AllowUserToResizeColumns = false;
+            this.dgvMaintenanceRequests.AllowUserToResizeRows = false;
+            this.dgvMaintenanceRequests.BackgroundColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.dgvMaintenanceRequests.BorderStyle = System.Windows.Forms.BorderStyle.None;
+            dataGridViewCellStyle1.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle1.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(65)))), ((int)(((byte)(47)))));
+            dataGridViewCellStyle1.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle1.ForeColor = System.Drawing.Color.White;
+            dataGridViewCellStyle1.SelectionBackColor = System.Drawing.SystemColors.Highlight;
+            dataGridViewCellStyle1.SelectionForeColor = System.Drawing.SystemColors.HighlightText;
+            dataGridViewCellStyle1.WrapMode = System.Windows.Forms.DataGridViewTriState.True;
+            this.dgvMaintenanceRequests.ColumnHeadersDefaultCellStyle = dataGridViewCellStyle1;
+            this.dgvMaintenanceRequests.ColumnHeadersHeight = 42;
+            this.dgvMaintenanceRequests.ColumnHeadersHeightSizeMode = System.Windows.Forms.DataGridViewColumnHeadersHeightSizeMode.DisableResizing;
+            this.dgvMaintenanceRequests.Columns.AddRange(new System.Windows.Forms.DataGridViewColumn[] {
+            this.colMNTRequestID,
+            this.colMNTService,
+            this.colMNTLocation,
+            this.colMNTDateRequested,
+            this.colMNTAssignedStaff,
+            this.colMNTPriority,
+            this.colMNTStatus,
+            this.colMNTActions});
+            dataGridViewCellStyle3.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleLeft;
+            dataGridViewCellStyle3.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            dataGridViewCellStyle3.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle3.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            dataGridViewCellStyle3.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(230)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle3.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            dataGridViewCellStyle3.WrapMode = System.Windows.Forms.DataGridViewTriState.False;
+            this.dgvMaintenanceRequests.DefaultCellStyle = dataGridViewCellStyle3;
+            this.dgvMaintenanceRequests.Dock = System.Windows.Forms.DockStyle.Fill;
+            this.dgvMaintenanceRequests.GridColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(216)))), ((int)(((byte)(204)))));
+            this.dgvMaintenanceRequests.Location = new System.Drawing.Point(0, 0);
+            this.dgvMaintenanceRequests.MultiSelect = false;
+            this.dgvMaintenanceRequests.Name = "dgvMaintenanceRequests";
+            this.dgvMaintenanceRequests.ReadOnly = true;
+            this.dgvMaintenanceRequests.RowHeadersVisible = false;
+            this.dgvMaintenanceRequests.RowHeadersWidth = 51;
+            this.dgvMaintenanceRequests.RowTemplate.Height = 38;
+            this.dgvMaintenanceRequests.SelectionMode = System.Windows.Forms.DataGridViewSelectionMode.FullRowSelect;
+            this.dgvMaintenanceRequests.Size = new System.Drawing.Size(1086, 220);
+            this.dgvMaintenanceRequests.TabIndex = 0;
+            // 
+            // colMNTRequestID
+            // 
+            this.colMNTRequestID.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colMNTRequestID.FillWeight = 80F;
+            this.colMNTRequestID.HeaderText = "REQUEST ID";
+            this.colMNTRequestID.MinimumWidth = 6;
+            this.colMNTRequestID.Name = "colMNTRequestID";
+            this.colMNTRequestID.ReadOnly = true;
+            // 
+            // colMNTService
+            // 
+            this.colMNTService.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colMNTService.FillWeight = 120F;
+            this.colMNTService.HeaderText = "MAINTENANCE TYPE";
+            this.colMNTService.MinimumWidth = 6;
+            this.colMNTService.Name = "colMNTService";
+            this.colMNTService.ReadOnly = true;
+            // 
+            // colMNTLocation
+            // 
+            this.colMNTLocation.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colMNTLocation.FillWeight = 110F;
+            this.colMNTLocation.HeaderText = "LOCATION / PLOT";
+            this.colMNTLocation.MinimumWidth = 6;
+            this.colMNTLocation.Name = "colMNTLocation";
+            this.colMNTLocation.ReadOnly = true;
+            // 
+            // colMNTDateRequested
+            // 
+            this.colMNTDateRequested.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colMNTDateRequested.FillWeight = 95F;
+            this.colMNTDateRequested.HeaderText = "DATE REQUESTED";
+            this.colMNTDateRequested.MinimumWidth = 6;
+            this.colMNTDateRequested.Name = "colMNTDateRequested";
+            this.colMNTDateRequested.ReadOnly = true;
+            // 
+            // colMNTAssignedStaff
+            // 
+            this.colMNTAssignedStaff.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colMNTAssignedStaff.FillWeight = 110F;
+            this.colMNTAssignedStaff.HeaderText = "ASSIGNED STAFF";
+            this.colMNTAssignedStaff.MinimumWidth = 6;
+            this.colMNTAssignedStaff.Name = "colMNTAssignedStaff";
+            this.colMNTAssignedStaff.ReadOnly = true;
+            // 
+            // colMNTPriority
+            // 
+            this.colMNTPriority.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colMNTPriority.FillWeight = 70F;
+            this.colMNTPriority.HeaderText = "PRIORITY";
+            this.colMNTPriority.MinimumWidth = 6;
+            this.colMNTPriority.Name = "colMNTPriority";
+            this.colMNTPriority.ReadOnly = true;
+            // 
+            // colMNTStatus
+            // 
+            this.colMNTStatus.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            this.colMNTStatus.FillWeight = 85F;
+            this.colMNTStatus.HeaderText = "STATUS";
+            this.colMNTStatus.MinimumWidth = 6;
+            this.colMNTStatus.Name = "colMNTStatus";
+            this.colMNTStatus.ReadOnly = true;
+            // 
+            // colMNTActions
+            // 
+            this.colMNTActions.AutoSizeMode = System.Windows.Forms.DataGridViewAutoSizeColumnMode.Fill;
+            dataGridViewCellStyle2.Alignment = System.Windows.Forms.DataGridViewContentAlignment.MiddleCenter;
+            dataGridViewCellStyle2.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            dataGridViewCellStyle2.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            dataGridViewCellStyle2.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(65)))), ((int)(((byte)(47)))));
+            dataGridViewCellStyle2.SelectionBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(230)))), ((int)(((byte)(219)))));
+            dataGridViewCellStyle2.SelectionForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.colMNTActions.DefaultCellStyle = dataGridViewCellStyle2;
+            this.colMNTActions.FillWeight = 75F;
+            this.colMNTActions.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.colMNTActions.HeaderText = "ACTIONS";
+            this.colMNTActions.MinimumWidth = 6;
+            this.colMNTActions.Name = "colMNTActions";
+            this.colMNTActions.ReadOnly = true;
+            this.colMNTActions.Resizable = System.Windows.Forms.DataGridViewTriState.True;
+            this.colMNTActions.SortMode = System.Windows.Forms.DataGridViewColumnSortMode.Automatic;
+            this.colMNTActions.Text = "View";
+            this.colMNTActions.UseColumnTextForButtonValue = true;
             // 
             // frmDashboard
             // 
@@ -4584,6 +4884,10 @@
             this.pnlMNTStatCompleted.ResumeLayout(false);
             this.pnlMNTStatInProgress.ResumeLayout(false);
             this.tlpMaintenanceRegistry.ResumeLayout(false);
+            this.pnlMNTFilters.ResumeLayout(false);
+            this.pnlMNTFilters.PerformLayout();
+            this.pnlMNTTableContainer.ResumeLayout(false);
+            ((System.ComponentModel.ISupportInitialize)(this.dgvMaintenanceRequests)).EndInit();
             this.ResumeLayout(false);
 
 		}
@@ -4892,6 +5196,25 @@
         private System.Windows.Forms.Label lblMNTStatInProgressTitle;
         private System.Windows.Forms.TableLayoutPanel tlpMaintenanceRegistry;
         private System.Windows.Forms.Panel pnlMNTFilters;
+        private System.Windows.Forms.Label lblMNTSearch;
+        private System.Windows.Forms.TextBox txtMNTSearch;
+        private System.Windows.Forms.Label lblMNTTypeFilter;
+        private System.Windows.Forms.ComboBox cmbMNTStatus;
+        private System.Windows.Forms.Label lblMNTStatusFilter;
+        private System.Windows.Forms.DateTimePicker dtpMNTDate;
+        private System.Windows.Forms.Label lblMNTDateFilter;
+        private System.Windows.Forms.ComboBox cmbMNTType;
+        private System.Windows.Forms.Button btnMNTResetFilters;
+        private System.Windows.Forms.Panel pnlMNTTableContainer;
+        private System.Windows.Forms.DataGridView dgvMaintenanceRequests;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMNTRequestID;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMNTService;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMNTLocation;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMNTDateRequested;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMNTAssignedStaff;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMNTPriority;
+        private System.Windows.Forms.DataGridViewTextBoxColumn colMNTStatus;
+        private System.Windows.Forms.DataGridViewButtonColumn colMNTActions;
     }
 }
 
