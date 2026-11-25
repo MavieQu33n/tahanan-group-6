@@ -33,6 +33,7 @@ namespace CMS_TAHANAN
             btnReservations.Click += btnReservations_Click;
             btnFamilies.Click += btnFamilies_Click;
             btnMaintenance.Click += btnMaintenance_Click;
+            btnPayments.Click += btnPayments_Click;
             ShowPage(tlpDashboard);
         }
 
@@ -57,7 +58,6 @@ namespace CMS_TAHANAN
                 button.Click += SidebarButton_Click;
             }
 
-            // Dashboard selected when application starts
             SetActiveNavigationButton(btnDashboard);
         }
 
@@ -127,6 +127,7 @@ namespace CMS_TAHANAN
             pnlBurialPlotsPage.Visible = false;
             pnlGraveClassificationPage.Visible = false;
             pnlMaintenancePage.Visible = false;
+            pnlPaymentsTransactionsPage.Visible = false;
 
             selectedPage.Dock = DockStyle.Fill;
             selectedPage.Visible = true;
@@ -179,6 +180,10 @@ namespace CMS_TAHANAN
         private void btnMaintenance_Click(object sender, EventArgs e)
         {
             ShowPage(pnlMaintenancePage);
+        }
+        private void btnPayments_Click(object sender, EventArgs e)
+        {
+            ShowPage(pnlPaymentsTransactionsPage);
         }
 
         private void UpdateClockDisplay()
