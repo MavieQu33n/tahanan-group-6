@@ -32,6 +32,7 @@ namespace CMS_TAHANAN
             btnClassification.Click += btnClassification_Click;
             btnReservations.Click += btnReservations_Click;
             btnFamilies.Click += btnFamilies_Click;
+            btnMaintenance.Click += btnMaintenance_Click;
             ShowPage(tlpDashboard);
         }
 
@@ -125,6 +126,7 @@ namespace CMS_TAHANAN
             tlpDashboard.Visible = false;
             pnlBurialPlotsPage.Visible = false;
             pnlGraveClassificationPage.Visible = false;
+            pnlMaintenancePage.Visible = false;
 
             selectedPage.Dock = DockStyle.Fill;
             selectedPage.Visible = true;
@@ -173,6 +175,10 @@ namespace CMS_TAHANAN
         private void btnFamilies_Click(object sender, EventArgs e)
         {
             ShowPage(pnlFamiliesOwnershipPage);
+        }
+        private void btnMaintenance_Click(object sender, EventArgs e)
+        {
+            ShowPage(pnlMaintenancePage);
         }
 
         private void UpdateClockDisplay()
