@@ -127,7 +127,7 @@ namespace CMS_TAHANAN
             pnlBurialPlotsPage.Visible = false;
             pnlGraveClassificationPage.Visible = false;
             pnlMaintenancePage.Visible = false;
-            pnlPaymentsTransactionsPage.Visible = false;
+            pnlPaymentsPage.Visible = false;
 
             selectedPage.Dock = DockStyle.Fill;
             selectedPage.Visible = true;
@@ -183,7 +183,7 @@ namespace CMS_TAHANAN
         }
         private void btnPayments_Click(object sender, EventArgs e)
         {
-            ShowPage(pnlPaymentsTransactionsPage);
+            ShowPage(pnlPaymentsPage);
         }
 
         private void UpdateClockDisplay()
