@@ -34,6 +34,8 @@ namespace CMS_TAHANAN
             btnFamilies.Click += btnFamilies_Click;
             btnMaintenance.Click += btnMaintenance_Click;
             btnPayments.Click += btnPayments_Click;
+            btnReports.Click += btnReports_Click;
+            btnSettings.Click += btnSettings_Click;
             ShowPage(tlpDashboard);
         }
 
@@ -128,6 +130,8 @@ namespace CMS_TAHANAN
             pnlGraveClassificationPage.Visible = false;
             pnlMaintenancePage.Visible = false;
             pnlPaymentsPage.Visible = false;
+            pnlReportsPage.Visible = false;
+            pnlSettingsPage.Visible = false;
 
             selectedPage.Dock = DockStyle.Fill;
             selectedPage.Visible = true;
@@ -160,7 +164,6 @@ namespace CMS_TAHANAN
         {
             ShowPage(tlpDashboard);
         }
-
         private void btnBurialPlots_Click(object sender, EventArgs e)
         {
             ShowPage(pnlBurialPlotsPage);
@@ -184,6 +187,14 @@ namespace CMS_TAHANAN
         private void btnPayments_Click(object sender, EventArgs e)
         {
             ShowPage(pnlPaymentsPage);
+        }
+        private void btnReports_Click(object sender, EventArgs e)
+        {
+            ShowPage(pnlReportsPage);
+        }
+        private void btnSettings_Click(object sender, EventArgs e)
+        {
+            ShowPage(pnlSettingsPage);
         }
 
         private void UpdateClockDisplay()
