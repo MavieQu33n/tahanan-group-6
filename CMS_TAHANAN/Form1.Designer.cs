@@ -502,6 +502,20 @@
             this.btnSettingsNotifications = new System.Windows.Forms.Button();
             this.btnSettingsSystemPreferences = new System.Windows.Forms.Button();
             this.pnlSettingsDetail = new System.Windows.Forms.Panel();
+            this.lblSettingsDetailTitle = new System.Windows.Forms.Label();
+            this.lblSettingsDetailSubtitle = new System.Windows.Forms.Label();
+            this.lblSettingsDisplayName = new System.Windows.Forms.Label();
+            this.txtSettingsDisplayName = new System.Windows.Forms.TextBox();
+            this.pnlSettingsDisplayDivider = new System.Windows.Forms.Panel();
+            this.lblSettingsTimezone = new System.Windows.Forms.Label();
+            this.txtSettingsTimezone = new System.Windows.Forms.TextBox();
+            this.lblSettingsBaseCurrency = new System.Windows.Forms.Label();
+            this.txtSettingsBaseCurrency = new System.Windows.Forms.TextBox();
+            this.lblSettingsDefaultLanguage = new System.Windows.Forms.Label();
+            this.cmbSettingsDefaultLanguage = new System.Windows.Forms.ComboBox();
+            this.pnlSettingsBottomDivider = new System.Windows.Forms.Panel();
+            this.btnSettingsCancel = new System.Windows.Forms.Button();
+            this.btnSettingsSaveAll = new System.Windows.Forms.Button();
             this.tlpRoot.SuspendLayout();
             this.pnlHeader.SuspendLayout();
             this.tlpWorkspace.SuspendLayout();
@@ -629,6 +643,7 @@
             this.pnlSettingsHeader.SuspendLayout();
             this.tlpSettingsContent.SuspendLayout();
             this.pnlSettingsGeneral.SuspendLayout();
+            this.pnlSettingsDetail.SuspendLayout();
             this.SuspendLayout();
             // 
             // tlpRoot
@@ -6787,6 +6802,20 @@
             // pnlSettingsDetail
             // 
             this.pnlSettingsDetail.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(237)))), ((int)(((byte)(233)))), ((int)(((byte)(221)))));
+            this.pnlSettingsDetail.Controls.Add(this.btnSettingsSaveAll);
+            this.pnlSettingsDetail.Controls.Add(this.btnSettingsCancel);
+            this.pnlSettingsDetail.Controls.Add(this.pnlSettingsBottomDivider);
+            this.pnlSettingsDetail.Controls.Add(this.cmbSettingsDefaultLanguage);
+            this.pnlSettingsDetail.Controls.Add(this.lblSettingsDefaultLanguage);
+            this.pnlSettingsDetail.Controls.Add(this.txtSettingsBaseCurrency);
+            this.pnlSettingsDetail.Controls.Add(this.lblSettingsBaseCurrency);
+            this.pnlSettingsDetail.Controls.Add(this.txtSettingsTimezone);
+            this.pnlSettingsDetail.Controls.Add(this.lblSettingsTimezone);
+            this.pnlSettingsDetail.Controls.Add(this.pnlSettingsDisplayDivider);
+            this.pnlSettingsDetail.Controls.Add(this.txtSettingsDisplayName);
+            this.pnlSettingsDetail.Controls.Add(this.lblSettingsDisplayName);
+            this.pnlSettingsDetail.Controls.Add(this.lblSettingsDetailSubtitle);
+            this.pnlSettingsDetail.Controls.Add(this.lblSettingsDetailTitle);
             this.pnlSettingsDetail.Dock = System.Windows.Forms.DockStyle.Fill;
             this.pnlSettingsDetail.Location = new System.Drawing.Point(377, 8);
             this.pnlSettingsDetail.Margin = new System.Windows.Forms.Padding(8);
@@ -6794,6 +6823,189 @@
             this.pnlSettingsDetail.Padding = new System.Windows.Forms.Padding(20);
             this.pnlSettingsDetail.Size = new System.Drawing.Size(701, 408);
             this.pnlSettingsDetail.TabIndex = 1;
+            // 
+            // lblSettingsDetailTitle
+            // 
+            this.lblSettingsDetailTitle.BackColor = System.Drawing.Color.Transparent;
+            this.lblSettingsDetailTitle.Font = new System.Drawing.Font("Georgia", 16.2F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSettingsDetailTitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblSettingsDetailTitle.Location = new System.Drawing.Point(20, 20);
+            this.lblSettingsDetailTitle.Name = "lblSettingsDetailTitle";
+            this.lblSettingsDetailTitle.Size = new System.Drawing.Size(400, 32);
+            this.lblSettingsDetailTitle.TabIndex = 0;
+            this.lblSettingsDetailTitle.Text = "General Settings";
+            this.lblSettingsDetailTitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblSettingsDetailSubtitle
+            // 
+            this.lblSettingsDetailSubtitle.BackColor = System.Drawing.Color.Transparent;
+            this.lblSettingsDetailSubtitle.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSettingsDetailSubtitle.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(100)))), ((int)(((byte)(120)))), ((int)(((byte)(110)))));
+            this.lblSettingsDetailSubtitle.Location = new System.Drawing.Point(20, 56);
+            this.lblSettingsDetailSubtitle.Name = "lblSettingsDetailSubtitle";
+            this.lblSettingsDetailSubtitle.Size = new System.Drawing.Size(500, 24);
+            this.lblSettingsDetailSubtitle.TabIndex = 1;
+            this.lblSettingsDetailSubtitle.Text = "Localization and regional formatting for TAHANAN";
+            this.lblSettingsDetailSubtitle.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // lblSettingsDisplayName
+            // 
+            this.lblSettingsDisplayName.BackColor = System.Drawing.Color.Transparent;
+            this.lblSettingsDisplayName.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSettingsDisplayName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblSettingsDisplayName.Location = new System.Drawing.Point(20, 105);
+            this.lblSettingsDisplayName.Name = "lblSettingsDisplayName";
+            this.lblSettingsDisplayName.Size = new System.Drawing.Size(300, 20);
+            this.lblSettingsDisplayName.TabIndex = 2;
+            this.lblSettingsDisplayName.Text = "SYSTEM DISPLAY NAME";
+            this.lblSettingsDisplayName.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // txtSettingsDisplayName
+            // 
+            this.txtSettingsDisplayName.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.txtSettingsDisplayName.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            this.txtSettingsDisplayName.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtSettingsDisplayName.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtSettingsDisplayName.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.txtSettingsDisplayName.Location = new System.Drawing.Point(20, 130);
+            this.txtSettingsDisplayName.Name = "txtSettingsDisplayName";
+            this.txtSettingsDisplayName.Size = new System.Drawing.Size(500, 30);
+            this.txtSettingsDisplayName.TabIndex = 3;
+            this.txtSettingsDisplayName.Text = "TAHANAN – Cemetery Management System";
+            // 
+            // pnlSettingsDisplayDivider
+            // 
+            this.pnlSettingsDisplayDivider.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlSettingsDisplayDivider.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(216)))), ((int)(((byte)(203)))));
+            this.pnlSettingsDisplayDivider.Location = new System.Drawing.Point(20, 90);
+            this.pnlSettingsDisplayDivider.Name = "pnlSettingsDisplayDivider";
+            this.pnlSettingsDisplayDivider.Size = new System.Drawing.Size(500, 1);
+            this.pnlSettingsDisplayDivider.TabIndex = 4;
+            // 
+            // lblSettingsTimezone
+            // 
+            this.lblSettingsTimezone.BackColor = System.Drawing.Color.Transparent;
+            this.lblSettingsTimezone.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSettingsTimezone.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblSettingsTimezone.Location = new System.Drawing.Point(20, 185);
+            this.lblSettingsTimezone.Name = "lblSettingsTimezone";
+            this.lblSettingsTimezone.Size = new System.Drawing.Size(300, 20);
+            this.lblSettingsTimezone.TabIndex = 5;
+            this.lblSettingsTimezone.Text = "TIMEZONE";
+            this.lblSettingsTimezone.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // txtSettingsTimezone
+            // 
+            this.txtSettingsTimezone.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            this.txtSettingsTimezone.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtSettingsTimezone.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtSettingsTimezone.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.txtSettingsTimezone.Location = new System.Drawing.Point(20, 210);
+            this.txtSettingsTimezone.Name = "txtSettingsTimezone";
+            this.txtSettingsTimezone.ReadOnly = true;
+            this.txtSettingsTimezone.Size = new System.Drawing.Size(250, 30);
+            this.txtSettingsTimezone.TabIndex = 6;
+            this.txtSettingsTimezone.Text = "Philippine Standard Time · Davao (UTC+8)";
+            // 
+            // lblSettingsBaseCurrency
+            // 
+            this.lblSettingsBaseCurrency.BackColor = System.Drawing.Color.Transparent;
+            this.lblSettingsBaseCurrency.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSettingsBaseCurrency.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblSettingsBaseCurrency.Location = new System.Drawing.Point(350, 185);
+            this.lblSettingsBaseCurrency.Name = "lblSettingsBaseCurrency";
+            this.lblSettingsBaseCurrency.Size = new System.Drawing.Size(300, 20);
+            this.lblSettingsBaseCurrency.TabIndex = 7;
+            this.lblSettingsBaseCurrency.Text = "BASE CURRENCY";
+            this.lblSettingsBaseCurrency.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // txtSettingsBaseCurrency
+            // 
+            this.txtSettingsBaseCurrency.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            this.txtSettingsBaseCurrency.BorderStyle = System.Windows.Forms.BorderStyle.FixedSingle;
+            this.txtSettingsBaseCurrency.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.txtSettingsBaseCurrency.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.txtSettingsBaseCurrency.Location = new System.Drawing.Point(350, 210);
+            this.txtSettingsBaseCurrency.Name = "txtSettingsBaseCurrency";
+            this.txtSettingsBaseCurrency.ReadOnly = true;
+            this.txtSettingsBaseCurrency.Size = new System.Drawing.Size(200, 30);
+            this.txtSettingsBaseCurrency.TabIndex = 8;
+            this.txtSettingsBaseCurrency.Text = "PHP (₱) - Philippine Peso";
+            // 
+            // lblSettingsDefaultLanguage
+            // 
+            this.lblSettingsDefaultLanguage.BackColor = System.Drawing.Color.Transparent;
+            this.lblSettingsDefaultLanguage.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.lblSettingsDefaultLanguage.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.lblSettingsDefaultLanguage.Location = new System.Drawing.Point(20, 260);
+            this.lblSettingsDefaultLanguage.Name = "lblSettingsDefaultLanguage";
+            this.lblSettingsDefaultLanguage.Size = new System.Drawing.Size(300, 20);
+            this.lblSettingsDefaultLanguage.TabIndex = 9;
+            this.lblSettingsDefaultLanguage.Text = "DEFAULT LANGUAGE";
+            this.lblSettingsDefaultLanguage.TextAlign = System.Drawing.ContentAlignment.MiddleLeft;
+            // 
+            // cmbSettingsDefaultLanguage
+            // 
+            this.cmbSettingsDefaultLanguage.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.cmbSettingsDefaultLanguage.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(250)))), ((int)(((byte)(248)))), ((int)(((byte)(242)))));
+            this.cmbSettingsDefaultLanguage.DropDownStyle = System.Windows.Forms.ComboBoxStyle.DropDownList;
+            this.cmbSettingsDefaultLanguage.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.cmbSettingsDefaultLanguage.Font = new System.Drawing.Font("Segoe UI", 10.2F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.cmbSettingsDefaultLanguage.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.cmbSettingsDefaultLanguage.FormattingEnabled = true;
+            this.cmbSettingsDefaultLanguage.Items.AddRange(new object[] {
+            "English (Filipino Localization)",
+            "Filipino"});
+            this.cmbSettingsDefaultLanguage.Location = new System.Drawing.Point(20, 285);
+            this.cmbSettingsDefaultLanguage.Name = "cmbSettingsDefaultLanguage";
+            this.cmbSettingsDefaultLanguage.Size = new System.Drawing.Size(640, 31);
+            this.cmbSettingsDefaultLanguage.TabIndex = 10;
+            // 
+            // pnlSettingsBottomDivider
+            // 
+            this.pnlSettingsBottomDivider.Anchor = ((System.Windows.Forms.AnchorStyles)(((System.Windows.Forms.AnchorStyles.Top | System.Windows.Forms.AnchorStyles.Left) 
+            | System.Windows.Forms.AnchorStyles.Right)));
+            this.pnlSettingsBottomDivider.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(216)))), ((int)(((byte)(203)))));
+            this.pnlSettingsBottomDivider.Location = new System.Drawing.Point(20, 335);
+            this.pnlSettingsBottomDivider.Name = "pnlSettingsBottomDivider";
+            this.pnlSettingsBottomDivider.Size = new System.Drawing.Size(500, 1);
+            this.pnlSettingsBottomDivider.TabIndex = 11;
+            // 
+            // btnSettingsCancel
+            // 
+            this.btnSettingsCancel.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnSettingsCancel.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSettingsCancel.FlatAppearance.BorderColor = System.Drawing.Color.FromArgb(((int)(((byte)(220)))), ((int)(((byte)(216)))), ((int)(((byte)(203)))));
+            this.btnSettingsCancel.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(240)))), ((int)(((byte)(237)))), ((int)(((byte)(227)))));
+            this.btnSettingsCancel.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSettingsCancel.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Regular, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSettingsCancel.ForeColor = System.Drawing.Color.FromArgb(((int)(((byte)(30)))), ((int)(((byte)(48)))), ((int)(((byte)(40)))));
+            this.btnSettingsCancel.Location = new System.Drawing.Point(460, 360);
+            this.btnSettingsCancel.Name = "btnSettingsCancel";
+            this.btnSettingsCancel.Size = new System.Drawing.Size(80, 38);
+            this.btnSettingsCancel.TabIndex = 12;
+            this.btnSettingsCancel.Text = "Cancel";
+            this.btnSettingsCancel.UseVisualStyleBackColor = true;
+            // 
+            // btnSettingsSaveAll
+            // 
+            this.btnSettingsSaveAll.Anchor = ((System.Windows.Forms.AnchorStyles)((System.Windows.Forms.AnchorStyles.Bottom | System.Windows.Forms.AnchorStyles.Right)));
+            this.btnSettingsSaveAll.BackColor = System.Drawing.Color.FromArgb(((int)(((byte)(23)))), ((int)(((byte)(65)))), ((int)(((byte)(47)))));
+            this.btnSettingsSaveAll.Cursor = System.Windows.Forms.Cursors.Hand;
+            this.btnSettingsSaveAll.FlatAppearance.BorderSize = 0;
+            this.btnSettingsSaveAll.FlatAppearance.MouseOverBackColor = System.Drawing.Color.FromArgb(((int)(((byte)(40)))), ((int)(((byte)(88)))), ((int)(((byte)(63)))));
+            this.btnSettingsSaveAll.FlatStyle = System.Windows.Forms.FlatStyle.Flat;
+            this.btnSettingsSaveAll.Font = new System.Drawing.Font("Segoe UI", 9F, System.Drawing.FontStyle.Bold, System.Drawing.GraphicsUnit.Point, ((byte)(0)));
+            this.btnSettingsSaveAll.ForeColor = System.Drawing.Color.White;
+            this.btnSettingsSaveAll.Location = new System.Drawing.Point(550, 360);
+            this.btnSettingsSaveAll.Name = "btnSettingsSaveAll";
+            this.btnSettingsSaveAll.Size = new System.Drawing.Size(130, 38);
+            this.btnSettingsSaveAll.TabIndex = 13;
+            this.btnSettingsSaveAll.Text = "✓  Save All Changes";
+            this.btnSettingsSaveAll.UseVisualStyleBackColor = false;
             // 
             // frmDashboard
             // 
@@ -6962,6 +7174,8 @@
             this.pnlSettingsHeader.ResumeLayout(false);
             this.tlpSettingsContent.ResumeLayout(false);
             this.pnlSettingsGeneral.ResumeLayout(false);
+            this.pnlSettingsDetail.ResumeLayout(false);
+            this.pnlSettingsDetail.PerformLayout();
             this.ResumeLayout(false);
 
 		}
@@ -7421,6 +7635,20 @@
         private System.Windows.Forms.Button btnSettingsCemeteryInfo;
         private System.Windows.Forms.Button btnSettingsGeneral;
         private System.Windows.Forms.Panel pnlSettingsDetail;
+        private System.Windows.Forms.Label lblSettingsDetailSubtitle;
+        private System.Windows.Forms.Label lblSettingsDetailTitle;
+        private System.Windows.Forms.Panel pnlSettingsDisplayDivider;
+        private System.Windows.Forms.TextBox txtSettingsDisplayName;
+        private System.Windows.Forms.Label lblSettingsDisplayName;
+        private System.Windows.Forms.Label lblSettingsTimezone;
+        private System.Windows.Forms.Label lblSettingsBaseCurrency;
+        private System.Windows.Forms.TextBox txtSettingsTimezone;
+        private System.Windows.Forms.TextBox txtSettingsBaseCurrency;
+        private System.Windows.Forms.Label lblSettingsDefaultLanguage;
+        private System.Windows.Forms.Button btnSettingsCancel;
+        private System.Windows.Forms.Panel pnlSettingsBottomDivider;
+        private System.Windows.Forms.ComboBox cmbSettingsDefaultLanguage;
+        private System.Windows.Forms.Button btnSettingsSaveAll;
     }
 }
 
