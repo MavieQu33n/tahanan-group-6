@@ -1,8 +1,10 @@
 ﻿using System;
+using System.Collections.Generic;
 using System.Configuration;
 using System.Data;
 using System.Data.SqlClient;
 using System.IO;
+using System.Linq;
 using System.Text;
 
 namespace CMS_TAHANAN.Patterns
@@ -24,6 +26,114 @@ namespace CMS_TAHANAN.Patterns
 						  ?? "Server=localhost;Database=TahananDB;Trusted_Connection=True;TrustServerCertificate=True;";
 			_plotSubsystem = new PlotSubsystem(_connString);
 			_paymentSubsystem = new PaymentSubsystem(_connString);
+		}
+
+		public DataTable LoadEmployeeDirectory()
+		{
+			using (SqlConnection conn = new SqlConnection(_connString))
+			{
+				conn.Open();
+				string departmentColumn = GetDepartmentColumn(conn);
+				string departmentSelect = departmentColumn == null
+					? "CAST(N'' AS NVARCHAR(200)) AS department"
+					: "ISNULL(CONVERT(NVARCHAR(200), sp.[" + departmentColumn + "]), N'') AS department";
+				string sql = @"SELECT sp.employee_no, u.first_name + N' ' + u.last_name AS full_name,
+									 u.email, r.role_name, u.is_active, " + departmentSelect + @"
+								 FROM dbo.staff_profiles sp
+								 INNER JOIN dbo.app_users u ON u.user_id = sp.user_id
+								 INNER JOIN dbo.app_roles r ON r.role_id = u.role_id
+								 ORDER BY sp.employee_no";
+				using (SqlDataAdapter adapter = new SqlDataAdapter(sql, conn))
+				{
+					DataTable employees = new DataTable();
+					adapter.Fill(employees);
+					return employees;
+				}
+			}
+		}
+
+		public void AuthorizeEmployee(string employeeNo, string fullName, string email, string department, string roleName, string passcode)
+		{
+			string[] nameParts = fullName.Trim().Split(new[] { ' ' }, 2, StringSplitOptions.RemoveEmptyEntries);
+			if (nameParts.Length != 2)
+				throw new ArgumentException("Enter the employee's first and last name.", nameof(fullName));
+
+			using (SqlConnection conn = new SqlConnection(_connString))
+			{
+				conn.Open();
+				string departmentColumn = GetDepartmentColumn(conn);
+				if (departmentColumn == null)
+					throw new InvalidOperationException("The staff_profiles table has no department or department_name column. No employee was added.");
+
+				using (SqlTransaction tx = conn.BeginTransaction())
+				{
+					try
+					{
+						int roleId;
+					using (SqlCommand roleCommand = new SqlCommand("SELECT role_id FROM dbo.app_roles WHERE role_name = @roleName", conn, tx))
+					{
+						roleCommand.Parameters.AddWithValue("@roleName", roleName.Trim());
+						object result = roleCommand.ExecuteScalar();
+						if (result == null || result == DBNull.Value)
+							throw new InvalidOperationException("The selected employee role does not exist in the database.");
+						roleId = Convert.ToInt32(result);
+					}
+
+					using (SqlCommand duplicateCommand = new SqlCommand(@"SELECT COUNT(*) FROM dbo.staff_profiles sp
+													 LEFT JOIN dbo.app_users u ON u.user_id = sp.user_id
+													 WHERE sp.employee_no = @employeeNo OR u.email = @email", conn, tx))
+					{
+						duplicateCommand.Parameters.AddWithValue("@employeeNo", employeeNo.Trim());
+						duplicateCommand.Parameters.AddWithValue("@email", email.Trim());
+						if (Convert.ToInt32(duplicateCommand.ExecuteScalar()) > 0)
+							throw new InvalidOperationException("An employee with that ID or email already exists.");
+					}
+
+					int userId;
+					using (SqlCommand userCommand = new SqlCommand(@"INSERT INTO dbo.app_users
+											(first_name, last_name, email, password_hash, role_id, is_active)
+											VALUES (@firstName, @lastName, @email,
+											HASHBYTES('SHA2_256', CAST(@passcode AS NVARCHAR(100))), @roleId, 1);
+											SELECT CAST(SCOPE_IDENTITY() AS INT);", conn, tx))
+					{
+						userCommand.Parameters.AddWithValue("@firstName", nameParts[0]);
+						userCommand.Parameters.AddWithValue("@lastName", nameParts[1]);
+						userCommand.Parameters.AddWithValue("@email", email.Trim());
+						userCommand.Parameters.AddWithValue("@passcode", passcode.Trim());
+						userCommand.Parameters.AddWithValue("@roleId", roleId);
+						userId = Convert.ToInt32(userCommand.ExecuteScalar());
+					}
+
+					string staffSql = "INSERT INTO dbo.staff_profiles (user_id, employee_no, [" + departmentColumn + "]) VALUES (@userId, @employeeNo, @department)";
+					using (SqlCommand staffCommand = new SqlCommand(staffSql, conn, tx))
+					{
+						staffCommand.Parameters.AddWithValue("@userId", userId);
+						staffCommand.Parameters.AddWithValue("@employeeNo", employeeNo.Trim());
+						staffCommand.Parameters.AddWithValue("@department", department.Trim());
+						staffCommand.ExecuteNonQuery();
+					}
+
+					WriteAuditLog(conn, tx, "INSERT", "staff_profiles", employeeNo.Trim(), "Authorized employee " + fullName.Trim() + ".");
+					tx.Commit();
+				}
+				catch
+				{
+					tx.Rollback();
+					throw;
+				}
+			}
+		}
+		}
+
+		private string GetDepartmentColumn(SqlConnection conn)
+		{
+			using (SqlCommand command = new SqlCommand(@"SELECT TOP 1 name FROM sys.columns
+													 WHERE object_id = OBJECT_ID(N'dbo.staff_profiles')
+													 AND name IN (N'department', N'department_name')
+													 ORDER BY CASE name WHEN N'department' THEN 0 ELSE 1 END", conn))
+			{
+				return command.ExecuteScalar() as string;
+			}
 		}
 
 		public bool AuthenticateEmployee(string employeeNo, string email, string passcode)
@@ -59,9 +169,9 @@ namespace CMS_TAHANAN.Patterns
 			return false;
 		}
 
-		public string ReservePlotWithDeposit(int plotId, string applicantName, string phone, int holdingDays, decimal deposit, byte paymentMethodId)
+		public string ReservePlotWithDeposit(int plotId, string applicantName, string phone, string email, string remarks, int holdingDays, decimal deposit, byte paymentMethodId)
 		{
-			_plotSubsystem.ReservePlot(plotId, applicantName, phone, holdingDays, deposit, CurrentUserId);
+			_plotSubsystem.ReservePlot(plotId, applicantName, phone, email, remarks, holdingDays, deposit, CurrentUserId);
 			return _paymentSubsystem.RecordPaymentAndReceipt(plotId, applicantName, paymentMethodId, "Plot Reservation Deposit", deposit, CurrentUserId);
 		}
 
@@ -70,7 +180,7 @@ namespace CMS_TAHANAN.Patterns
 			return _paymentSubsystem.RecordPaymentAndReceipt(plotId, payerName, methodId, purpose, amount, CurrentUserId);
 		}
 
-		public void AddNewBurialPlot(string plotCode, int sectionId, int classificationId, string gridPos, decimal price)
+		public void AddNewBurialPlot(string plotCode, int sectionId, int classificationId, string statusName, string blockName, string rowName, string notes, decimal price)
 		{
 			using (SqlConnection conn = new SqlConnection(_connString))
 			{
@@ -78,16 +188,45 @@ namespace CMS_TAHANAN.Patterns
 				SqlTransaction tx = conn.BeginTransaction();
 				try
 				{
-					string sql = @"DECLARE @AvailID TINYINT = (SELECT plot_status_id FROM dbo.plot_statuses WHERE status_name = N'Available');
-                                   INSERT INTO dbo.plots (plot_code, section_id, classification_id, plot_status_id, block_name, row_name, lot_number, grid_position, official_price)
-                                   VALUES (@code, @secId, @clsId, @AvailID, N'Block 1', N'Row A', @code, @grid, @price);";
+					int statusId;
+					using (SqlCommand statusCommand = new SqlCommand("SELECT plot_status_id FROM dbo.plot_statuses WHERE status_name = @statusName", conn, tx))
+					{
+						statusCommand.Parameters.AddWithValue("@statusName", statusName);
+						object result = statusCommand.ExecuteScalar();
+						if (result == null || result == DBNull.Value)
+							throw new InvalidOperationException("The selected plot status does not exist in the database.");
+						statusId = Convert.ToInt32(result);
+					}
+
+					string notesColumn = null;
+					if (!string.IsNullOrWhiteSpace(notes))
+					{
+						using (SqlCommand notesCommand = new SqlCommand(@"SELECT TOP 1 name FROM sys.columns
+							WHERE object_id = OBJECT_ID(N'dbo.plots') AND name IN (N'field_notes', N'marker_specifications', N'plot_notes', N'notes')
+							ORDER BY CASE name WHEN N'field_notes' THEN 0 WHEN N'marker_specifications' THEN 1 WHEN N'plot_notes' THEN 2 ELSE 3 END", conn, tx))
+							notesColumn = notesCommand.ExecuteScalar() as string;
+						if (notesColumn == null)
+							throw new InvalidOperationException("This database has no field-notes column. The notes were not saved; add a notes column before entering specifications.");
+					}
+
+					string columns = "plot_code, section_id, classification_id, plot_status_id, block_name, row_name, lot_number, grid_position, official_price";
+					string values = "@code, @secId, @clsId, @statusId, @block, @row, @row, @row, @price";
+					if (notesColumn != null)
+					{
+						columns += ", [" + notesColumn + "]";
+						values += ", @notes";
+					}
+					string sql = "INSERT INTO dbo.plots (" + columns + ") VALUES (" + values + ")";
 					using (SqlCommand cmd = new SqlCommand(sql, conn, tx))
 					{
 						cmd.Parameters.AddWithValue("@code", plotCode.Trim().ToUpper());
 						cmd.Parameters.AddWithValue("@secId", sectionId);
 						cmd.Parameters.AddWithValue("@clsId", classificationId);
-						cmd.Parameters.AddWithValue("@grid", gridPos.Trim());
+						cmd.Parameters.AddWithValue("@statusId", statusId);
+						cmd.Parameters.AddWithValue("@block", blockName.Trim());
+						cmd.Parameters.AddWithValue("@row", rowName.Trim());
 						cmd.Parameters.AddWithValue("@price", price);
+						if (notesColumn != null) cmd.Parameters.AddWithValue("@notes", notes.Trim());
 						cmd.ExecuteNonQuery();
 					}
 					WriteAuditLog(conn, tx, "INSERT", "plots", plotCode, $"Added plot {plotCode}");
@@ -171,12 +310,77 @@ namespace CMS_TAHANAN.Patterns
 		public DataTable LoadFamiliesAndOwnership() => QueryTable("SELECT f.family_code, ISNULL(o.ownership_status, N'Registered') AS title_status, ISNULL(o.deed_reference, N'Pending Deed') AS legal_docs, f.family_name, ISNULL(f.phone, N'—') AS primary_rep, ISNULL(p.plot_code, N'None') AS owned_plots FROM dbo.families f LEFT JOIN dbo.plot_ownership o ON o.family_id = f.family_id LEFT JOIN dbo.plots p ON p.plot_id = o.plot_id ORDER BY f.family_code");
 		public DataTable LoadMaintenanceRequests() => QueryTable("SELECT mr.request_code, wt.work_type_name, p.plot_code, CONVERT(VARCHAR(10), mr.date_requested, 101) AS date_req, N'Sanctuary Crew' AS staff, mp.priority_name, ms.status_name AS status FROM dbo.maintenance_requests mr INNER JOIN dbo.maintenance_work_types wt ON wt.work_type_id = mr.work_type_id INNER JOIN dbo.plots p ON p.plot_id = mr.plot_id INNER JOIN dbo.maintenance_priorities mp ON mp.priority_id = mr.priority_id INNER JOIN dbo.maintenance_statuses ms ON ms.maintenance_status_id = mr.maintenance_status_id ORDER BY mr.date_requested DESC");
 		public DataTable LoadAuditLogs() => QueryTable("SELECT TOP 50 CONVERT(VARCHAR(19), a.created_at, 120) AS timestamp, ISNULL(u.first_name + N' ' + u.last_name, N'System') AS employee, a.action_type, a.table_name, a.record_key, a.action_details FROM dbo.audit_logs a LEFT JOIN dbo.app_users u ON u.user_id = a.user_id ORDER BY a.audit_id DESC");
-		public DataTable GetAvailablePlots() => QueryTable("SELECT p.plot_id, p.plot_code + N' - ' + c.classification_name + N' (₱' + FORMAT(p.official_price, 'N0') + N')' AS display_text FROM dbo.plots p INNER JOIN dbo.plot_statuses s ON s.plot_status_id = p.plot_status_id INNER JOIN dbo.plot_classifications c ON c.classification_id = p.classification_id WHERE s.status_name = N'Available' ORDER BY p.plot_code");
+		public DataTable GetAvailablePlots() => QueryTable("SELECT p.plot_id, p.plot_code + N' — ' + c.classification_name AS display_text, p.official_price FROM dbo.plots p INNER JOIN dbo.plot_statuses s ON s.plot_status_id = p.plot_status_id INNER JOIN dbo.plot_classifications c ON c.classification_id = p.classification_id WHERE s.status_name = N'Available' ORDER BY p.plot_code");
 		public DataTable GetAllPlotsLookup() => QueryTable("SELECT plot_id, plot_code + N' (' + ISNULL(grid_position, N'-') + N')' AS display_text FROM dbo.plots ORDER BY plot_code");
+		public DataTable GetPaymentMethodsLookup() => QueryTable("SELECT payment_method_id, method_name FROM dbo.payment_methods ORDER BY payment_method_id");
 		public DataTable GetSectionsLookup() => QueryTable("SELECT section_id, section_name FROM dbo.cemetery_sections ORDER BY section_name");
 		public DataTable GetClassificationsLookup() => QueryTable("SELECT classification_id, classification_name FROM dbo.plot_classifications ORDER BY classification_id");
+		public DataTable GetPlotStatusesLookup() => QueryTable("SELECT status_name FROM dbo.plot_statuses ORDER BY plot_status_id");
 		public DataTable GetWorkTypesLookup() => QueryTable("SELECT work_type_id, work_type_name FROM dbo.maintenance_work_types ORDER BY work_type_id");
 		public DataTable GetPrioritiesLookup() => QueryTable("SELECT priority_id, priority_name FROM dbo.maintenance_priorities ORDER BY priority_id");
+
+		public void AddGraveClassification(string name, string dimensions, string capacity, decimal price, bool active, string description, string deed, string cadastralClass, string laws, string trust, string transferability, string intermentRights)
+		{
+			using (SqlConnection conn = new SqlConnection(_connString))
+			{
+				conn.Open();
+				using (SqlTransaction tx = conn.BeginTransaction())
+				{
+					try
+					{
+						DataTable schema;
+						using (SqlDataAdapter adapter = new SqlDataAdapter("SELECT TOP 0 * FROM dbo.plot_classifications", conn))
+						{
+							adapter.SelectCommand.Transaction = tx;
+							schema = new DataTable();
+							adapter.Fill(schema);
+						}
+
+						List<Tuple<string, object>> values = new List<Tuple<string, object>>();
+						AddClassificationValue(values, schema, new[] { "classification_name", "name" }, "classification name", name);
+						AddClassificationValue(values, schema, new[] { "standard_dimensions", "dimensions", "plot_dimensions" }, "standard dimensions", dimensions);
+						AddClassificationValue(values, schema, new[] { "interment_capacity", "capacity" }, "interment capacity", capacity);
+						AddClassificationValue(values, schema, new[] { "official_price", "price" }, "official price", price);
+						AddClassificationValue(values, schema, new[] { "is_active" }, "inventory status", active);
+						AddClassificationValue(values, schema, new[] { "inventory_status", "classification_status", "status" }, "inventory status", active ? "Active" : "Inactive", false);
+						AddClassificationValue(values, schema, new[] { "description", "description_and_entitlements", "entitlements" }, "description and entitlements", description);
+						AddClassificationValue(values, schema, new[] { "legal_deed", "deed_title_instrument", "deed_reference" }, "legal deed/title instrument", deed);
+						AddClassificationValue(values, schema, new[] { "cadastral_classification", "land_classification" }, "cadastral land classification", cadastralClass);
+						AddClassificationValue(values, schema, new[] { "governing_laws", "regulatory_laws" }, "governing regulatory laws", laws);
+						AddClassificationValue(values, schema, new[] { "perpetual_care_trust", "care_trust_guarantee", "trust_guarantee" }, "perpetual care trust guarantee", trust);
+						AddClassificationValue(values, schema, new[] { "transferability", "inheritance_terms" }, "transferability and inheritance", transferability);
+						AddClassificationValue(values, schema, new[] { "interment_rights", "monument_rights" }, "interment and monument rights", intermentRights);
+
+						string columnList = string.Join(", ", values.Select(v => "[" + v.Item1 + "]"));
+						string parameterList = string.Join(", ", Enumerable.Range(0, values.Count).Select(i => "@value" + i));
+						using (SqlCommand command = new SqlCommand("INSERT INTO dbo.plot_classifications (" + columnList + ") VALUES (" + parameterList + ")", conn, tx))
+						{
+							for (int i = 0; i < values.Count; i++) command.Parameters.AddWithValue("@value" + i, values[i].Item2 ?? DBNull.Value);
+							command.ExecuteNonQuery();
+						}
+
+						WriteAuditLog(conn, tx, "INSERT", "plot_classifications", name, "Added grave classification " + name.Trim());
+						tx.Commit();
+					}
+					catch
+					{
+						tx.Rollback();
+						throw;
+					}
+				}
+			}
+		}
+
+		private static void AddClassificationValue(List<Tuple<string, object>> values, DataTable schema, string[] possibleColumns, string fieldName, object value, bool required = true)
+		{
+			DataColumn column = schema.Columns.Cast<DataColumn>().FirstOrDefault(c => possibleColumns.Any(name => name.Equals(c.ColumnName, StringComparison.OrdinalIgnoreCase)));
+			if (column == null)
+			{
+				if (required) throw new InvalidOperationException("The database schema does not contain a column for " + fieldName + ". No classification was saved.");
+				return;
+			}
+			values.Add(Tuple.Create(column.ColumnName, value));
+		}
 
 		public DataRow LoadDashboardSummary()
 		{

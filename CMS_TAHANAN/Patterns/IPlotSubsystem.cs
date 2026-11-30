@@ -10,6 +10,6 @@ namespace CMS_TAHANAN.Patterns
 	public interface IPlotSubsystem
 	{
 		DataTable GetAllPlots();
-		void ReservePlot(int plotId, string applicantName, string phone, int holdingDays, decimal deposit, int userId);
+		void ReservePlot(int plotId, string applicantName, string phone, string email, string remarks, int holdingDays, decimal deposit, int userId);
 	}
 }

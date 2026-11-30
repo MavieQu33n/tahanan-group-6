@@ -2,7 +2,9 @@ using System;
 using System.Collections.Generic;
 using System.Data;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Globalization;
+using System.Linq;
 using System.Threading;
 using System.Windows.Forms;
 using CMS_TAHANAN.Patterns;
@@ -24,9 +26,31 @@ namespace CMS_TAHANAN
 		private readonly Font navActiveFont =
 			new Font("Segoe UI", 9F, FontStyle.Bold);
 
+		private readonly List<Control> _cemeteryInfoControls = new List<Control>();
+		private readonly List<Control> _profileControls = new List<Control>();
+		private readonly List<Control> _accountManagementControls = new List<Control>();
+		private readonly List<Control> _notificationControls = new List<Control>();
+		private readonly List<Control> _systemPreferenceControls = new List<Control>();		private readonly string[] _plotStatuses = { "All", "Available", "Occupied", "Reserved" };
+		private readonly Panel[] _plotSummaryCards = new Panel[4];
+		private readonly Label[] _plotCardIndicators = new Label[4];
+		private readonly Label[] _plotCardIcons = new Label[4];
+		private string _selectedPlotStatus = "All";
+		private CheckBox[] _notificationOptions;
+		private TextBox[] _systemPreferenceFields;
+		private string[] _savedSystemPreferenceValues;
+		private bool[] _savedNotificationOptions;
+		private Button btnCalendar;
+		private Panel pnlStaffDashboard;
+		private Panel pnlStaffCalendar;
+		private Label lblStaffWelcome;
+		private Label lblStaffIdentity;
+		private bool _isStaffUser;
+
 		public frmDashboard()
 		{
 			InitializeComponent();
+			InitializeGraveClassificationPresentation();
+			InitializeReservationPresentation();
 			clockTimer.Interval = 1000;
 			clockTimer.Tick += ClockTimer_Tick;
 			FormClosed += frmDashboard_FormClosed;
@@ -35,16 +59,104 @@ namespace CMS_TAHANAN
 			btnDashboard.Click += btnDashboard_Click;
 			btnBurialPlots.Click += btnBurialPlots_Click;
 			btnClassification.Click += btnClassification_Click;
+			btnAddClassification.Click += (s, e) => ActionDialogs.ShowAddClassificationDialog(_facade);
+			btnAddReservation.Click += btnAddReservation_Click;
+			btnAddFamily.Click += btnAddFamily_Click;
+			btnCreateMaintenanceRequest.Click += btnCreateMaintenanceRequest_Click;
 			btnReservations.Click += btnReservations_Click;
 			btnFamilies.Click += btnFamilies_Click;
 			btnMaintenance.Click += btnMaintenance_Click;
 			btnPayments.Click += btnPayments_Click;
 			btnReports.Click += btnReports_Click;
 			btnSettings.Click += btnSettings_Click;
+			WireDashboardNavigationLinks();
+			InitializeBurialPlotStatusNavigation();
 
 			WireAllModuleButtonsAndFilters();
+			InitializeSettingsNavigation();
 			ShowPage(tlpDashboard);
 		}
+		private void InitializeGraveClassificationPresentation()
+		{
+			lblGCSection.Text = "—  LAND TENURE, TIERS & DEEDS";
+			lblGCSubtitle.Text = "Configure architectural plot specifications, cadastral land parcel rights, Perpetual Care Trust endowments, and statutory sepulture deeds under Philippine memorial laws.";
+			lblGCLegalTitle.Text = "Philippine Land Law & Usufructuary Cemetery Deeds";
+			lblGCLegalDescription.Text = "In accordance with PD 856 (Sanitation Code of the Philippines) and HLURB Memorial Park Guidelines, cemetery plots are held via registered Perpetual Sepulture Grants and Perpetual Care Trust Deeds, legally protecting the family's perpetual ground usufruct and resting sanctity.";
+			lblGCLegalBadge.Text = "⚖  HLURB Res. 941 & RA 4726 Compliant";
+			lblGCLegalBadge.Width = 300;
+			btnAddClassification.Width = 238;
+			btnAddClassification.Height = 50;
+			lblGCLegalBadge.Height = 40;
+			lblGCLegalBadge.Anchor = AnchorStyles.Top | AnchorStyles.Right;
+			lblGCLegalDescription.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			lblGCLegalTitle.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+
+			Panel emblem = new Panel
+			{
+				BackColor = Color.FromArgb(229, 232, 224),
+				Location = new Point(24, 28),
+				Size = new Size(50, 50)
+			};
+			emblem.Paint += (s, e) =>
+			{
+				using (Pen pen = new Pen(Color.FromArgb(23, 76, 56), 2F))
+				{
+					Graphics g = e.Graphics;
+					g.SmoothingMode = SmoothingMode.AntiAlias;
+					g.DrawLine(pen, 13, 19, 25, 13);
+					g.DrawLine(pen, 25, 13, 37, 19);
+					g.DrawLine(pen, 13, 20, 37, 20);
+					g.DrawLine(pen, 16, 23, 16, 35);
+					g.DrawLine(pen, 22, 23, 22, 35);
+					g.DrawLine(pen, 28, 23, 28, 35);
+					g.DrawLine(pen, 34, 23, 34, 35);
+					g.DrawLine(pen, 12, 37, 38, 37);
+					g.DrawLine(pen, 10, 40, 40, 40);
+				}
+			};
+			pnlGCLegalBanner.Controls.Add(emblem);
+			emblem.BringToFront();
+
+			pnlGCHeader.Resize += (s, e) => PositionGraveClassificationHeader();
+			pnlGCLegalBanner.Resize += (s, e) => PositionGraveClassificationLegalBanner(emblem);
+			PositionGraveClassificationHeader();
+			PositionGraveClassificationLegalBanner(emblem);
+		}
+
+		private void PositionGraveClassificationHeader()
+		{
+			btnAddClassification.Left = pnlGCHeader.ClientSize.Width - btnAddClassification.Width - 2;
+			btnAddClassification.Top = 50;
+			lblGCSubtitle.AutoSize = false;
+			lblGCSubtitle.Top = 101;
+			lblGCSubtitle.Height = 48;
+			lblGCSubtitle.Width = Math.Max(250, btnAddClassification.Left - 16);
+		}
+
+		private void PositionGraveClassificationLegalBanner(Control emblem)
+		{
+			int badgeLeft = pnlGCLegalBanner.ClientSize.Width - lblGCLegalBadge.Width - 24;
+			lblGCLegalBadge.Left = badgeLeft;
+			lblGCLegalBadge.Top = (pnlGCLegalBanner.ClientSize.Height - lblGCLegalBadge.Height) / 2;
+			lblGCLegalTitle.Left = 75;
+			lblGCLegalTitle.Top = 20;
+			lblGCLegalTitle.Width = Math.Max(200, badgeLeft - lblGCLegalTitle.Left - 18);
+			lblGCLegalDescription.Left = 75;
+			lblGCLegalDescription.Top = 52;
+			lblGCLegalDescription.Width = Math.Max(200, badgeLeft - lblGCLegalDescription.Left - 18);
+			emblem.Left = 24;
+			emblem.Top = (pnlGCLegalBanner.ClientSize.Height - emblem.Height) / 2;
+		}
+
+		private void InitializeReservationPresentation()
+		{
+			btnAddReservation.Width = 228;
+			btnAddReservation.Height = 50;
+			btnAddReservation.Top = 32;
+			pnlRSVHeader.Resize += (s, e) => btnAddReservation.Left = pnlRSVHeader.ClientSize.Width - btnAddReservation.Width - 2;
+			btnAddReservation.Left = pnlRSVHeader.ClientSize.Width - btnAddReservation.Width - 2;
+		}
+
 		private void WireAllModuleButtonsAndFilters()
 		{
 			WireActionButtonByText(pnlBurialPlotsPage, "Add", (s, e) =>
@@ -53,34 +165,6 @@ namespace CMS_TAHANAN
 				{
 					LoadPlotsViaFacade();
 					UpdateKpiCardsViaFacade();
-				}
-			});
-
-			WireActionButtonByText(pnlReservationsPage, "Reservation", (s, e) =>
-			{
-				if (ActionDialogs.ShowNewReservationDialog(_facade))
-				{
-					BindFirstDataGrid(pnlReservationsPage, _facade.LoadReservations());
-					LoadPlotsViaFacade();
-					UpdateKpiCardsViaFacade();
-				}
-			});
-
-			WireActionButtonByText(pnlFamiliesOwnershipPage, "Add", (s, e) =>
-			{
-				if (ActionDialogs.ShowRegisterFamilyDeedDialog(_facade))
-				{
-					BindFirstDataGrid(pnlFamiliesOwnershipPage, _facade.LoadFamiliesAndOwnership());
-					LoadPlotsViaFacade();
-					UpdateKpiCardsViaFacade();
-				}
-			});
-
-			WireActionButtonByText(pnlMaintenancePage, "Request", (s, e) =>
-			{
-				if (ActionDialogs.ShowCreateMaintenanceDialog(_facade))
-				{
-					BindFirstDataGrid(pnlMaintenancePage, _facade.LoadMaintenanceRequests());
 				}
 			});
 
@@ -128,15 +212,21 @@ namespace CMS_TAHANAN
 		private void ApplyRolePermissions()
 		{
 			bool isAdmin = _facade.CurrentUserRole.Equals("Administrator", StringComparison.OrdinalIgnoreCase);
+			_isStaffUser = !isAdmin;
 			btnBurialPlots.Visible = isAdmin;
 			btnClassification.Visible = isAdmin;
 			btnFamilies.Visible = isAdmin;
 			btnPayments.Visible = isAdmin;
 			btnReports.Visible = isAdmin;
+			btnSettings.Visible = isAdmin;
+			if (btnCalendar != null) btnCalendar.Visible = _isStaffUser;
+			EnsureStaffPages();
+			if (lblStaffWelcome != null) lblStaffWelcome.Text = "Welcome, " + _facade.CurrentEmployeeName.Split(' ')[0];
+			if (lblStaffIdentity != null) lblStaffIdentity.Text = _facade.CurrentUserRole + "  ·  " + _facade.CurrentEmployeeNo + "  ·  Davao";
 
-			ShowPage(tlpDashboard);
+			ShowPage(_isStaffUser ? pnlStaffDashboard : tlpDashboard);
 			SetActiveNavigationButton(btnDashboard);
-			UpdateKpiCardsViaFacade();
+			if (isAdmin) UpdateKpiCardsViaFacade();
 		}
 
 		private void InitializeSidebarNavigation()
@@ -147,7 +237,65 @@ namespace CMS_TAHANAN
 				button.Click -= SidebarButton_Click;
 				button.Click += SidebarButton_Click;
 			}
+
+			Button btnSignOut = new Button
+			{
+				Name = "btnSignOut",
+				Text = "↪  Sign Out",
+				Location = new Point(10, pnlSidebar.ClientSize.Height - 82),
+				Size = new Size(170, 34),
+				Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
+				BackColor = Color.Transparent,
+				ForeColor = Color.FromArgb(126, 223, 180),
+				FlatStyle = FlatStyle.Flat,
+				Font = navNormalFont,
+				TextAlign = ContentAlignment.MiddleLeft,
+				Cursor = Cursors.Hand,
+				UseVisualStyleBackColor = false
+			};
+			btnSignOut.FlatAppearance.BorderSize = 0;
+			btnSignOut.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 88, 63);
+			btnSignOut.Click += btnSignOut_Click;
+			pnlSidebar.Controls.Add(btnSignOut);
+
+			btnCalendar = new Button
+			{
+				Name = "btnCalendar",
+				Text = "▦  Calendar",
+				Location = new Point(10, btnDashboard.Bottom + 8),
+				Size = new Size(170, 34),
+				BackColor = Color.Transparent,
+				ForeColor = Color.FromArgb(114, 184, 165),
+				FlatStyle = FlatStyle.Flat,
+				Font = navNormalFont,
+				TextAlign = ContentAlignment.MiddleLeft,
+				Cursor = Cursors.Hand,
+				UseVisualStyleBackColor = false,
+				Visible = false
+			};
+			btnCalendar.FlatAppearance.BorderSize = 0;
+			btnCalendar.FlatAppearance.MouseOverBackColor = Color.FromArgb(29, 72, 55);
+			btnCalendar.Click += (s, e) => { ShowPage(pnlStaffCalendar); SetActiveNavigationButton(btnCalendar); };
+			btnCalendar.Click += SidebarButton_Click;
+			pnlSidebar.Controls.Add(btnCalendar);
 			SetActiveNavigationButton(btnDashboard);
+		}
+
+		private void btnSignOut_Click(object sender, EventArgs e)
+		{
+			if (MessageBox.Show("Sign out of TAHANAN and return to the sign-in screen?", "Sign Out", MessageBoxButtons.YesNo, MessageBoxIcon.Question) != DialogResult.Yes)
+				return;
+
+			Hide();
+			if (ActionDialogs.ShowEmployeeSignInDialog(_facade))
+			{
+				ApplyRolePermissions();
+				MessageBox.Show($"Welcome, {_facade.CurrentEmployeeName}!\nActive Role: {_facade.CurrentUserRole}", "Signed In", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				Show();
+				return;
+			}
+
+			Application.Exit();
 		}
 
 		private void SidebarButton_Click(object sender, EventArgs e)
@@ -155,9 +303,404 @@ namespace CMS_TAHANAN
 			if (sender is Button clickedButton) SetActiveNavigationButton(clickedButton);
 		}
 
+		private void WireDashboardNavigationLinks()
+		{
+			EventHandler burialPlotsHandler = (s, e) =>
+			{
+				SetActiveNavigationButton(btnBurialPlots);
+				btnBurialPlots_Click(btnBurialPlots, EventArgs.Empty);
+			};
+			EventHandler reservationsHandler = (s, e) =>
+			{
+				SetActiveNavigationButton(btnReservations);
+				btnReservations_Click(btnReservations, EventArgs.Empty);
+			};
+			EventHandler paymentsHandler = (s, e) =>
+			{
+				SetActiveNavigationButton(btnPayments);
+				btnPayments_Click(btnPayments, EventArgs.Empty);
+			};
+
+			lblTotalPlotsDescription.Cursor = Cursors.Hand;
+			lblTotalPlotsDescription.Click += burialPlotsHandler;
+			WireClickThrough(pnlReservations, reservationsHandler);
+			WireClickThrough(pnlTransactions, paymentsHandler);
+		}
+
+		private void WireClickThrough(Control control, EventHandler clickHandler)
+		{
+			control.Cursor = Cursors.Hand;
+			control.Click += clickHandler;
+			foreach (Control child in control.Controls)
+				WireClickThrough(child, clickHandler);
+		}
+
+		private void InitializeBurialPlotStatusNavigation()
+		{
+			_plotSummaryCards[0] = pnlBPTotal;
+			_plotSummaryCards[1] = pnlBPAvailable;
+			_plotSummaryCards[2] = pnlBPOccupied;
+			_plotSummaryCards[3] = pnlBPReserved;
+
+			Button[] filterButtons = { btnAllStatus, btnAvailableFilter, btnOccupiedFilter, btnReservedFilter };
+			for (int i = 0; i < filterButtons.Length; i++)
+			{
+				string status = _plotStatuses[i];
+				filterButtons[i].Click += (s, e) => SelectPlotStatus(status);
+			}
+
+			char[] icons = { (char)0xE7C3, (char)0xE73E, (char)0xE80F, (char)0xE823 };
+			Color[] iconColors =
+			{
+				Color.FromArgb(110, 108, 99),
+				Color.FromArgb(0, 137, 98),
+				Color.FromArgb(80, 80, 76),
+				Color.FromArgb(204, 82, 0)
+			};
+			Label[] titles = { lblBPTotalTitle, lblBPAvailableTitle, lblBPOccupiedTitle, lblBPReservedTitle };
+			Label[] values = { lblBPTotalValue, lblBPAvailableValue, lblBPOccupiedValue, lblBPReservedValue };
+			for (int i = 0; i < _plotSummaryCards.Length; i++)
+			{
+				Panel card = _plotSummaryCards[i];
+				card.Cursor = Cursors.Hand;
+				card.Paint += PlotSummaryCard_Paint;
+				int cardIndex = i;
+				WireClickThrough(card, (s, e) => SelectPlotStatus(_plotStatuses[cardIndex]));
+
+				_plotCardIcons[i] = new Label
+				{
+					Anchor = AnchorStyles.Top | AnchorStyles.Right,
+					BackColor = Color.Transparent,
+					Font = new Font("Segoe MDL2 Assets", 12F, FontStyle.Regular),
+					ForeColor = iconColors[i],
+					Location = new Point(Math.Max(0, card.Width - 34), 10),
+					Size = new Size(20, 20),
+					Text = icons[i].ToString(),
+					TextAlign = ContentAlignment.MiddleCenter
+				};
+				_plotCardIndicators[i] = new Label
+				{
+					Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
+					AutoSize = true,
+					BackColor = Color.Transparent,
+					Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+					ForeColor = iconColors[i],
+					Location = new Point(Math.Max(0, card.Width - 80), 60),
+					Text = i == 0 ? "Active View" : "Filtered",
+					Visible = false
+				};
+				card.Controls.Add(_plotCardIcons[i]);
+				card.Controls.Add(_plotCardIndicators[i]);
+				_plotCardIcons[i].Click += (s, e) => SelectPlotStatus(_plotStatuses[cardIndex]);
+				_plotCardIndicators[i].Click += (s, e) => SelectPlotStatus(_plotStatuses[cardIndex]);
+				values[i].ForeColor = iconColors[i];
+				titles[i].Anchor |= AnchorStyles.Right;
+				card.Resize += (s, e) => PositionPlotCardDecorations();
+			}
+
+			SetPlotStatusFilterCounts("0", "0", "0", "0");
+			pnlBPFilters.Resize += (s, e) => PositionPlotStatusButtons();
+			PositionPlotCardDecorations();
+			PositionPlotStatusButtons();
+			UpdatePlotSummarySelection();
+		}
+
+		private void PositionPlotStatusButtons()
+		{
+			Button[] buttons = { btnAllStatus, btnAvailableFilter, btnOccupiedFilter, btnReservedFilter };
+			int[] widths = { 76, 110, 102, 102 };
+			int gap = 6;
+			int right = pnlBPFilters.ClientSize.Width - pnlBPFilters.Padding.Right - 8;
+			for (int i = buttons.Length - 1; i >= 0; i--)
+			{
+				buttons[i].Width = widths[i];
+				buttons[i].Height = 30;
+				buttons[i].Top = 18;
+				buttons[i].Left = right - widths[i];
+				right = buttons[i].Left - gap;
+			}
+			lblStatusFilter.Left = Math.Max(10, buttons[0].Left);
+			lblStatusFilter.Top = 2;
+		}
+
+		private void PositionPlotCardDecorations()
+		{
+			for (int i = 0; i < _plotSummaryCards.Length; i++)
+			{
+				Panel card = _plotSummaryCards[i];
+				if (card == null) continue;
+				_plotCardIcons[i].Left = card.ClientSize.Width - _plotCardIcons[i].Width - 10;
+				_plotCardIndicators[i].Left = card.ClientSize.Width - _plotCardIndicators[i].Width - 10;
+				_plotCardIndicators[i].Top = card.ClientSize.Height - _plotCardIndicators[i].Height - 8;
+			}
+		}
+
+		private void SelectPlotStatus(string status)
+		{
+			_selectedPlotStatus = status;
+			UpdatePlotSummarySelection();
+			UpdatePlotStatusButtonStyles();
+			FilterFirstDataGrid(pnlBurialPlotsPage, txtPlotSearch.Text.Trim());
+		}
+
+		private void UpdatePlotSummarySelection()
+		{
+			Color[] selectedBackColors =
+			{
+				Color.FromArgb(243, 246, 239),
+				Color.FromArgb(239, 248, 242),
+				Color.FromArgb(241, 239, 237),
+				Color.FromArgb(250, 246, 236)
+			};
+			for (int i = 0; i < _plotSummaryCards.Length; i++)
+			{
+				bool isSelected = _selectedPlotStatus == _plotStatuses[i];
+				_plotSummaryCards[i].BackColor = isSelected ? selectedBackColors[i] : Color.FromArgb(237, 233, 221);
+				_plotCardIndicators[i].Text = i == 0 ? "Active View" : "Filtered";
+				_plotCardIndicators[i].Visible = isSelected;
+				_plotSummaryCards[i].Invalidate();
+			}
+		}
+
+		private void PlotSummaryCard_Paint(object sender, PaintEventArgs e)
+		{
+			if (!(sender is Panel card)) return;
+			int index = Array.IndexOf(_plotSummaryCards, card);
+			if (index < 0) return;
+			Color[] accents =
+			{
+				Color.FromArgb(0, 111, 80),
+				Color.FromArgb(0, 137, 98),
+				Color.FromArgb(65, 63, 60),
+				Color.FromArgb(211, 91, 0)
+			};
+			using (Pen border = new Pen(_selectedPlotStatus == _plotStatuses[index] ? accents[index] : Color.FromArgb(225, 220, 207),
+				_selectedPlotStatus == _plotStatuses[index] ? 1.5F : 1F))
+			{
+				e.Graphics.DrawRectangle(border, 1, 1, card.ClientSize.Width - 3, card.ClientSize.Height - 3);
+			}
+		}
+
+		private void UpdatePlotStatusButtonStyles()
+		{
+			Button[] buttons = { btnAllStatus, btnAvailableFilter, btnOccupiedFilter, btnReservedFilter };
+			Color[] activeColors =
+			{
+				Color.FromArgb(23, 65, 47),
+				Color.FromArgb(0, 111, 80),
+				Color.FromArgb(47, 45, 43),
+				Color.FromArgb(174, 76, 0)
+			};
+			for (int i = 0; i < buttons.Length; i++)
+			{
+				bool selected = _selectedPlotStatus == _plotStatuses[i];
+				buttons[i].UseVisualStyleBackColor = false;
+				buttons[i].FlatStyle = FlatStyle.Flat;
+				buttons[i].FlatAppearance.BorderSize = 0;
+				buttons[i].BackColor = selected ? activeColors[i] : Color.FromArgb(237, 233, 221);
+				buttons[i].ForeColor = selected ? Color.White : Color.FromArgb(30, 48, 40);
+				buttons[i].Font = new Font("Segoe UI", 7.5F, selected ? FontStyle.Bold : FontStyle.Regular);
+				buttons[i].FlatAppearance.MouseOverBackColor = selected ? activeColors[i] : Color.FromArgb(229, 225, 214);
+			}
+		}
+
+		private void SetPlotStatusFilterCounts(string total, string available, string occupied, string reserved)
+		{
+			btnAllStatus.Text = "All  " + total;
+			btnAvailableFilter.Text = "● Available  " + available;
+			btnOccupiedFilter.Text = "● Occupied  " + occupied;
+			btnReservedFilter.Text = "● Reserved  " + reserved;
+			UpdatePlotStatusButtonStyles();
+		}
+
+		private void EnsureStaffPages()
+		{
+			if (pnlStaffDashboard != null) return;
+
+			pnlStaffDashboard = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(246, 243, 234), Visible = false };
+			pnlStaffCalendar = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(246, 243, 234), Visible = false };
+			pnlDashboard.Controls.Add(pnlStaffDashboard);
+			pnlDashboard.Controls.Add(pnlStaffCalendar);
+			BuildStaffDashboard();
+			BuildStaffCalendar();
+		}
+
+		private void BuildStaffDashboard()
+		{
+			Color ink = Color.FromArgb(30, 48, 40);
+			Color muted = Color.FromArgb(103, 105, 97);
+			Color forest = Color.FromArgb(23, 65, 47);
+			TableLayoutPanel root = new TableLayoutPanel
+			{
+				Dock = DockStyle.Top,
+				Height = 1010,
+				ColumnCount = 1,
+				RowCount = 4,
+				Padding = new Padding(24, 20, 24, 18),
+				BackColor = Color.FromArgb(246, 243, 234)
+			};
+			root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 90F));
+			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 110F));
+			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 420F));
+			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 340F));
+			pnlStaffDashboard.Controls.Add(root);
+
+			Panel welcome = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
+			welcome.Controls.Add(new Label { Text = "STAFF OPERATIONS", Left = 0, Top = 0, AutoSize = true, ForeColor = forest, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) });
+			lblStaffWelcome = new Label { Text = "Welcome, " + _facade.CurrentEmployeeName.Split(' ')[0], Left = 0, Top = 20, AutoSize = true, ForeColor = ink, Font = new Font("Georgia", 20F, FontStyle.Bold) };
+			welcome.Controls.Add(lblStaffWelcome);
+			welcome.Controls.Add(new Label { Text = "Focused daily view of active maintenance tasks and upcoming plot reservations.", Left = 0, Top = 55, AutoSize = true, ForeColor = muted, Font = new Font("Segoe UI", 9F) });
+			lblStaffIdentity = new Label { Text = _facade.CurrentUserRole + "  ·  " + _facade.CurrentEmployeeNo + "  ·  Davao", AutoSize = true, Anchor = AnchorStyles.Top | AnchorStyles.Right, ForeColor = ink, Font = new Font("Segoe UI", 8.5F, FontStyle.Bold), Top = 57 };
+			welcome.Controls.Add(lblStaffIdentity);
+			welcome.Resize += (s, e) => lblStaffIdentity.Left = Math.Max(0, welcome.ClientSize.Width - lblStaffIdentity.Width);
+			root.Controls.Add(welcome, 0, 0);
+
+			TableLayoutPanel metrics = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, BackColor = Color.Transparent, Padding = new Padding(0, 4, 0, 4) };
+			for (int i = 0; i < 3; i++) metrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333F));
+			metrics.Controls.Add(CreateStaffMetricCard("Active Maintenance Tasks", "3", "1 pending · 2 in progress", "⚒"), 0, 0);
+			metrics.Controls.Add(CreateStaffMetricCard("High-Priority Work Orders", "1", "High priority — schedule ground crew dispatch", "◷"), 1, 0);
+			metrics.Controls.Add(CreateStaffMetricCard("Upcoming Reservations", "4", "2 pending · 2 confirmed", "▦"), 2, 0);
+			root.Controls.Add(metrics, 0, 1);
+
+			TableLayoutPanel queues = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Color.Transparent, Padding = new Padding(0, 10, 0, 10) };
+			queues.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 55F));
+			queues.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 45F));
+			queues.Controls.Add(CreateStaffMaintenanceCard(), 0, 0);
+			queues.Controls.Add(CreateStaffReservationsCard(), 1, 0);
+			root.Controls.Add(queues, 0, 2);
+
+			root.Controls.Add(CreateStaffActivityCard(), 0, 3);
+		}
+
+		private Panel CreateStaffMetricCard(string title, string value, string detail, string icon)
+		{
+			Panel card = CreateStaffCardPanel();
+			card.Margin = new Padding(0, 0, 14, 0);
+			card.Controls.Add(new Label { Text = title, Left = 16, Top = 14, AutoSize = true, ForeColor = Color.FromArgb(81, 83, 77), Font = new Font("Segoe UI", 8.5F) });
+			card.Controls.Add(new Label { Text = icon, Left = 0, Top = 13, Width = 24, Anchor = AnchorStyles.Top | AnchorStyles.Right, ForeColor = Color.FromArgb(40, 88, 63), Font = new Font("Segoe UI Symbol", 12F), TextAlign = ContentAlignment.MiddleCenter });
+			Label iconLabel = (Label)card.Controls[1];
+			card.Resize += (s, e) => iconLabel.Left = card.ClientSize.Width - 38;
+			card.Controls.Add(new Label { Text = value, Left = 16, Top = 37, AutoSize = true, ForeColor = Color.FromArgb(31, 35, 32), Font = new Font("Georgia", 20F, FontStyle.Bold) });
+			card.Controls.Add(new Label { Text = detail, Left = 16, Top = 76, Width = Math.Max(120, card.Width - 34), Height = 30, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8F) });
+			return card;
+		}
+
+		private Panel CreateStaffMaintenanceCard()
+		{
+			Panel card = CreateStaffCardPanel();
+			card.Margin = new Padding(0, 0, 14, 0);
+			AddStaffCardHeading(card, "Active Maintenance Tasks", "Pending and in-progress groundskeeping, stone cleaning, and repairs");
+			AddStaffQueueEntry(card, 72, "REQ-2026-050  ·  PLT-2026-077  ·  Marker Repair", "Re-aligning brass lettering and setting concrete foundation border.", "Section D - Holy Cross · Assigned: Danilo Bautista · Submitted 2026-10-26", "High priority  ·  In Progress");
+			AddStaffQueueEntry(card, 174, "REQ-2026-052  ·  PLT-2026-084  ·  Landscaping", "Bermuda turf re-seeding and leveling around family boundary curb.", "Section A - St. Gabriel · Assigned: Mateo Guinto · Submitted 2026-10-28", "Medium priority  ·  In Progress");
+			AddStaffQueueEntry(card, 276, "REQ-2026-048  ·  Section C Columbarium  ·  General Grounds", "Inspection and illumination repair on marble corridor sconces.", "Section C - St. Raphael · Assigned: Reynaldo Navarro · Submitted 2026-10-24", "Medium priority  ·  Pending");
+			Button fullQueue = new Button { Text = "Open maintenance requests  →", Left = 18, Top = 382, Width = 230, Height = 28, FlatStyle = FlatStyle.Flat, ForeColor = Color.FromArgb(23, 65, 47), BackColor = Color.Transparent, Cursor = Cursors.Hand };
+			fullQueue.FlatAppearance.BorderSize = 0;
+			fullQueue.Click += (s, e) => btnMaintenance_Click(btnMaintenance, EventArgs.Empty);
+			card.Controls.Add(fullQueue);
+			return card;
+		}
+
+		private Panel CreateStaffReservationsCard()
+		{
+			Panel card = CreateStaffCardPanel();
+			card.Margin = new Padding(0);
+			AddStaffCardHeading(card, "Upcoming Reservations", "Soonest active holds and confirmed sanctuary bookings");
+			AddStaffReservationEntry(card, 72, "RSV-2026-028  ·  PLT-2026-065", "Eduardo Manalo", "Section D - Holy Cross · +63 927 610 8832", "Scheduled marker inscription preview on Nov 3.", "Confirmed", "2026-11-01");
+			AddStaffReservationEntry(card, 158, "RSV-2026-030  ·  PLT-2026-077", "Roberto Tan", "Section D - Holy Cross · +63 920 882 4410", "Full payment received. Deed of sale issued.", "Confirmed", "2026-11-07");
+			AddStaffReservationEntry(card, 244, "RSV-2026-027  ·  PLT-2026-079", "Corazon Mendoza", "Section C - St. Raphael · +63 905 441 2289", "Requested niche tier 3 eye-level position.", "Pending", "2026-11-09");
+			AddStaffReservationEntry(card, 330, "RSV-2026-031  ·  PLT-2026-083", "Maria Santos", "Section B - St. Michael · +63 917 555 0192", "Awaiting balance settlement via bank wire transfer.", "Pending", "2026-11-11");
+			return card;
+		}
+
+		private Panel CreateStaffActivityCard()
+		{
+			Panel card = CreateStaffCardPanel();
+			card.Margin = new Padding(0, 8, 0, 0);
+			AddStaffCardHeading(card, "Activity Log", "Recent maintenance updates and reservation confirmations recorded by sanctuary staff");
+			string[,] entries =
+			{
+				{ "Confirmed reservation  RSV-2026-030  ·  PLT-2026-077", "Confirmed sanctuary plot hold for Roberto Tan (Section D - Holy Cross).", "Julia Ramos · EMP-002 · Sanctuary Staff", "Oct 29, 2026, 2:20 PM PHT", "Reservation" },
+				{ "Started maintenance task  REQ-2026-052  ·  PLT-2026-084", "Marked Landscaping order In Progress for Section A - St. Gabriel.", "Mateo Guinto · EMP-003 · Sanctuary Staff", "Oct 29, 2026, 11:45 AM PHT", "Maintenance" },
+				{ "Started maintenance task  REQ-2026-050  ·  PLT-2026-077", "Dispatched brass lettering alignment and concrete border repair.", "Arnel Cruz · EMP-004 · Sanctuary Staff", "Oct 29, 2026, 9:10 AM PHT", "Maintenance" },
+				{ "Confirmed reservation  RSV-2026-028  ·  PLT-2026-065", "Verified marker inscription preview schedule for Eduardo Manalo.", "Julia Ramos · EMP-002 · Sanctuary Staff", "Oct 28, 2026, 4:15 PM PHT", "Reservation" },
+				{ "Completed maintenance task  REQ-2026-049  ·  PLT-2026-071", "Completed granite monument cleaning at Section B - St. Michael.", "Arnel Cruz · EMP-004 · Sanctuary Staff", "Oct 28, 2026, 2:00 PM PHT", "Maintenance" }
+			};
+			for (int i = 0; i < entries.GetLength(0); i++)
+			{
+				int top = 70 + i * 51;
+				card.Controls.Add(new Label { Text = entries[i, 0], Left = 18, Top = top, AutoSize = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) });
+				card.Controls.Add(new Label { Text = entries[i, 1], Left = 18, Top = top + 20, AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8F) });
+				card.Controls.Add(new Label { Text = entries[i, 2], Left = 18, Top = top + 37, AutoSize = true, ForeColor = Color.FromArgb(83, 85, 79), Font = new Font("Segoe UI", 7.5F) });
+				card.Controls.Add(new Label { Text = entries[i, 3] + "  ·  " + entries[i, 4], Top = top + 20, Width = 310, Height = 18, Anchor = AnchorStyles.Top | AnchorStyles.Right, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 7.5F) });
+				if (i < entries.GetLength(0) - 1) card.Controls.Add(new Panel { Left = 18, Top = top + 48, Height = 1, Width = Math.Max(100, card.Width - 36), Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top, BackColor = Color.FromArgb(226, 222, 214) });
+			}
+			return card;
+		}
+
+		private Panel CreateStaffCardPanel()
+		{
+			return new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(239, 236, 228), Padding = new Padding(0), BorderStyle = BorderStyle.FixedSingle };
+		}
+
+		private void AddStaffCardHeading(Panel card, string title, string subtitle)
+		{
+			card.Controls.Add(new Label { Text = title, Left = 18, Top = 14, AutoSize = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Georgia", 14F, FontStyle.Bold) });
+			card.Controls.Add(new Label { Text = subtitle, Left = 18, Top = 39, Width = Math.Max(120, card.Width - 36), Height = 28, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8F) });
+		}
+
+		private void AddStaffQueueEntry(Panel card, int top, string title, string description, string meta, string status)
+		{
+			Label titleLabel = new Label { Text = title, Left = 18, Top = top, Width = Math.Max(120, card.ClientSize.Width - 220), Height = 20, Anchor = AnchorStyles.Top | AnchorStyles.Left, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 8F, FontStyle.Bold) };
+			Label statusLabel = new Label { Text = status, Left = Math.Max(18, card.ClientSize.Width - 190), Top = top, Width = 170, Height = 20, Anchor = AnchorStyles.Top | AnchorStyles.Right, TextAlign = ContentAlignment.TopRight, ForeColor = status.StartsWith("High", StringComparison.Ordinal) ? Color.FromArgb(173, 25, 55) : Color.FromArgb(23, 65, 47), Font = new Font("Segoe UI", 7.5F, FontStyle.Bold) };
+			card.Controls.Add(titleLabel);
+			card.Controls.Add(statusLabel);
+			card.Resize += (s, e) =>
+			{
+				titleLabel.Width = Math.Max(120, card.ClientSize.Width - 220);
+				statusLabel.Left = Math.Max(18, card.ClientSize.Width - 190);
+			};
+			card.Controls.Add(new Label { Text = description, Left = 18, Top = top + 23, Width = Math.Max(200, card.Width - 36), Height = 34, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(55, 53, 49), Font = new Font("Segoe UI", 8.5F) });
+			card.Controls.Add(new Label { Text = meta, Left = 18, Top = top + 60, Width = Math.Max(200, card.Width - 36), Height = 24, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 7.5F) });
+		}
+
+		private void AddStaffReservationEntry(Panel card, int top, string code, string name, string location, string note, string status, string holdDate)
+		{
+			card.Controls.Add(new Label { Text = code, Left = 18, Top = top, AutoSize = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 7.5F, FontStyle.Bold) });
+			card.Controls.Add(new Label { Text = status, Left = 18, Top = top, Width = Math.Max(100, card.Width - 36), Height = 18, Anchor = AnchorStyles.Top | AnchorStyles.Right, TextAlign = ContentAlignment.TopRight, ForeColor = status == "Pending" ? Color.FromArgb(174, 76, 0) : Color.FromArgb(0, 111, 80), Font = new Font("Segoe UI", 7.5F, FontStyle.Bold) });
+			card.Controls.Add(new Label { Text = name, Left = 18, Top = top + 20, AutoSize = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 9F, FontStyle.Bold) });
+			card.Controls.Add(new Label { Text = location, Left = 18, Top = top + 40, Width = Math.Max(170, card.Width - 36), Height = 18, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 7.5F) });
+			card.Controls.Add(new Label { Text = note + "  ·  Hold until " + holdDate, Left = 18, Top = top + 58, Width = Math.Max(170, card.Width - 36), Height = 24, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(83, 85, 79), Font = new Font("Segoe UI", 7.5F) });
+		}
+
+		private void BuildStaffCalendar()
+		{
+			pnlStaffCalendar.Controls.Add(new Label { Text = "STAFF OPERATIONS", Left = 28, Top = 24, AutoSize = true, ForeColor = Color.FromArgb(23, 65, 47), Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) });
+			pnlStaffCalendar.Controls.Add(new Label { Text = "Calendar", Left = 28, Top = 46, AutoSize = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Georgia", 22F, FontStyle.Bold) });
+			pnlStaffCalendar.Controls.Add(new Label { Text = "Review upcoming reservations and scheduled maintenance.", Left = 28, Top = 84, AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 9F) });
+			Panel calendarCard = CreateStaffCardPanel();
+			calendarCard.Location = new Point(28, 130);
+			calendarCard.Size = new Size(330, 340);
+			MonthCalendar month = new MonthCalendar { Location = new Point(18, 18), MaxSelectionCount = 1, ShowToday = true, ShowTodayCircle = true };
+			calendarCard.Controls.Add(month);
+			pnlStaffCalendar.Controls.Add(calendarCard);
+			Panel schedule = CreateStaffCardPanel();
+			schedule.Location = new Point(380, 130);
+			schedule.Size = new Size(650, 340);
+			schedule.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			AddStaffCardHeading(schedule, "Upcoming Schedule", "Sample staff schedule for the selected period");
+			string[] scheduleItems = { "Nov 03  ·  Marker inscription preview  ·  PLT-2026-065", "Nov 07  ·  Reservation hold expires  ·  PLT-2026-077", "Nov 09  ·  Reservation review  ·  PLT-2026-079", "Nov 11  ·  Balance settlement follow-up  ·  PLT-2026-083" };
+			for (int i = 0; i < scheduleItems.Length; i++)
+				schedule.Controls.Add(new Label { Text = scheduleItems[i], Left = 20, Top = 88 + i * 52, Width = 590, Height = 34, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 9F) });
+			pnlStaffCalendar.Controls.Add(schedule);
+			pnlStaffCalendar.Resize += (s, e) => schedule.Width = Math.Max(300, pnlStaffCalendar.ClientSize.Width - schedule.Left - 28);
+		}
+
 		private void SetActiveNavigationButton(Button activeButton)
 		{
-			Button[] navButtons = { btnDashboard, btnBurialPlots, btnClassification, btnReservations, btnFamilies, btnMaintenance, btnPayments, btnReports, btnSettings };
+			Button[] navButtons = btnCalendar == null
+				? new[] { btnDashboard, btnBurialPlots, btnClassification, btnReservations, btnFamilies, btnMaintenance, btnPayments, btnReports, btnSettings }
+				: new[] { btnDashboard, btnCalendar, btnBurialPlots, btnClassification, btnReservations, btnFamilies, btnMaintenance, btnPayments, btnReports, btnSettings };
 			foreach (Button button in navButtons)
 			{
 				bool isActive = button == activeButton;
@@ -175,6 +718,8 @@ namespace CMS_TAHANAN
 		private void ShowPage(Control selectedPage)
 		{
 			pnlDashboard.Visible = true;
+			if (pnlStaffDashboard != null) pnlStaffDashboard.Visible = false;
+			if (pnlStaffCalendar != null) pnlStaffCalendar.Visible = false;
 			tlpDashboard.Visible = false;
 			pnlBurialPlotsPage.Visible = false;
 			pnlGraveClassificationPage.Visible = false;
@@ -193,7 +738,6 @@ namespace CMS_TAHANAN
 		private async void frmDashboard_Load(object sender, EventArgs e)
 		{
 			this.Hide();
-
 			if (!ActionDialogs.ShowEmployeeSignInDialog(_facade))
 			{
 				Application.Exit();
@@ -222,7 +766,63 @@ namespace CMS_TAHANAN
 
 		private void ClockTimer_Tick(object sender, EventArgs e) => UpdateClockDisplay();
 
-		private void btnDashboard_Click(object sender, EventArgs e) { ShowPage(tlpDashboard); UpdateKpiCardsViaFacade(); }
+		private void btnCreateMaintenanceRequest_Click(object sender, EventArgs e)
+		{
+			try
+			{
+				if (ActionDialogs.ShowCreateMaintenanceDialog(_facade))
+					BindFirstDataGrid(pnlMaintenancePage, _facade.LoadMaintenanceRequests());
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show("Could not open the maintenance form: " + ex.Message, "Maintenance Form Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			}
+		}
+
+		private void btnAddFamily_Click(object sender, EventArgs e)
+		{
+			try
+			{
+				if (ActionDialogs.ShowRegisterFamilyDeedDialog(_facade))
+				{
+					BindFirstDataGrid(pnlFamiliesOwnershipPage, _facade.LoadFamiliesAndOwnership());
+					LoadPlotsViaFacade();
+					UpdateKpiCardsViaFacade();
+				}
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show("Could not open the family form: " + ex.Message, "Family Form Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			}
+		}
+
+		private void btnAddReservation_Click(object sender, EventArgs e)
+		{
+			try
+			{
+				if (ActionDialogs.ShowNewReservationDialog(_facade))
+				{
+					BindFirstDataGrid(pnlReservationsPage, _facade.LoadReservations());
+					LoadPlotsViaFacade();
+					UpdateKpiCardsViaFacade();
+				}
+			}
+			catch (Exception ex)
+			{
+				MessageBox.Show("Could not open the reservation form: " + ex.Message, "Reservation Form Error", MessageBoxButtons.OK, MessageBoxIcon.Error);
+			}
+		}
+
+		private void btnDashboard_Click(object sender, EventArgs e)
+		{
+			if (_isStaffUser)
+			{
+				ShowPage(pnlStaffDashboard);
+				return;
+			}
+			ShowPage(tlpDashboard);
+			UpdateKpiCardsViaFacade();
+		}
 		private void btnBurialPlots_Click(object sender, EventArgs e) { ShowPage(pnlBurialPlotsPage); LoadPlotsViaFacade(); UpdateKpiCardsViaFacade(); }
 		private void btnClassification_Click(object sender, EventArgs e) => ShowPage(pnlGraveClassificationPage);
 		private void btnReservations_Click(object sender, EventArgs e) { ShowPage(pnlReservationsPage); try { BindFirstDataGrid(pnlReservationsPage, _facade.LoadReservations()); } catch { } UpdateKpiCardsViaFacade(); }
@@ -232,7 +832,15 @@ namespace CMS_TAHANAN
 		private void btnReports_Click(object sender, EventArgs e) { ShowPage(pnlReportsPage); try { BindFirstDataGrid(pnlReportsPage, _facade.LoadAuditLogs()); } catch { } UpdateKpiCardsViaFacade(); }
 		private void btnSettings_Click(object sender, EventArgs e) { ShowPage(pnlSettingsPage); try { BindFirstDataGrid(pnlSettingsPage, _facade.LoadAuditLogs()); } catch { } }
 
-		private void LoadPlotsViaFacade() { try { BindFirstDataGrid(pnlBurialPlotsPage, _facade.LoadPlotInventory()); } catch { } }
+		private void LoadPlotsViaFacade()
+		{
+			try
+			{
+				BindFirstDataGrid(pnlBurialPlotsPage, _facade.LoadPlotInventory());
+				FilterFirstDataGrid(pnlBurialPlotsPage, txtPlotSearch.Text.Trim());
+			}
+			catch { }
+		}
 		private void LoadPaymentsViaFacade() { try { BindFirstDataGrid(pnlPaymentsPage, _facade.LoadPaymentLedger()); } catch { } }
 
 		private void UpdateKpiCardsViaFacade()
@@ -248,6 +856,7 @@ namespace CMS_TAHANAN
 				SetCardValueByTitle(pnlBurialPlotsPage, "AVAILABLE PLOTS", availPlots);
 				SetCardValueByTitle(pnlBurialPlotsPage, "OCCUPIED PLOTS", occPlots);
 				SetCardValueByTitle(pnlBurialPlotsPage, "RESERVED PLOTS", resvPlots);
+				SetPlotStatusFilterCounts(totalPlots, availPlots, occPlots, resvPlots);
 				SetCardValueByTitle(pnlPaymentsPage, "TOTAL COLLECTIONS", "₱" + totalPaid.ToString("N2"));
 				SetCardValueByTitle(pnlPaymentsPage, "COMPLETED TRANSACTIONS", _facade.LoadPaymentLedger().Rows.Count.ToString());
 				SetCardValueByTitle(tlpDashboard, "TOTAL PLOTS", totalPlots);
@@ -257,6 +866,882 @@ namespace CMS_TAHANAN
 				SetCardValueByTitle(tlpDashboard, "TOTAL COLLECTIONS", "₱" + totalPaid.ToString("N2"));
 			}
 			catch { }
+		}
+
+		private void InitializeSettingsNavigation()
+		{
+			Button[] settingsButtons =
+			{
+				btnSettingsGeneral, btnSettingsCemeteryInfo, btnSettingsUserProfile,
+				btnSettingsAccountManagement, btnSettingsNotifications, btnSettingsSystemPreferences
+			};
+			foreach (Button button in settingsButtons)
+			{
+				button.Click -= SettingsNavigationButton_Click;
+				button.Click += SettingsNavigationButton_Click;
+			}
+
+			btnSettingsSaveAll.Click -= btnSettingsSaveAll_Click;
+			btnSettingsSaveAll.Click += btnSettingsSaveAll_Click;
+			btnSettingsCancel.Click -= btnSettingsCancel_Click;
+			btnSettingsCancel.Click += btnSettingsCancel_Click;
+			SetActiveSettingsButton(btnSettingsGeneral);
+		}
+
+		private void SettingsNavigationButton_Click(object sender, EventArgs e)
+		{
+			if (!(sender is Button clickedButton)) return;
+			SetActiveSettingsButton(clickedButton);
+
+			if (clickedButton == btnSettingsCemeteryInfo)
+				ShowCemeteryInformation();
+			else if (clickedButton == btnSettingsUserProfile)
+				ShowUserProfile();
+			else if (clickedButton == btnSettingsAccountManagement)
+				ShowAccountManagement();
+			else if (clickedButton == btnSettingsNotifications)
+				ShowNotifications();
+			else if (clickedButton == btnSettingsSystemPreferences)
+				ShowSystemPreferences();
+			else
+				ShowGeneralSettings();
+		}
+
+		private void SetActiveSettingsButton(Button activeButton)
+		{
+			Button[] settingsButtons =
+			{
+				btnSettingsGeneral, btnSettingsCemeteryInfo, btnSettingsUserProfile,
+				btnSettingsAccountManagement, btnSettingsNotifications, btnSettingsSystemPreferences
+			};
+			foreach (Button button in settingsButtons)
+			{
+				bool isActive = button == activeButton;
+				button.BackColor = isActive ? Color.FromArgb(23, 65, 47) : Color.FromArgb(237, 233, 221);
+				button.ForeColor = isActive ? Color.White : Color.FromArgb(30, 48, 40);
+			}
+		}
+
+		private void ShowGeneralSettings()
+		{
+			lblSettingsDetailTitle.Text = "General Settings";
+			lblSettingsDetailSubtitle.Text = "Localization and regional formatting for TAHANAN";
+
+			Control[] generalControls =
+			{
+				pnlSettingsDisplayDivider, txtSettingsDisplayName, lblSettingsDisplayName,
+				lblSettingsTimezone, txtSettingsTimezone, lblSettingsBaseCurrency, txtSettingsBaseCurrency,
+				lblSettingsDefaultLanguage, cmbSettingsDefaultLanguage, pnlSettingsBottomDivider,
+				btnSettingsCancel, btnSettingsSaveAll
+			};
+			foreach (Control control in generalControls) control.Visible = true;
+			pnlSettingsBottomDivider.Visible = true;
+			foreach (Control control in _cemeteryInfoControls) control.Visible = false;
+			foreach (Control control in _profileControls) control.Visible = false;
+			foreach (Control control in _accountManagementControls) control.Visible = false;
+			foreach (Control control in _notificationControls) control.Visible = false;
+			foreach (Control control in _systemPreferenceControls) control.Visible = false;
+		}
+
+		private void ShowCemeteryInformation()
+		{
+			lblSettingsDetailTitle.Text = "Cemetery Information";
+			lblSettingsDetailSubtitle.Text = "Official institutional identity printed on deeds and official receipts";
+
+			Control[] generalControls =
+			{
+				pnlSettingsDisplayDivider, txtSettingsDisplayName, lblSettingsDisplayName,
+				lblSettingsTimezone, txtSettingsTimezone, lblSettingsBaseCurrency, txtSettingsBaseCurrency,
+				lblSettingsDefaultLanguage, cmbSettingsDefaultLanguage
+			};
+			foreach (Control control in generalControls) control.Visible = false;
+			pnlSettingsBottomDivider.Visible = false;
+			foreach (Control control in _profileControls) control.Visible = false;
+			foreach (Control control in _accountManagementControls) control.Visible = false;
+			foreach (Control control in _notificationControls) control.Visible = false;
+			foreach (Control control in _systemPreferenceControls) control.Visible = false;
+
+			if (_cemeteryInfoControls.Count == 0)
+				CreateCemeteryInformationControls();
+			foreach (Control control in _cemeteryInfoControls) control.Visible = true;
+		}
+
+		private void CreateCemeteryInformationControls()
+		{
+			Panel divider = CreateSettingsDivider(20, 90);
+
+			TextBox name = CreateSettingsTextBox(20, 125);
+			name.Text = "Tahanan Memorial Sanctuary & Gardens";
+			TextBox motto = CreateSettingsTextBox(20, 125);
+			motto.Text = "Preserving memories, one record at a time.";
+
+			TextBox address = CreateSettingsTextBox(20, 205);
+			address.Text = "Km. 14 Buhangin-Cabantian Road, Buhangin, Davao City";
+			address.Tag = "full";
+
+			TextBox telephone = CreateSettingsTextBox(20, 285);
+			telephone.Text = "+63 82 224-4567 / +63 917 555-TAHAN";
+			TextBox email = CreateSettingsTextBox(20, 285);
+			email.Text = "records@tahanan.ph";
+
+			TextBox license = CreateSettingsTextBox(20, 350);
+			license.Text = "HLURB-CR-2018-0941 / DOH-SAN-2019-112";
+			TextBox landArea = CreateSettingsTextBox(20, 350);
+			landArea.Text = "14.5 Hectares (120 Developed Plots / 450 Future Expansion)";
+
+			Control[] controls =
+			{
+				divider,
+				CreateSettingsLabel("CEMETERY SANCTUARY NAME", 20, 100), name,
+				CreateSettingsLabel("TAGLINE / MOTTO", 20, 100), motto,
+				CreateSettingsLabel("SANCTUARY PHYSICAL ADDRESS", 20, 180), address,
+				CreateSettingsLabel("CONTACT TELEPHONE", 20, 260), telephone,
+				CreateSettingsLabel("OFFICIAL REGISTRY EMAIL", 20, 260), email,
+				CreateSettingsLabel("HLURB / DOH LICENSE #", 20, 325), license,
+				CreateSettingsLabel("TOTAL LAND SURVEY AREA", 20, 325), landArea
+			};
+
+			foreach (Control control in controls)
+			{
+				_cemeteryInfoControls.Add(control);
+				pnlSettingsDetail.Controls.Add(control);
+			}
+			pnlSettingsDetail.Resize += (s, e) => PositionCemeteryFields();
+			PositionCemeteryFields();
+		}
+
+		private void PositionCemeteryFields()
+		{
+			if (_cemeteryInfoControls.Count == 0) return;
+			int usableWidth = Math.Max(300, pnlSettingsDetail.ClientSize.Width - 40);
+			int columnGap = 16;
+			int columnWidth = (usableWidth - columnGap) / 2;
+
+			Panel divider = _cemeteryInfoControls[0] as Panel;
+			divider.Width = usableWidth;
+
+			SetCemeteryField(1, 20, columnWidth);
+			SetCemeteryField(3, 20 + columnWidth + columnGap, columnWidth);
+
+			Label addressLabel = _cemeteryInfoControls[5] as Label;
+			TextBox address = _cemeteryInfoControls[6] as TextBox;
+			addressLabel.Width = usableWidth;
+			address.Width = usableWidth;
+
+			SetCemeteryField(7, 20, columnWidth);
+			SetCemeteryField(9, 20 + columnWidth + columnGap, columnWidth);
+			SetCemeteryField(11, 20, columnWidth);
+			SetCemeteryField(13, 20 + columnWidth + columnGap, columnWidth);
+		}
+
+		private void SetCemeteryField(int labelIndex, int x, int width)
+		{
+			Control label = _cemeteryInfoControls[labelIndex];
+			Control field = _cemeteryInfoControls[labelIndex + 1];
+			label.Left = x;
+			label.Width = width;
+			field.Left = x;
+			field.Width = width;
+		}
+
+		private Label CreateSettingsLabel(string text, int x, int y)
+		{
+			return new Label
+			{
+				BackColor = Color.Transparent,
+				Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(30, 48, 40),
+				Location = new Point(x, y),
+				Size = new Size(300, 20),
+				Text = text,
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+		}
+
+		private TextBox CreateSettingsTextBox(int x, int y)
+		{
+			return new TextBox
+			{
+				BackColor = Color.FromArgb(250, 248, 242),
+				BorderStyle = BorderStyle.FixedSingle,
+				Font = new Font("Segoe UI", 10.2F, FontStyle.Regular),
+				ForeColor = Color.FromArgb(30, 48, 40),
+				Location = new Point(x, y),
+				Size = new Size(300, 30)
+			};
+		}
+
+		private Panel CreateSettingsDivider(int x, int y)
+		{
+			return new Panel
+			{
+				BackColor = Color.FromArgb(220, 216, 203),
+				Location = new Point(x, y),
+				Size = new Size(500, 1)
+			};
+		}
+
+		private void btnSettingsSaveAll_Click(object sender, EventArgs e)
+		{
+			if (lblSettingsDetailTitle.Text == "System Preferences")
+			{
+				int reservationDays;
+				int archiveYears;
+				if (!int.TryParse(_systemPreferenceFields[0].Text, out reservationDays) || reservationDays < 1 || reservationDays > 365 ||
+					!int.TryParse(_systemPreferenceFields[1].Text, out archiveYears) || archiveYears < 1 || archiveYears > 500)
+				{
+					MessageBox.Show("Enter a reservation hold from 1 to 365 days and an archive period from 1 to 500 years.", "Invalid Preferences", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					return;
+				}
+
+				_savedSystemPreferenceValues[0] = reservationDays.ToString();
+				_savedSystemPreferenceValues[1] = archiveYears.ToString();
+				MessageBox.Show("System preferences saved for this session.", "Settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				return;
+			}
+
+			if (lblSettingsDetailTitle.Text == "Notification Alerts")
+			{
+				for (int i = 0; i < _notificationOptions.Length; i++)
+					_savedNotificationOptions[i] = _notificationOptions[i].Checked;
+				MessageBox.Show("Notification preferences saved for this session.", "Settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				return;
+			}
+
+			if (lblSettingsDetailTitle.Text == "Authorized Employee Directory")
+			{
+				MessageBox.Show("Employee records are saved to the database when you select Authorize Employee.", "Employee Directory", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				return;
+			}
+
+			MessageBox.Show("Settings saved successfully.", "Settings", MessageBoxButtons.OK, MessageBoxIcon.Information);
+		}
+
+		private void btnSettingsCancel_Click(object sender, EventArgs e)
+		{
+			if (lblSettingsDetailTitle.Text == "Cemetery Information")
+			{
+				string[] values =
+				{
+					"Tahanan Memorial Sanctuary & Gardens",
+					"Preserving memories, one record at a time.",
+					"Km. 14 Buhangin-Cabantian Road, Buhangin, Davao City",
+					"+63 82 224-4567 / +63 917 555-TAHAN",
+					"records@tahanan.ph",
+					"HLURB-CR-2018-0941 / DOH-SAN-2019-112",
+					"14.5 Hectares (120 Developed Plots / 450 Future Expansion)"
+				};
+				int[] fieldIndexes = { 2, 4, 6, 8, 10, 12, 14 };
+				for (int i = 0; i < fieldIndexes.Length; i++)
+					if (_cemeteryInfoControls[fieldIndexes[i]] is TextBox field)
+						field.Text = values[i];
+			}
+			else if (lblSettingsDetailTitle.Text == "Administrator Profile" && _profileControls.Count > 5)
+			{
+				(_profileControls[3] as TextBox).Text = "Jmae Casinginan";
+				(_profileControls[5] as TextBox).Text = "jmaecasinginan@gmail.com";
+			}
+			else if (lblSettingsDetailTitle.Text == "Notification Alerts" && _savedNotificationOptions != null)
+			{
+				for (int i = 0; i < _notificationOptions.Length; i++)
+					_notificationOptions[i].Checked = _savedNotificationOptions[i];
+			}
+			else if (lblSettingsDetailTitle.Text == "System Preferences" && _savedSystemPreferenceValues != null)
+			{
+				for (int i = 0; i < _systemPreferenceFields.Length; i++)
+					_systemPreferenceFields[i].Text = _savedSystemPreferenceValues[i];
+			}
+		}
+
+		private void ShowUserProfile()
+		{
+			lblSettingsDetailTitle.Text = "Administrator Profile";
+			lblSettingsDetailSubtitle.Text = "Personal details for active administrator session";
+
+			Control[] generalControls =
+			{
+				pnlSettingsDisplayDivider, txtSettingsDisplayName, lblSettingsDisplayName,
+				lblSettingsTimezone, txtSettingsTimezone, lblSettingsBaseCurrency, txtSettingsBaseCurrency,
+				lblSettingsDefaultLanguage, cmbSettingsDefaultLanguage
+			};
+			foreach (Control control in generalControls) control.Visible = false;
+			foreach (Control control in _cemeteryInfoControls) control.Visible = false;
+			foreach (Control control in _accountManagementControls) control.Visible = false;
+			foreach (Control control in _notificationControls) control.Visible = false;
+			foreach (Control control in _systemPreferenceControls) control.Visible = false;
+			pnlSettingsBottomDivider.Visible = false;
+
+			if (_profileControls.Count == 0)
+				CreateUserProfileControls();
+			foreach (Control control in _profileControls) control.Visible = true;
+		}
+
+		private void CreateUserProfileControls()
+		{
+			int usableWidth = Math.Max(300, pnlSettingsDetail.ClientSize.Width - 40);
+			Panel divider = CreateSettingsDivider(20, 90);
+			Panel profileCard = new Panel
+			{
+				BackColor = Color.White,
+				Location = new Point(20, 106),
+				Size = new Size(usableWidth, 100)
+			};
+
+			Label initials = new Label
+			{
+				BackColor = Color.FromArgb(23, 65, 47),
+				Font = new Font("Segoe UI", 14F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(145, 230, 215),
+				Location = new Point(20, 24),
+				Size = new Size(70, 70),
+				Text = "JC",
+				TextAlign = ContentAlignment.MiddleCenter
+			};
+			using (GraphicsPath circle = new GraphicsPath())
+			{
+				circle.AddEllipse(0, 0, initials.Width, initials.Height);
+				initials.Region = new Region(circle);
+			}
+
+			Label cardName = new Label
+			{
+				Font = new Font("Georgia", 14F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(30, 48, 40),
+				Location = new Point(110, 18),
+				Size = new Size(usableWidth - 130, 28),
+				Text = "Jmae Casinginan"
+			};
+			Label role = new Label
+			{
+				Font = new Font("Georgia", 9F),
+				ForeColor = Color.FromArgb(100, 120, 110),
+				Location = new Point(110, 47),
+				Size = new Size(usableWidth - 130, 20),
+				Text = "Super Administrator"
+			};
+			Label verified = new Label
+			{
+				Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+				ForeColor = Color.Teal,
+				Location = new Point(110, 70),
+				Size = new Size(usableWidth - 130, 20),
+				Text = "Verified Employee Session (jmaecasinginan@gmail.com)"
+			};
+			profileCard.Controls.Add(initials);
+			profileCard.Controls.Add(cardName);
+			profileCard.Controls.Add(role);
+			profileCard.Controls.Add(verified);
+
+			Label nameLabel = CreateSettingsLabel("FULL LEGAL NAME", 20, 225);
+			TextBox name = CreateSettingsTextBox(20, 250);
+			name.Text = "Jmae Casinginan";
+			Label emailLabel = CreateSettingsLabel("OFFICIAL EMAIL", 20, 225);
+			TextBox email = CreateSettingsTextBox(20, 250);
+			email.Text = "jmaecasinginan@gmail.com";
+			Panel bottomDivider = CreateSettingsDivider(20, 302);
+
+			Control[] controls = { divider, profileCard, nameLabel, name, emailLabel, email, bottomDivider };
+			foreach (Control control in controls)
+			{
+				_profileControls.Add(control);
+				pnlSettingsDetail.Controls.Add(control);
+			}
+			pnlSettingsDetail.Resize += (s, e) => PositionProfileFields();
+			PositionProfileFields();
+		}
+
+		private void PositionProfileFields()
+		{
+			if (_profileControls.Count == 0) return;
+			int usableWidth = Math.Max(300, pnlSettingsDetail.ClientSize.Width - 40);
+			int columnGap = 20;
+			int columnWidth = (usableWidth - columnGap) / 2;
+
+			_profileControls[0].Width = usableWidth;
+			Panel card = _profileControls[1] as Panel;
+			card.Width = usableWidth;
+			for (int i = 2; i < _profileControls.Count - 1; i++)
+			{
+				int column = (i - 2) % 4 < 2 ? 0 : 1;
+				Control control = _profileControls[i];
+				control.Left = column == 0 ? 20 : 20 + columnWidth + columnGap;
+				control.Width = columnWidth;
+			}
+			_profileControls[_profileControls.Count - 1].Width = usableWidth;
+		}
+
+		private void ShowSystemPreferences()
+		{
+			lblSettingsDetailTitle.Text = "System Preferences";
+			lblSettingsDetailSubtitle.Text = "Default holding timelines and automated record archive policy";
+
+			Control[] generalControls =
+			{
+				pnlSettingsDisplayDivider, txtSettingsDisplayName, lblSettingsDisplayName,
+				lblSettingsTimezone, txtSettingsTimezone, lblSettingsBaseCurrency, txtSettingsBaseCurrency,
+				lblSettingsDefaultLanguage, cmbSettingsDefaultLanguage, pnlSettingsBottomDivider
+			};
+			foreach (Control control in generalControls) control.Visible = false;
+			foreach (Control control in _cemeteryInfoControls) control.Visible = false;
+			foreach (Control control in _profileControls) control.Visible = false;
+			foreach (Control control in _accountManagementControls) control.Visible = false;
+			foreach (Control control in _notificationControls) control.Visible = false;
+			pnlSettingsBottomDivider.Visible = false;
+
+			if (_systemPreferenceControls.Count == 0)
+				CreateSystemPreferenceControls();
+			foreach (Control control in _systemPreferenceControls) control.Visible = true;
+			btnSettingsCancel.Visible = true;
+			btnSettingsSaveAll.Visible = true;
+		}
+
+		private void CreateSystemPreferenceControls()
+		{
+			Panel divider = CreateSettingsDivider(20, 90);
+			Label holdLabel = CreateSettingsLabel("DEFAULT PLOT RESERVATION HOLD (DAYS)", 20, 105);
+			Label archiveLabel = CreateSettingsLabel("PERPETUAL RECORD AUTO-ARCHIVE (YEARS)", 20, 105);
+			TextBox holdField = CreateSettingsTextBox(20, 130);
+			TextBox archiveField = CreateSettingsTextBox(20, 130);
+			holdField.Text = "14";
+			archiveField.Text = "50";
+			Panel bottomDivider = CreateSettingsDivider(20, 205);
+
+			_systemPreferenceFields = new[] { holdField, archiveField };
+			_savedSystemPreferenceValues = new[] { "14", "50" };
+			Control[] controls = { divider, holdLabel, holdField, archiveLabel, archiveField, bottomDivider };
+			foreach (Control control in controls)
+			{
+				_systemPreferenceControls.Add(control);
+				pnlSettingsDetail.Controls.Add(control);
+			}
+
+			void PositionControls()
+			{
+				int width = Math.Max(300, pnlSettingsDetail.ClientSize.Width - 40);
+				int gap = 20;
+				int columnWidth = (width - gap) / 2;
+				divider.Width = width;
+				bottomDivider.Width = width;
+				holdLabel.Left = 20;
+				holdLabel.Width = columnWidth;
+				holdField.Left = 20;
+				holdField.Width = columnWidth;
+				archiveLabel.Left = 20 + columnWidth + gap;
+				archiveLabel.Width = columnWidth;
+				archiveField.Left = 20 + columnWidth + gap;
+				archiveField.Width = columnWidth;
+			}
+
+			pnlSettingsDetail.Resize += (s, e) => PositionControls();
+			PositionControls();
+		}
+
+		private void ShowNotifications()
+		{
+			lblSettingsDetailTitle.Text = "Notification Alerts";
+			lblSettingsDetailSubtitle.Text = "Automated reminders for expiring reservations and maintenance status";
+
+			Control[] generalControls =
+			{
+				pnlSettingsDisplayDivider, txtSettingsDisplayName, lblSettingsDisplayName,
+				lblSettingsTimezone, txtSettingsTimezone, lblSettingsBaseCurrency, txtSettingsBaseCurrency,
+				lblSettingsDefaultLanguage, cmbSettingsDefaultLanguage, pnlSettingsBottomDivider
+			};
+			foreach (Control control in generalControls) control.Visible = false;
+			foreach (Control control in _cemeteryInfoControls) control.Visible = false;
+			foreach (Control control in _profileControls) control.Visible = false;
+			foreach (Control control in _accountManagementControls) control.Visible = false;
+			foreach (Control control in _systemPreferenceControls) control.Visible = false;
+			pnlSettingsBottomDivider.Visible = false;
+
+			if (_notificationControls.Count == 0)
+				CreateNotificationControls();
+			foreach (Control control in _notificationControls) control.Visible = true;
+			btnSettingsCancel.Visible = true;
+			btnSettingsSaveAll.Visible = true;
+		}
+
+		private void CreateNotificationControls()
+		{
+			Panel divider = CreateSettingsDivider(20, 90);
+			string[] titles =
+			{
+				"Expiring Reservation Email Alerts",
+				"Groundskeeper SMS Dispatch",
+				"Daily Cashier Collection Digest"
+			};
+			string[] descriptions =
+			{
+				"Notify admin desk 48 hours prior to reservation expiration",
+				"Send automatic SMS to assigned staff upon work order creation",
+				"Send end-of-day financial summary to administrator inbox at 6:00 PM"
+			};
+			_notificationOptions = new CheckBox[titles.Length];
+			_savedNotificationOptions = new bool[titles.Length];
+
+			List<Control> controls = new List<Control> { divider };
+			for (int i = 0; i < titles.Length; i++)
+			{
+				int top = 106 + i * 88;
+				Panel card = new Panel
+				{
+					BackColor = Color.White,
+					Location = new Point(20, top),
+					Size = new Size(500, 76)
+				};
+				Label title = new Label
+				{
+					Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+					ForeColor = Color.FromArgb(30, 48, 40),
+					Location = new Point(20, 15),
+					Size = new Size(400, 20),
+					Text = titles[i]
+				};
+				Label description = new Label
+				{
+					Font = new Font("Segoe UI", 8.5F),
+					ForeColor = Color.FromArgb(100, 120, 110),
+					Location = new Point(20, 41),
+					Size = new Size(450, 20),
+					Text = descriptions[i]
+				};
+				CheckBox option = new CheckBox
+				{
+					Appearance = Appearance.Button,
+					BackColor = Color.FromArgb(23, 65, 47),
+					Checked = true,
+					FlatStyle = FlatStyle.Flat,
+					Font = new Font("Segoe UI", 12F, FontStyle.Bold),
+					ForeColor = Color.White,
+					Location = new Point(0, 0),
+					Size = new Size(26, 26),
+					Text = "✓",
+					TextAlign = ContentAlignment.MiddleCenter
+				};
+				option.FlatAppearance.BorderSize = 0;
+				option.CheckedChanged += (s, e) =>
+				{
+					option.Text = option.Checked ? "✓" : string.Empty;
+					option.BackColor = option.Checked ? Color.FromArgb(23, 65, 47) : Color.White;
+					option.ForeColor = option.Checked ? Color.White : Color.FromArgb(30, 48, 40);
+				};
+				_savedNotificationOptions[i] = true;
+				_notificationOptions[i] = option;
+				card.Controls.Add(title);
+				card.Controls.Add(description);
+				card.Controls.Add(option);
+				controls.Add(card);
+			}
+
+			Panel bottomDivider = CreateSettingsDivider(20, 370);
+			controls.Add(bottomDivider);
+			foreach (Control control in controls)
+			{
+				_notificationControls.Add(control);
+				pnlSettingsDetail.Controls.Add(control);
+			}
+
+			void PositionControls()
+			{
+				int width = Math.Max(300, pnlSettingsDetail.ClientSize.Width - 40);
+				divider.Width = width;
+				bottomDivider.Width = width;
+				for (int i = 0; i < titles.Length; i++)
+				{
+					Panel card = _notificationControls[i + 1] as Panel;
+					card.Width = width;
+					card.Controls[0].Width = Math.Max(180, width - 80);
+					card.Controls[1].Width = Math.Max(180, width - 80);
+					CheckBox option = _notificationOptions[i];
+					option.Location = new Point(width - option.Width - 20, 25);
+				}
+			}
+
+			pnlSettingsDetail.Resize += (s, e) => PositionControls();
+			PositionControls();
+		}
+
+		private void ShowAccountManagement()
+		{
+			lblSettingsDetailTitle.Text = "Authorized Employee Directory";
+			lblSettingsDetailSubtitle.Text = "Employee-only access control; only active personnel listed below can sign in to TAHANAN.";
+
+			Control[] generalControls =
+			{
+				pnlSettingsDisplayDivider, txtSettingsDisplayName, lblSettingsDisplayName,
+				lblSettingsTimezone, txtSettingsTimezone, lblSettingsBaseCurrency, txtSettingsBaseCurrency,
+				lblSettingsDefaultLanguage, cmbSettingsDefaultLanguage, pnlSettingsBottomDivider
+			};
+			foreach (Control control in generalControls) control.Visible = false;
+			foreach (Control control in _cemeteryInfoControls) control.Visible = false;
+			foreach (Control control in _profileControls) control.Visible = false;
+			foreach (Control control in _notificationControls) control.Visible = false;
+			foreach (Control control in _systemPreferenceControls) control.Visible = false;
+
+			if (_accountManagementControls.Count == 0)
+				CreateAccountManagementEmptyState();
+			foreach (Control control in _accountManagementControls) control.Visible = true;
+			btnSettingsCancel.Visible = true;
+			btnSettingsSaveAll.Visible = true;
+		}
+
+		private void CreateAccountManagementEmptyState()
+		{
+			int usableWidth = Math.Max(300, pnlSettingsDetail.ClientSize.Width - 40);
+			Panel divider = CreateSettingsDivider(20, 90);
+			Label directoryStatus = new Label
+			{
+				Font = new Font("Segoe UI", 8.5F),
+				ForeColor = Color.FromArgb(100, 120, 110),
+				Location = new Point(20, 100),
+				Size = new Size(usableWidth, 22),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+			Label activeCount = new Label
+			{
+				Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(40, 88, 63),
+				Location = new Point(usableWidth - 120, 100),
+				Size = new Size(120, 22),
+				TextAlign = ContentAlignment.MiddleRight
+			};
+			FlowLayoutPanel employeeList = new FlowLayoutPanel
+			{
+				AutoScroll = true,
+				FlowDirection = FlowDirection.TopDown,
+				Location = new Point(20, 122),
+				Size = new Size(usableWidth, 43),
+				WrapContents = false
+			};
+
+			Panel authorizePanel = new Panel
+			{
+				BackColor = Color.FromArgb(250, 248, 242),
+				BorderStyle = BorderStyle.FixedSingle,
+				Location = new Point(20, 165),
+				Size = new Size(usableWidth, 180)
+			};
+			Label authorizeTitle = new Label
+			{
+				Font = new Font("Georgia", 12F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(30, 48, 40),
+				Location = new Point(16, 12),
+				Size = new Size(320, 25),
+				Text = "♙  Authorize New Employee"
+			};
+			authorizePanel.Controls.Add(authorizeTitle);
+
+			TextBox employeeId = AddAccountField(authorizePanel, "EMPLOYEE ID", "e.g. EMP-006", 16, 38);
+			TextBox fullName = AddAccountField(authorizePanel, "FULL NAME", "e.g. Elena Mendoza", 16, 38);
+			TextBox workEmail = AddAccountField(authorizePanel, "WORK EMAIL", "e.g. emendoza@tahanan.ph", 16, 38);
+			TextBox department = AddAccountField(authorizePanel, "DEPARTMENT", "e.g. Land Registry Desk", 16, 91);
+			ComboBox role = AddAccountRoleField(authorizePanel, 16, 91);
+			TextBox passcode = AddAccountField(authorizePanel, "STAFF PASSCODE", "Enter a staff passcode", 16, 91, true);
+			Button authorizeButton = new Button
+			{
+				BackColor = Color.FromArgb(23, 65, 47),
+				Cursor = Cursors.Hand,
+				FlatStyle = FlatStyle.Flat,
+				Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+				ForeColor = Color.White,
+				Size = new Size(190, 32),
+				Text = "♙  Authorize Employee"
+			};
+			authorizeButton.FlatAppearance.BorderSize = 0;			authorizeButton.Click += (s, e) =>
+			{
+				string id = GetAccountFieldValue(employeeId);
+				string name = GetAccountFieldValue(fullName);
+				string email = GetAccountFieldValue(workEmail);
+				string dept = GetAccountFieldValue(department);
+				string secret = GetAccountFieldValue(passcode);
+				if (string.IsNullOrWhiteSpace(id) || string.IsNullOrWhiteSpace(name) ||
+					string.IsNullOrWhiteSpace(email) || string.IsNullOrWhiteSpace(dept) || string.IsNullOrWhiteSpace(secret))
+				{
+					MessageBox.Show("Complete all employee fields before authorizing.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					return;
+				}
+				if (!email.Contains("@") || !email.Contains("."))
+				{
+					MessageBox.Show("Enter a valid work email address.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+					return;
+				}
+
+				try
+				{
+					_facade.AuthorizeEmployee(id, name, email, dept, role.SelectedItem.ToString(), secret);
+					MessageBox.Show("Employee authorized successfully.", "Employee Authorized", MessageBoxButtons.OK, MessageBoxIcon.Information);
+					employeeId.Clear();
+					fullName.Clear();
+					workEmail.Clear();
+					department.Clear();
+					passcode.Clear();
+					role.SelectedIndex = 0;
+					RefreshEmployeeDirectory(directoryStatus, activeCount, employeeList);
+				}
+				catch (Exception ex)
+				{
+					MessageBox.Show("Could not authorize employee: " + ex.Message, "Employee Authorization Failed", MessageBoxButtons.OK, MessageBoxIcon.Error);
+				}
+			};
+			authorizePanel.Controls.Add(authorizeButton);
+
+			Panel bottomDivider = CreateSettingsDivider(20, 350);
+			Control[] controls = { divider, directoryStatus, activeCount, employeeList, authorizePanel, bottomDivider };
+			foreach (Control control in controls)
+			{
+				_accountManagementControls.Add(control);
+				pnlSettingsDetail.Controls.Add(control);
+			}
+
+			void PositionControls()
+			{
+				int width = Math.Max(300, pnlSettingsDetail.ClientSize.Width - 40);
+				int gap = 14;
+				divider.Width = width;
+				directoryStatus.Width = Math.Max(120, width - 140);
+				activeCount.Left = width - activeCount.Width + 20;
+				activeCount.Width = 120;
+				employeeList.Width = width;
+				employeeList.PerformLayout();
+				authorizePanel.Width = width;
+				bottomDivider.Width = width;
+
+				int fieldsWidth = Math.Max(120, authorizePanel.ClientSize.Width - 32);
+				int columnWidth = (fieldsWidth - 2 * gap) / 3;
+				PositionAccountField(employeeId, 16, columnWidth);
+				PositionAccountField(fullName, 16 + columnWidth + gap, columnWidth);
+				PositionAccountField(workEmail, 16 + (columnWidth + gap) * 2, columnWidth);
+				PositionAccountField(department, 16, columnWidth);
+				PositionAccountField(role, 16 + columnWidth + gap, columnWidth);
+				PositionAccountField(passcode, 16 + (columnWidth + gap) * 2, columnWidth);
+				authorizeButton.Location = new Point(authorizePanel.ClientSize.Width - authorizeButton.Width - 16, 142);
+			}
+
+			pnlSettingsDetail.Resize += (s, e) => PositionControls();
+			PositionControls();
+			RefreshEmployeeDirectory(directoryStatus, activeCount, employeeList);
+		}
+
+		private TextBox AddAccountField(Panel parent, string labelText, string placeholder, int left, int top, bool password = false)
+		{
+			Label label = CreateSettingsLabel(labelText, left, top);
+			label.Font = new Font("Segoe UI", 8F, FontStyle.Regular);
+			TextBox field = CreateSettingsTextBox(left, top + 22);
+			field.Font = new Font("Segoe UI", 9F, FontStyle.Regular);
+			field.Text = placeholder;
+			field.Tag = placeholder;
+			field.ForeColor = Color.FromArgb(145, 145, 145);
+			field.Enter += (s, e) =>
+			{
+				if (field.Text == placeholder)
+				{
+					field.Clear();
+					field.ForeColor = Color.FromArgb(30, 48, 40);
+					if (password) field.UseSystemPasswordChar = true;
+				}
+			};
+			field.Leave += (s, e) =>
+			{
+				if (string.IsNullOrWhiteSpace(field.Text))
+				{
+					field.UseSystemPasswordChar = false;
+					field.Text = placeholder;
+					field.ForeColor = Color.FromArgb(145, 145, 145);
+				}
+			};
+			parent.Controls.Add(label);
+			parent.Controls.Add(field);
+			return field;
+		}
+
+		private string GetAccountFieldValue(TextBox field)
+		{
+			return field.Text == (string)field.Tag ? string.Empty : field.Text.Trim();
+		}
+
+		private void RefreshEmployeeDirectory(Label status, Label activeCount, FlowLayoutPanel employeeList)
+		{
+			employeeList.Controls.Clear();
+			try
+			{
+				DataTable employees = _facade.LoadEmployeeDirectory();
+				int activeEmployees = 0;
+				foreach (DataRow employee in employees.Rows)
+				{
+					bool isActive = Convert.ToBoolean(employee["is_active"]);
+					if (isActive) activeEmployees++;
+					Panel row = new Panel
+					{
+						BackColor = Color.White,
+						Margin = new Padding(0, 0, 0, 4),
+						Size = new Size(Math.Max(280, employeeList.ClientSize.Width - 25), 40)
+					};
+					Label name = new Label
+					{
+						Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+						ForeColor = Color.FromArgb(30, 48, 40),
+						Location = new Point(12, 2),
+						Size = new Size(row.Width - 120, 18),
+						Text = employee["employee_no"] + "   " + employee["full_name"]
+					};
+					Label details = new Label
+					{
+						Font = new Font("Segoe UI", 7.5F),
+						ForeColor = Color.FromArgb(100, 120, 110),
+						Location = new Point(12, 20),
+						Size = new Size(row.Width - 120, 16),
+						Text = string.Join(" · ", new[] { employee["role_name"].ToString(), employee["department"].ToString(), employee["email"].ToString() }.Where(value => !string.IsNullOrWhiteSpace(value)))
+					};
+					Label state = new Label
+					{
+						BackColor = isActive ? Color.FromArgb(213, 247, 232) : Color.FromArgb(255, 226, 230),
+						Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+						ForeColor = isActive ? Color.FromArgb(20, 120, 85) : Color.FromArgb(160, 45, 70),
+						Location = new Point(row.Width - 85, 8),
+						Size = new Size(72, 24),
+						Text = isActive ? "Active" : "Suspended",
+						TextAlign = ContentAlignment.MiddleCenter
+					};
+					row.Controls.Add(name);
+					row.Controls.Add(details);
+					row.Controls.Add(state);
+					employeeList.Controls.Add(row);
+				}
+				status.Text = employees.Rows.Count == 0 ? "No employee records found." : string.Empty;
+				activeCount.Text = activeEmployees + " Active Staff";
+			}
+			catch (Exception)
+			{
+				status.Text = "Database unavailable. Connect to the employee database to view staff.";
+				activeCount.Text = string.Empty;
+			}
+		}
+
+		private ComboBox AddAccountRoleField(Panel parent, int left, int top)
+		{
+			Label label = CreateSettingsLabel("EMPLOYEE ROLE", left, top);
+			label.Font = new Font("Segoe UI", 8F, FontStyle.Regular);
+			ComboBox role = new ComboBox
+			{
+				DropDownStyle = ComboBoxStyle.DropDownList,
+				Font = new Font("Segoe UI", 9F, FontStyle.Regular),
+				Location = new Point(left, top + 22),
+				Size = new Size(200, 30)
+			};
+			role.Items.Add("Sanctuary Staff");
+			role.SelectedIndex = 0;
+			parent.Controls.Add(label);
+			parent.Controls.Add(role);
+			return role;
+		}
+
+		private void PositionAccountField(Control field, int left, int width)
+		{
+			field.Left = left;
+			field.Width = width;
+			Control label = field.Parent.Controls[field.Parent.Controls.IndexOf(field) - 1];
+			label.Left = left;
+			label.Width = width;
 		}
 
 		private void SetCardValueByTitle(Control parent, string cardTitle, string newValue)
@@ -322,13 +1807,19 @@ namespace CMS_TAHANAN
 			{
 				if (ctrl is DataGridView grid && grid.DataSource is DataTable dt)
 				{
-					if (string.IsNullOrWhiteSpace(query)) dt.DefaultView.RowFilter = "";
-					else
+					var filters = new List<string>();
+					if (grid == dgvBurialPlots && _selectedPlotStatus != "All" && dt.Columns.Contains("current_status"))
+						filters.Add("[current_status] = '" + _selectedPlotStatus.Replace("'", "''") + "'");
+
+					if (!string.IsNullOrWhiteSpace(query))
 					{
-						var filters = new List<string>();
-						foreach (DataColumn col in dt.Columns) filters.Add($"CONVERT([{col.ColumnName}], 'System.String') LIKE '%{query}%'");
-						dt.DefaultView.RowFilter = string.Join(" OR ", filters);
+						string escapedQuery = query.Replace("'", "''");
+						var searchFilters = new List<string>();
+						foreach (DataColumn col in dt.Columns)
+							searchFilters.Add($"CONVERT([{col.ColumnName}], 'System.String') LIKE '%{escapedQuery}%'");
+						filters.Add("(" + string.Join(" OR ", searchFilters) + ")");
 					}
+					dt.DefaultView.RowFilter = string.Join(" AND ", filters);
 					return;
 				}
 				if (ctrl.HasChildren) FilterFirstDataGrid(ctrl, query);
