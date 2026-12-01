@@ -32,7 +32,7 @@ namespace CMS_TAHANAN
 				dlg.Controls.Add(pnlLeft);
 
 				// RIGHT WARM-CREAM SIGN IN CARD
-				Panel pnlCard = new Panel { Left = 545, Top = 110, Width = 380, Height = 375, BackColor = Color.FromArgb(239, 236, 228) };
+				Panel pnlCard = new Panel { Left = 545, Top = 110, Width = 380, Height = 330, BackColor = Color.FromArgb(239, 236, 228) };
 				pnlCard.Controls.Add(new Label { Text = "Authorized Employee Portal", Left = 32, Top = 28, AutoSize = true, ForeColor = Color.FromArgb(40, 88, 63), Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) });
 				pnlCard.Controls.Add(new Label { Text = "Staff Sign In", Left = 30, Top = 48, AutoSize = true, ForeColor = Color.FromArgb(22, 36, 29), Font = new Font("Georgia", 18F, FontStyle.Bold) });
 				pnlCard.Controls.Add(new Label { Text = "Enter your assigned Employee ID, work email, and\npasscode to sign in.", Left = 32, Top = 84, Width = 320, Height = 36, ForeColor = Color.FromArgb(95, 105, 98), Font = new Font("Segoe UI", 8.5F) });
@@ -62,8 +62,7 @@ namespace CMS_TAHANAN
 				};
 				pnlCard.Controls.Add(btnLogin);
 
-				pnlCard.Controls.Add(new Label { Text = "Employee Allowlist Enforced", Left = 32, Top = 315, AutoSize = true, ForeColor = Color.FromArgb(115, 125, 118), Font = new Font("Segoe UI", 7.5F) });
-				pnlCard.Controls.Add(new Label { Text = "Davao · PHT (UTC+8)", Left = 248, Top = 315, AutoSize = true, ForeColor = Color.FromArgb(115, 125, 118), Font = new Font("Segoe UI", 7.5F) });
+				pnlCard.Controls.Add(new Label { Text = "Davao · PHT (UTC+8)", Left = 248, Top = 296, AutoSize = true, ForeColor = Color.FromArgb(115, 125, 118), Font = new Font("Segoe UI", 7.5F) });
 
 				dlg.Controls.Add(pnlCard);
 				dlg.AcceptButton = btnLogin;
@@ -747,33 +746,43 @@ namespace CMS_TAHANAN
 			DataTable workTypes;
 			DataTable priorities;
 			DataTable sections;
-			bool previewOnly = false;
-			string previewMessage = null;
-			try
+			bool previewOnly = facade.IsPreviewMode;
+			string previewMessage = previewOnly ? "Preview only — connect the database to load options and submit this order." : null;
+			if (previewOnly)
 			{
-				plots = facade.GetAllPlotsLookup();
-				workTypes = facade.GetWorkTypesLookup();
-				priorities = facade.GetPrioritiesLookup();
-				sections = facade.GetSectionsLookup();
-				if (plots.Rows.Count == 0 || workTypes.Rows.Count == 0 || priorities.Rows.Count == 0 || sections.Rows.Count == 0)
-				{
-					previewOnly = true;
-					previewMessage = "Required inventory is empty. Preview only; saving is disabled.";
-				}
-			}
-			catch (Exception ex)
-			{
-				previewOnly = true;
-				previewMessage = "Database unavailable — preview only. " + ex.Message;
 				plots = CreateMaintenanceLookup("plot_id", "display_text", 1, "PLT-2026-084");
 				workTypes = CreateMaintenanceLookup("work_type_id", "work_type_name", 1, "Landscaping & Turf Care");
 				priorities = CreateMaintenanceLookup("priority_id", "priority_name", 2, "Medium (Scheduled)");
 				sections = CreateMaintenanceLookup("section_id", "section_name", 1, "Section A - St. Gabriel (Block 4)");
 			}
-			if (previewOnly && plots.Rows.Count == 0) plots = CreateMaintenanceLookup("plot_id", "display_text", 1, "PLT-2026-084");
-			if (previewOnly && workTypes.Rows.Count == 0) workTypes = CreateMaintenanceLookup("work_type_id", "work_type_name", 1, "Landscaping & Turf Care");
-			if (previewOnly && priorities.Rows.Count == 0) priorities = CreateMaintenanceLookup("priority_id", "priority_name", 2, "Medium (Scheduled)");
-			if (previewOnly && sections.Rows.Count == 0) sections = CreateMaintenanceLookup("section_id", "section_name", 1, "Section A - St. Gabriel (Block 4)");
+			else
+			{
+				try
+				{
+					plots = facade.GetAllPlotsLookup();
+					workTypes = facade.GetWorkTypesLookup();
+					priorities = facade.GetPrioritiesLookup();
+					sections = facade.GetSectionsLookup();
+					if (plots.Rows.Count == 0 || workTypes.Rows.Count == 0 || priorities.Rows.Count == 0 || sections.Rows.Count == 0)
+					{
+						previewOnly = true;
+						previewMessage = "Required inventory is empty. Preview only; saving is disabled.";
+					}
+				}
+				catch (Exception ex)
+				{
+					previewOnly = true;
+					previewMessage = "Database unavailable — preview only. " + ex.Message;
+					plots = CreateMaintenanceLookup("plot_id", "display_text", 1, "PLT-2026-084");
+					workTypes = CreateMaintenanceLookup("work_type_id", "work_type_name", 1, "Landscaping & Turf Care");
+					priorities = CreateMaintenanceLookup("priority_id", "priority_name", 2, "Medium (Scheduled)");
+					sections = CreateMaintenanceLookup("section_id", "section_name", 1, "Section A - St. Gabriel (Block 4)");
+				}
+				if (previewOnly && plots.Rows.Count == 0) plots = CreateMaintenanceLookup("plot_id", "display_text", 1, "PLT-2026-084");
+				if (previewOnly && workTypes.Rows.Count == 0) workTypes = CreateMaintenanceLookup("work_type_id", "work_type_name", 1, "Landscaping & Turf Care");
+				if (previewOnly && priorities.Rows.Count == 0) priorities = CreateMaintenanceLookup("priority_id", "priority_name", 2, "Medium (Scheduled)");
+				if (previewOnly && sections.Rows.Count == 0) sections = CreateMaintenanceLookup("section_id", "section_name", 1, "Section A - St. Gabriel (Block 4)");
+			}
 
 			using (Form dlg = new Form
 			{

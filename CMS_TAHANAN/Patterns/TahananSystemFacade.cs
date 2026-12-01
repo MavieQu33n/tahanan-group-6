@@ -19,6 +19,7 @@ namespace CMS_TAHANAN.Patterns
 		public string CurrentEmployeeNo { get; set; } = "EMP-001";
 		public string CurrentEmployeeName { get; set; } = "Elena Santos";
 		public string CurrentUserRole { get; set; } = "Administrator";
+		public bool IsPreviewMode { get; private set; }
 
 		public TahananSystemFacade()
 		{
@@ -159,6 +160,7 @@ namespace CMS_TAHANAN.Patterns
 							CurrentEmployeeNo = r["employee_no"].ToString();
 							CurrentEmployeeName = r["full_name"].ToString();
 							CurrentUserRole = r["role_name"].ToString().Equals("Administrator", StringComparison.OrdinalIgnoreCase) ? "Administrator" : "Sanctuary Staff";
+							IsPreviewMode = false;
 							r.Close();
 							WriteAuditLog(conn, null, "LOGIN", "app_users", CurrentEmployeeNo, $"{CurrentEmployeeName} signed in.");
 							return true;

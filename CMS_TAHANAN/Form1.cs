@@ -42,6 +42,30 @@ namespace CMS_TAHANAN
 		private Button btnCalendar;
 		private Panel pnlStaffDashboard;
 		private Panel pnlStaffCalendar;
+		private Panel pnlStaffReservations;
+		private Panel pnlStaffMaintenance;
+		private TextBox _staffReservationSearchBox;
+		private ComboBox _staffReservationStatusFilter;
+		private readonly List<StaffReservationRow> _staffReservationRows = new List<StaffReservationRow>();
+		private TextBox _staffMaintenanceSearchBox;
+		private ComboBox _staffMaintenanceTypeFilter;
+		private ComboBox _staffMaintenancePriorityFilter;
+		private ComboBox _staffMaintenanceStatusFilter;
+		private readonly List<StaffMaintenanceRow> _staffMaintenanceRows = new List<StaffMaintenanceRow>();
+		private DateTime _staffCalendarMonth = new DateTime(DateTime.Today.Year, DateTime.Today.Month, 1);
+		private DateTime _staffCalendarSelectedDate = DateTime.Today;
+		private string _staffCalendarFilter = "All Events";
+		private string _staffCalendarSearch = string.Empty;
+		private bool _staffCalendarActiveOnly;
+		private TableLayoutPanel _staffCalendarDaysGrid;
+		private Button[] _staffCalendarFilterButtons;
+		private Label _staffCalendarMonthLabel;
+		private Label _staffCalendarEventCountLabel;
+		private Panel _staffCalendarAgenda;
+		private TextBox _staffCalendarSearchBox;
+		private Label _staffCalendarSearchHint;
+		private CheckBox _staffCalendarActiveCheckBox;
+		private readonly List<StaffCalendarEvent> _staffCalendarEvents = new List<StaffCalendarEvent>();
 		private Label lblStaffWelcome;
 		private Label lblStaffIdentity;
 		private bool _isStaffUser;
@@ -205,28 +229,41 @@ namespace CMS_TAHANAN
 			if (ActionDialogs.ShowEmployeeSignInDialog(_facade))
 			{
 				ApplyRolePermissions();
-				MessageBox.Show($"Welcome, {_facade.CurrentEmployeeName}!\nActive Role: {_facade.CurrentUserRole}", "Signed In", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				string message = _facade.IsPreviewMode
+					? "Preview mode is active. Sample data only; database actions are unavailable."
+					: $"Welcome, {_facade.CurrentEmployeeName}!\nActive Role: {_facade.CurrentUserRole}";
+				MessageBox.Show(message, _facade.IsPreviewMode ? "Preview Only" : "Signed In", MessageBoxButtons.OK, MessageBoxIcon.Information);
 			}
 		}
 
 		private void ApplyRolePermissions()
 		{
 			bool isAdmin = _facade.CurrentUserRole.Equals("Administrator", StringComparison.OrdinalIgnoreCase);
+			bool previewOnly = _facade.IsPreviewMode;
 			_isStaffUser = !isAdmin;
-			btnBurialPlots.Visible = isAdmin;
-			btnClassification.Visible = isAdmin;
-			btnFamilies.Visible = isAdmin;
-			btnPayments.Visible = isAdmin;
-			btnReports.Visible = isAdmin;
-			btnSettings.Visible = isAdmin;
-			if (btnCalendar != null) btnCalendar.Visible = _isStaffUser;
+			btnBurialPlots.Visible = isAdmin && !previewOnly;
+			btnClassification.Visible = isAdmin && !previewOnly;
+			btnFamilies.Visible = isAdmin && !previewOnly;
+			btnPayments.Visible = isAdmin && !previewOnly;
+			btnReports.Visible = isAdmin && !previewOnly;
+			btnSettings.Visible = isAdmin && !previewOnly;
+			btnReservations.Visible = true;
+			btnMaintenance.Visible = true;
+			if (btnCalendar != null)
+			{
+				btnCalendar.Visible = _isStaffUser;
+				if (_isStaffUser) btnReservations.Location = new Point(10, btnCalendar.Bottom + 4);
+				else btnReservations.Location = new Point(10, 176);
+				if (_isStaffUser) btnMaintenance.Location = new Point(10, btnReservations.Bottom + 4);
+				else btnMaintenance.Location = new Point(10, 260);
+			}
 			EnsureStaffPages();
 			if (lblStaffWelcome != null) lblStaffWelcome.Text = "Welcome, " + _facade.CurrentEmployeeName.Split(' ')[0];
-			if (lblStaffIdentity != null) lblStaffIdentity.Text = _facade.CurrentUserRole + "  ·  " + _facade.CurrentEmployeeNo + "  ·  Davao";
+			if (lblStaffIdentity != null) lblStaffIdentity.Text = _facade.CurrentUserRole + "  ·  " + _facade.CurrentEmployeeNo + "  ·  Davao" + (previewOnly ? "  ·  PREVIEW ONLY" : string.Empty);
 
 			ShowPage(_isStaffUser ? pnlStaffDashboard : tlpDashboard);
 			SetActiveNavigationButton(btnDashboard);
-			if (isAdmin) UpdateKpiCardsViaFacade();
+			if (isAdmin && !previewOnly) UpdateKpiCardsViaFacade();
 		}
 
 		private void InitializeSidebarNavigation()
@@ -242,7 +279,7 @@ namespace CMS_TAHANAN
 			{
 				Name = "btnSignOut",
 				Text = "↪  Sign Out",
-				Location = new Point(10, pnlSidebar.ClientSize.Height - 82),
+				Location = new Point(10, pnlSidebar.ClientSize.Height - 168),
 				Size = new Size(170, 34),
 				Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom,
 				BackColor = Color.Transparent,
@@ -257,6 +294,56 @@ namespace CMS_TAHANAN
 			btnSignOut.FlatAppearance.MouseOverBackColor = Color.FromArgb(40, 88, 63);
 			btnSignOut.Click += btnSignOut_Click;
 			pnlSidebar.Controls.Add(btnSignOut);
+
+			Panel sidebarDecoration = new Panel
+			{
+				Name = "sidebarDecoration",
+				Size = new Size(170, 116),
+				BackColor = Color.Transparent,
+				Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Bottom
+			};
+			Panel leafBadge = new Panel { Location = new Point(0, 4), Size = new Size(36, 36), BackColor = Color.FromArgb(17, 74, 56) };
+			leafBadge.Paint += (s, e) =>
+			{
+				e.Graphics.SmoothingMode = SmoothingMode.AntiAlias;
+				using (SolidBrush badgeBrush = new SolidBrush(leafBadge.BackColor))
+				using (SolidBrush leafBrush = new SolidBrush(Color.FromArgb(0, 190, 145)))
+				using (Pen leafPen = new Pen(Color.FromArgb(0, 190, 145), 1.5F))
+				using (GraphicsPath leaf = new GraphicsPath())
+				{
+					e.Graphics.FillEllipse(badgeBrush, 0, 0, leafBadge.Width - 1, leafBadge.Height - 1);
+					leaf.AddBezier(10, 21, 10, 12, 19, 8, 26, 10);
+					leaf.AddBezier(26, 10, 27, 18, 22, 25, 13, 25);
+					leaf.CloseFigure();
+					e.Graphics.FillPath(leafBrush, leaf);
+					e.Graphics.DrawLine(leafPen, 11, 25, 23, 13);
+				}
+			};
+			Panel divider = new Panel { Left = 44, Top = 21, Width = 126, Height = 1, BackColor = Color.FromArgb(40, 88, 63), Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right };
+			Label sidebarMotto = new Label
+			{
+				Text = "Preserving memories, one record at a time.",
+				Left = 0,
+				Top = 57,
+				Width = 170,
+				Height = 48,
+				ForeColor = Color.FromArgb(126, 223, 180),
+				Font = new Font("Georgia", 9.5F, FontStyle.Italic)
+			};
+			sidebarDecoration.Controls.Add(leafBadge);
+			sidebarDecoration.Controls.Add(divider);
+			sidebarDecoration.Controls.Add(sidebarMotto);
+			sidebarDecoration.Location = new Point(10, pnlSidebar.ClientSize.Height - sidebarDecoration.Height - 10);
+			pnlSidebar.Controls.Add(sidebarDecoration);
+			pnlSidebar.Resize += (s, e) =>
+			{
+				sidebarDecoration.Width = pnlSidebar.ClientSize.Width - 20;
+				sidebarDecoration.Left = 10;
+				sidebarDecoration.Top = pnlSidebar.ClientSize.Height - sidebarDecoration.Height - 10;
+				btnSignOut.Top = sidebarDecoration.Top - btnSignOut.Height - 8;
+				sidebarMotto.Width = sidebarDecoration.ClientSize.Width;
+				divider.Width = Math.Max(20, sidebarDecoration.ClientSize.Width - divider.Left);
+			};
 
 			btnCalendar = new Button
 			{
@@ -519,10 +606,16 @@ namespace CMS_TAHANAN
 
 			pnlStaffDashboard = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(246, 243, 234), Visible = false };
 			pnlStaffCalendar = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(246, 243, 234), Visible = false };
+			pnlStaffReservations = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(246, 243, 234), Visible = false };
+			pnlStaffMaintenance = new Panel { Dock = DockStyle.Fill, AutoScroll = true, BackColor = Color.FromArgb(246, 243, 234), Visible = false };
 			pnlDashboard.Controls.Add(pnlStaffDashboard);
 			pnlDashboard.Controls.Add(pnlStaffCalendar);
+			pnlDashboard.Controls.Add(pnlStaffReservations);
+			pnlDashboard.Controls.Add(pnlStaffMaintenance);
 			BuildStaffDashboard();
 			BuildStaffCalendar();
+			BuildStaffReservations();
+			BuildStaffMaintenance();
 		}
 
 		private void BuildStaffDashboard()
@@ -533,7 +626,7 @@ namespace CMS_TAHANAN
 			TableLayoutPanel root = new TableLayoutPanel
 			{
 				Dock = DockStyle.Top,
-				Height = 1010,
+				Height = 1050,
 				ColumnCount = 1,
 				RowCount = 4,
 				Padding = new Padding(24, 20, 24, 18),
@@ -542,7 +635,7 @@ namespace CMS_TAHANAN
 			root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
 			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 90F));
 			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 110F));
-			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 420F));
+			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 460F));
 			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 340F));
 			pnlStaffDashboard.Controls.Add(root);
 
@@ -558,9 +651,21 @@ namespace CMS_TAHANAN
 
 			TableLayoutPanel metrics = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 3, RowCount = 1, BackColor = Color.Transparent, Padding = new Padding(0, 4, 0, 4) };
 			for (int i = 0; i < 3; i++) metrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33.333F));
-			metrics.Controls.Add(CreateStaffMetricCard("Active Maintenance Tasks", "3", "1 pending · 2 in progress", "⚒"), 0, 0);
-			metrics.Controls.Add(CreateStaffMetricCard("High-Priority Work Orders", "1", "High priority — schedule ground crew dispatch", "◷"), 1, 0);
-			metrics.Controls.Add(CreateStaffMetricCard("Upcoming Reservations", "4", "2 pending · 2 confirmed", "▦"), 2, 0);
+			int pendingMaintenance = _staffMaintenanceRows.Count(row => row.Status == "Pending");
+			int inProgressMaintenance = _staffMaintenanceRows.Count(row => row.Status == "In Progress");
+			int highPriorityMaintenance = _staffMaintenanceRows.Count(row => row.Priority == "High" && row.Status != "Completed");
+			int upcomingReservations = _staffReservationRows.Count(row => row.ExpirationDate >= DateTime.Today && (row.Status == "Pending" || row.Status == "Confirmed"));
+			metrics.Controls.Add(CreateStaffMetricCard("Active Maintenance Tasks", _staffMaintenanceRows.Count(row => row.Status == "Pending" || row.Status == "In Progress").ToString(CultureInfo.InvariantCulture), pendingMaintenance + " pending · " + inProgressMaintenance + " in progress", "⚒", "Full queue  →", (s, e) =>
+			{
+				SetActiveNavigationButton(btnMaintenance);
+				btnMaintenance_Click(btnMaintenance, EventArgs.Empty);
+			}), 0, 0);
+			metrics.Controls.Add(CreateStaffMetricCard("High-Priority Work Orders", highPriorityMaintenance.ToString(CultureInfo.InvariantCulture), "High-priority tasks", "◷"), 1, 0);
+			metrics.Controls.Add(CreateStaffMetricCard("Upcoming Reservations", upcomingReservations.ToString(CultureInfo.InvariantCulture), _staffReservationRows.Count(row => row.Status == "Pending") + " pending · " + _staffReservationRows.Count(row => row.Status == "Confirmed") + " confirmed", "▦", "Reservation desk  →", (s, e) =>
+			{
+				SetActiveNavigationButton(btnReservations);
+				btnReservations_Click(btnReservations, EventArgs.Empty);
+			}), 2, 0);
 			root.Controls.Add(metrics, 0, 1);
 
 			TableLayoutPanel queues = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Color.Transparent, Padding = new Padding(0, 10, 0, 10) };
@@ -573,16 +678,31 @@ namespace CMS_TAHANAN
 			root.Controls.Add(CreateStaffActivityCard(), 0, 3);
 		}
 
-		private Panel CreateStaffMetricCard(string title, string value, string detail, string icon)
+		private Panel CreateStaffMetricCard(string title, string value, string detail, string icon, string linkText = null, EventHandler linkClick = null)
 		{
 			Panel card = CreateStaffCardPanel();
 			card.Margin = new Padding(0, 0, 14, 0);
 			card.Controls.Add(new Label { Text = title, Left = 16, Top = 14, AutoSize = true, ForeColor = Color.FromArgb(81, 83, 77), Font = new Font("Segoe UI", 8.5F) });
 			card.Controls.Add(new Label { Text = icon, Left = 0, Top = 13, Width = 24, Anchor = AnchorStyles.Top | AnchorStyles.Right, ForeColor = Color.FromArgb(40, 88, 63), Font = new Font("Segoe UI Symbol", 12F), TextAlign = ContentAlignment.MiddleCenter });
 			Label iconLabel = (Label)card.Controls[1];
-			card.Resize += (s, e) => iconLabel.Left = card.ClientSize.Width - 38;
 			card.Controls.Add(new Label { Text = value, Left = 16, Top = 37, AutoSize = true, ForeColor = Color.FromArgb(31, 35, 32), Font = new Font("Georgia", 20F, FontStyle.Bold) });
-			card.Controls.Add(new Label { Text = detail, Left = 16, Top = 76, Width = Math.Max(120, card.Width - 34), Height = 30, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8F) });
+			int linkWidth = string.IsNullOrEmpty(linkText) ? 0 : 112;
+			Label detailLabel = new Label { Text = detail, Left = 16, Top = 76, Width = Math.Max(120, card.ClientSize.Width - 34 - linkWidth), Height = 30, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8F) };
+			card.Controls.Add(detailLabel);
+			Label link = null;
+			if (!string.IsNullOrEmpty(linkText))
+			{
+				link = new Label { Text = linkText, Left = 16, Top = 66, Width = linkWidth, Height = 30, Anchor = AnchorStyles.Top | AnchorStyles.Right, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(23, 65, 47), Font = new Font("Segoe UI", 8F, FontStyle.Bold), Cursor = Cursors.Hand };
+				link.Click += linkClick;
+				card.Controls.Add(link);
+			}
+			card.Resize += (s, e) =>
+			{
+				iconLabel.Left = card.ClientSize.Width - 38;
+				int availableDetailWidth = card.ClientSize.Width - 34 - linkWidth;
+				detailLabel.Width = Math.Max(120, availableDetailWidth);
+				if (link != null) link.Left = Math.Max(16, card.ClientSize.Width - linkWidth - 16);
+			};
 			return card;
 		}
 
@@ -591,12 +711,16 @@ namespace CMS_TAHANAN
 			Panel card = CreateStaffCardPanel();
 			card.Margin = new Padding(0, 0, 14, 0);
 			AddStaffCardHeading(card, "Active Maintenance Tasks", "Pending and in-progress groundskeeping, stone cleaning, and repairs");
-			AddStaffQueueEntry(card, 72, "REQ-2026-050  ·  PLT-2026-077  ·  Marker Repair", "Re-aligning brass lettering and setting concrete foundation border.", "Section D - Holy Cross · Assigned: Danilo Bautista · Submitted 2026-10-26", "High priority  ·  In Progress");
-			AddStaffQueueEntry(card, 174, "REQ-2026-052  ·  PLT-2026-084  ·  Landscaping", "Bermuda turf re-seeding and leveling around family boundary curb.", "Section A - St. Gabriel · Assigned: Mateo Guinto · Submitted 2026-10-28", "Medium priority  ·  In Progress");
-			AddStaffQueueEntry(card, 276, "REQ-2026-048  ·  Section C Columbarium  ·  General Grounds", "Inspection and illumination repair on marble corridor sconces.", "Section C - St. Raphael · Assigned: Reynaldo Navarro · Submitted 2026-10-24", "Medium priority  ·  Pending");
+			card.Controls.Add(new Label { Text = "No maintenance data available. Connect the database to view tasks.", Left = 18, Top = 82, Width = Math.Max(200, card.ClientSize.Width - 36), Height = 44, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8.5F) });
 			Button fullQueue = new Button { Text = "Open maintenance requests  →", Left = 18, Top = 382, Width = 230, Height = 28, FlatStyle = FlatStyle.Flat, ForeColor = Color.FromArgb(23, 65, 47), BackColor = Color.Transparent, Cursor = Cursors.Hand };
 			fullQueue.FlatAppearance.BorderSize = 0;
-			fullQueue.Click += (s, e) => btnMaintenance_Click(btnMaintenance, EventArgs.Empty);
+			fullQueue.Click += (s, e) =>
+			{
+				if (_facade.IsPreviewMode)
+					MessageBox.Show("Maintenance data is unavailable in preview mode.", "Preview Only", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				else
+					btnMaintenance_Click(btnMaintenance, EventArgs.Empty);
+			};
 			card.Controls.Add(fullQueue);
 			return card;
 		}
@@ -606,10 +730,7 @@ namespace CMS_TAHANAN
 			Panel card = CreateStaffCardPanel();
 			card.Margin = new Padding(0);
 			AddStaffCardHeading(card, "Upcoming Reservations", "Soonest active holds and confirmed sanctuary bookings");
-			AddStaffReservationEntry(card, 72, "RSV-2026-028  ·  PLT-2026-065", "Eduardo Manalo", "Section D - Holy Cross · +63 927 610 8832", "Scheduled marker inscription preview on Nov 3.", "Confirmed", "2026-11-01");
-			AddStaffReservationEntry(card, 158, "RSV-2026-030  ·  PLT-2026-077", "Roberto Tan", "Section D - Holy Cross · +63 920 882 4410", "Full payment received. Deed of sale issued.", "Confirmed", "2026-11-07");
-			AddStaffReservationEntry(card, 244, "RSV-2026-027  ·  PLT-2026-079", "Corazon Mendoza", "Section C - St. Raphael · +63 905 441 2289", "Requested niche tier 3 eye-level position.", "Pending", "2026-11-09");
-			AddStaffReservationEntry(card, 330, "RSV-2026-031  ·  PLT-2026-083", "Maria Santos", "Section B - St. Michael · +63 917 555 0192", "Awaiting balance settlement via bank wire transfer.", "Pending", "2026-11-11");
+			card.Controls.Add(new Label { Text = "No reservation data available. Connect the database to view bookings.", Left = 18, Top = 82, Width = Math.Max(200, card.ClientSize.Width - 36), Height = 44, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8.5F) });
 			return card;
 		}
 
@@ -618,23 +739,7 @@ namespace CMS_TAHANAN
 			Panel card = CreateStaffCardPanel();
 			card.Margin = new Padding(0, 8, 0, 0);
 			AddStaffCardHeading(card, "Activity Log", "Recent maintenance updates and reservation confirmations recorded by sanctuary staff");
-			string[,] entries =
-			{
-				{ "Confirmed reservation  RSV-2026-030  ·  PLT-2026-077", "Confirmed sanctuary plot hold for Roberto Tan (Section D - Holy Cross).", "Julia Ramos · EMP-002 · Sanctuary Staff", "Oct 29, 2026, 2:20 PM PHT", "Reservation" },
-				{ "Started maintenance task  REQ-2026-052  ·  PLT-2026-084", "Marked Landscaping order In Progress for Section A - St. Gabriel.", "Mateo Guinto · EMP-003 · Sanctuary Staff", "Oct 29, 2026, 11:45 AM PHT", "Maintenance" },
-				{ "Started maintenance task  REQ-2026-050  ·  PLT-2026-077", "Dispatched brass lettering alignment and concrete border repair.", "Arnel Cruz · EMP-004 · Sanctuary Staff", "Oct 29, 2026, 9:10 AM PHT", "Maintenance" },
-				{ "Confirmed reservation  RSV-2026-028  ·  PLT-2026-065", "Verified marker inscription preview schedule for Eduardo Manalo.", "Julia Ramos · EMP-002 · Sanctuary Staff", "Oct 28, 2026, 4:15 PM PHT", "Reservation" },
-				{ "Completed maintenance task  REQ-2026-049  ·  PLT-2026-071", "Completed granite monument cleaning at Section B - St. Michael.", "Arnel Cruz · EMP-004 · Sanctuary Staff", "Oct 28, 2026, 2:00 PM PHT", "Maintenance" }
-			};
-			for (int i = 0; i < entries.GetLength(0); i++)
-			{
-				int top = 70 + i * 51;
-				card.Controls.Add(new Label { Text = entries[i, 0], Left = 18, Top = top, AutoSize = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) });
-				card.Controls.Add(new Label { Text = entries[i, 1], Left = 18, Top = top + 20, AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8F) });
-				card.Controls.Add(new Label { Text = entries[i, 2], Left = 18, Top = top + 37, AutoSize = true, ForeColor = Color.FromArgb(83, 85, 79), Font = new Font("Segoe UI", 7.5F) });
-				card.Controls.Add(new Label { Text = entries[i, 3] + "  ·  " + entries[i, 4], Top = top + 20, Width = 310, Height = 18, Anchor = AnchorStyles.Top | AnchorStyles.Right, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 7.5F) });
-				if (i < entries.GetLength(0) - 1) card.Controls.Add(new Panel { Left = 18, Top = top + 48, Height = 1, Width = Math.Max(100, card.Width - 36), Anchor = AnchorStyles.Left | AnchorStyles.Right | AnchorStyles.Top, BackColor = Color.FromArgb(226, 222, 214) });
-			}
+			card.Controls.Add(new Label { Text = "No activity data available. Connect the database to view staff activity.", Left = 18, Top = 76, AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8.5F) });
 			return card;
 		}
 
@@ -673,28 +778,669 @@ namespace CMS_TAHANAN
 			card.Controls.Add(new Label { Text = note + "  ·  Hold until " + holdDate, Left = 18, Top = top + 58, Width = Math.Max(170, card.Width - 36), Height = 24, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(83, 85, 79), Font = new Font("Segoe UI", 7.5F) });
 		}
 
+		private sealed class StaffMaintenanceRow
+		{
+			public string Id { get; set; }
+			public string Plot { get; set; }
+			public string Location { get; set; }
+			public string Type { get; set; }
+			public string Description { get; set; }
+			public string Priority { get; set; }
+			public string AssignedStaff { get; set; }
+			public string Status { get; set; }
+		}
+
+		private void BuildStaffMaintenance()
+		{
+			pnlStaffMaintenance.Padding = new Padding(24, 18, 24, 20);
+			pnlStaffMaintenance.Controls.Clear();
+			TableLayoutPanel root = new TableLayoutPanel { Dock = DockStyle.Top, Height = 820, ColumnCount = 1, RowCount = 3, BackColor = Color.FromArgb(246, 243, 234), Margin = Padding.Empty };
+			root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 135F));
+			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 165F));
+			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 520F));
+			pnlStaffMaintenance.Controls.Add(root);
+
+			Panel header = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
+			header.Controls.Add(new Label { Text = "—  O P E R A T I O N S   &   G R O U N D S K E E P I N G", Left = 0, Top = 8, AutoSize = true, ForeColor = Color.FromArgb(50, 105, 82), Font = new Font("Segoe UI", 8F, FontStyle.Bold) });
+			header.Controls.Add(new Label { Text = "Maintenance Requests", Left = 0, Top = 27, AutoSize = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Georgia", 30F, FontStyle.Bold) });
+			header.Controls.Add(new Label { Text = "Track groundskeeping, monument repairs, memorial stone cleaning, and staff task allocations.", Left = 0, Top = 83, AutoSize = true, ForeColor = Color.FromArgb(100, 120, 110), Font = new Font("Segoe UI", 9F) });
+			Button createRequest = new Button { Text = "＋  Create Request", Width = 180, Height = 42, Top = 48, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(23, 65, 47), ForeColor = Color.White, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Cursor = Cursors.Hand };
+			createRequest.FlatAppearance.BorderSize = 0;
+			createRequest.Click += (s, e) => btnCreateMaintenanceRequest_Click(btnCreateMaintenanceRequest, EventArgs.Empty);
+			header.Controls.Add(createRequest);
+			header.Resize += (s, e) => createRequest.Left = Math.Max(0, header.ClientSize.Width - createRequest.Width);
+			root.Controls.Add(header, 0, 0);
+
+			TableLayoutPanel metrics = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, BackColor = Color.Transparent, Padding = new Padding(0, 8, 0, 8) };
+			for (int i = 0; i < 4; i++) metrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+			metrics.Controls.Add(CreateReservationMetricCard("TOTAL REQUESTS", _staffMaintenanceRows.Count.ToString(CultureInfo.InvariantCulture), "Work orders logged", Color.FromArgb(30, 48, 40)), 0, 0);
+			metrics.Controls.Add(CreateReservationMetricCard("PENDING ORDERS", _staffMaintenanceRows.Count(row => row.Status == "Pending").ToString(CultureInfo.InvariantCulture), "Awaiting dispatch", Color.FromArgb(164, 81, 11)), 1, 0);
+			metrics.Controls.Add(CreateReservationMetricCard("IN PROGRESS", _staffMaintenanceRows.Count(row => row.Status == "In Progress").ToString(CultureInfo.InvariantCulture), "Ground crews active", Color.FromArgb(30, 72, 173)), 2, 0);
+			metrics.Controls.Add(CreateReservationMetricCard("COMPLETED", _staffMaintenanceRows.Count(row => row.Status == "Completed").ToString(CultureInfo.InvariantCulture), "Inspected & cleared", Color.FromArgb(0, 105, 77)), 3, 0);
+			root.Controls.Add(metrics, 0, 1);
+
+			Panel registry = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(239, 236, 228), Padding = new Padding(16), Margin = new Padding(0, 8, 0, 0), BorderStyle = BorderStyle.FixedSingle };
+			root.Controls.Add(registry, 0, 2);
+			_staffMaintenanceSearchBox = new TextBox { Left = 4, Top = 5, Width = 340, Height = 30, Font = new Font("Segoe UI", 8F) };
+			_staffMaintenanceSearchBox.TextChanged += (s, e) => RefreshStaffMaintenance();
+			registry.Controls.Add(_staffMaintenanceSearchBox);
+			Label searchHint = new Label { Text = "⌕  Search request ID, plot, staff, or task...", Left = 12, Top = 9, Width = 320, Height = 22, ForeColor = Color.FromArgb(130, 130, 122), BackColor = Color.FromArgb(250, 248, 244), Font = new Font("Segoe UI", 7.5F), Cursor = Cursors.IBeam };
+			searchHint.Click += (s, e) => _staffMaintenanceSearchBox.Focus();
+			registry.Controls.Add(searchHint);
+			_staffMaintenanceSearchBox.TextChanged += (s, e) => searchHint.Visible = _staffMaintenanceSearchBox.TextLength == 0;
+
+			_staffMaintenanceTypeFilter = CreateMaintenanceFilter(new[] { "All Request Types", "Landscaping", "Stone Cleaning", "Marker Repair", "Grave Digging", "General Grounds" }, 150);
+			_staffMaintenancePriorityFilter = CreateMaintenanceFilter(new[] { "All Priorities", "High", "Medium", "Low" }, 135);
+			_staffMaintenanceStatusFilter = CreateMaintenanceFilter(new[] { "All Statuses", "Pending", "In Progress", "Completed" }, 135);
+			_staffMaintenanceTypeFilter.SelectedIndexChanged += (s, e) => RefreshStaffMaintenance();
+			_staffMaintenancePriorityFilter.SelectedIndexChanged += (s, e) => RefreshStaffMaintenance();
+			_staffMaintenanceStatusFilter.SelectedIndexChanged += (s, e) => RefreshStaffMaintenance();
+			registry.Controls.Add(_staffMaintenanceTypeFilter);
+			registry.Controls.Add(_staffMaintenancePriorityFilter);
+			registry.Controls.Add(_staffMaintenanceStatusFilter);
+
+			TableLayoutPanel headers = CreateMaintenanceTableRow();
+			headers.Left = 4;
+			headers.Top = 46;
+			headers.Height = 34;
+			headers.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			string[] titles = { "Request ID", "Plot Location", "Type", "Description", "Priority", "Assigned Staff", "Status", "Quick Actions" };
+			for (int i = 0; i < titles.Length; i++) headers.Controls.Add(new Label { Text = titles[i], Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(5, 0, 3, 0), ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 7.5F, FontStyle.Bold) }, i, 0);
+			registry.Controls.Add(headers);
+			FlowLayoutPanel rows = new FlowLayoutPanel { Name = "staffMaintenanceRows", Left = 4, Top = 82, Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = Color.Transparent, Margin = Padding.Empty };
+			registry.Controls.Add(rows);
+			rows.Resize += (s, e) => { foreach (TableLayoutPanel row in rows.Controls.OfType<TableLayoutPanel>()) row.Width = Math.Max(700, rows.ClientSize.Width - 18); };
+			registry.Resize += (s, e) =>
+			{
+				int right = registry.ClientSize.Width - 4;
+				_staffMaintenanceStatusFilter.Left = right - _staffMaintenanceStatusFilter.Width;
+				_staffMaintenancePriorityFilter.Left = _staffMaintenanceStatusFilter.Left - _staffMaintenancePriorityFilter.Width - 8;
+				_staffMaintenanceTypeFilter.Left = _staffMaintenancePriorityFilter.Left - _staffMaintenanceTypeFilter.Width - 8;
+				_staffMaintenanceSearchBox.Width = Math.Max(180, Math.Min(340, _staffMaintenanceTypeFilter.Left - 16));
+				searchHint.Width = Math.Max(160, _staffMaintenanceSearchBox.Width - 20);
+				headers.Width = Math.Max(700, registry.ClientSize.Width - 8);
+				rows.Top = headers.Bottom + 2;
+				rows.Width = Math.Max(700, registry.ClientSize.Width - 8);
+				rows.Height = Math.Max(100, registry.ClientSize.Height - rows.Top - 4);
+			};
+			RefreshStaffMaintenance();
+		}
+
+		private ComboBox CreateMaintenanceFilter(string[] items, int width)
+		{
+			ComboBox filter = new ComboBox { Width = width, Height = 28, DropDownStyle = ComboBoxStyle.DropDownList, Font = new Font("Segoe UI", 8F), Anchor = AnchorStyles.Top | AnchorStyles.Right };
+			filter.Items.AddRange(items.Cast<object>().ToArray());
+			filter.SelectedIndex = 0;
+			return filter;
+		}
+
+		private TableLayoutPanel CreateMaintenanceTableRow()
+		{
+			TableLayoutPanel row = new TableLayoutPanel { ColumnCount = 8, RowCount = 1, BackColor = Color.Transparent, Margin = Padding.Empty, Padding = new Padding(2, 0, 2, 0) };
+			float[] widths = { 10F, 15F, 9F, 22F, 7F, 14F, 9F, 14F };
+			foreach (float width in widths) row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width));
+			row.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+			return row;
+		}
+
+		private void RefreshStaffMaintenance()
+		{
+			if (_staffMaintenanceSearchBox == null || _staffMaintenanceTypeFilter == null || pnlStaffMaintenance == null) return;
+			Control rowsControl = pnlStaffMaintenance.Controls.Find("staffMaintenanceRows", true).FirstOrDefault();
+			if (!(rowsControl is FlowLayoutPanel rows)) return;
+			rows.SuspendLayout();
+			foreach (Control oldRow in rows.Controls.Cast<Control>().ToList()) { rows.Controls.Remove(oldRow); oldRow.Dispose(); }
+			string query = _staffMaintenanceSearchBox.Text.Trim();
+			string type = _staffMaintenanceTypeFilter.SelectedItem as string;
+			string priority = _staffMaintenancePriorityFilter.SelectedItem as string;
+			string status = _staffMaintenanceStatusFilter.SelectedItem as string;
+			IEnumerable<StaffMaintenanceRow> filtered = _staffMaintenanceRows;
+			if (!string.IsNullOrEmpty(query)) filtered = filtered.Where(row => (row.Id + " " + row.Plot + " " + row.Location + " " + row.Type + " " + row.Description + " " + row.AssignedStaff).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
+			if (!string.IsNullOrEmpty(type) && type != "All Request Types") filtered = filtered.Where(row => row.Type == type);
+			if (!string.IsNullOrEmpty(priority) && priority != "All Priorities") filtered = filtered.Where(row => row.Priority == priority);
+			if (!string.IsNullOrEmpty(status) && status != "All Statuses") filtered = filtered.Where(row => row.Status == status);
+			foreach (StaffMaintenanceRow request in filtered)
+			{
+				TableLayoutPanel row = CreateMaintenanceTableRow();
+				row.Height = 64;
+				row.Width = Math.Max(700, rows.ClientSize.Width - 18);
+				row.Paint += (s, e) => { using (Pen pen = new Pen(Color.FromArgb(226, 222, 214))) e.Graphics.DrawLine(pen, 0, row.ClientSize.Height - 1, row.ClientSize.Width, row.ClientSize.Height - 1); };
+				row.Controls.Add(new Label { Text = request.Id, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(5, 0, 4, 0), AutoEllipsis = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 7F, FontStyle.Bold) }, 0, 0);
+				Panel location = new Panel { Dock = DockStyle.Fill, Padding = new Padding(4, 0, 4, 0) };
+				Label plotCode = new Label { Text = request.Plot, Left = 0, Top = 11, Width = Math.Max(20, location.ClientSize.Width), Height = 18, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, AutoEllipsis = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 7.5F, FontStyle.Bold) };
+				Label plotLocation = new Label { Text = request.Location, Left = 0, Top = 29, Width = Math.Max(20, location.ClientSize.Width), Height = 28, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, AutoEllipsis = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 6.5F) };
+				location.Controls.Add(plotCode);
+				location.Controls.Add(plotLocation);
+				location.Resize += (s, e) => { plotCode.Width = location.ClientSize.Width; plotLocation.Width = location.ClientSize.Width; };
+				row.Controls.Add(location, 1, 0);
+				row.Controls.Add(new Label { Text = request.Type, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(5, 0, 4, 0), AutoEllipsis = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 7.5F, FontStyle.Bold) }, 2, 0);
+				row.Controls.Add(new Label { Text = request.Description, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(5, 0, 4, 0), ForeColor = Color.FromArgb(70, 72, 68), Font = new Font("Segoe UI", 7.5F) }, 3, 0);
+				row.Controls.Add(CreateMaintenanceBadge(request.Priority), 4, 0);
+				row.Controls.Add(new Label { Text = request.AssignedStaff, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, Padding = new Padding(5, 0, 4, 0), AutoEllipsis = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 7F) }, 5, 0);
+				row.Controls.Add(CreateMaintenanceBadge(request.Status), 6, 0);
+				Panel actions = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent, Margin = Padding.Empty };
+				FlowLayoutPanel actionButtons = new FlowLayoutPanel { AutoSize = true, AutoSizeMode = AutoSizeMode.GrowAndShrink, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Color.Transparent, Margin = Padding.Empty, Padding = Padding.Empty };
+				actions.Controls.Add(actionButtons);
+				actions.Resize += (s, e) =>
+				{
+					actionButtons.Left = Math.Max(0, (actions.ClientSize.Width - actionButtons.Width) / 2);
+					actionButtons.Top = Math.Max(0, (actions.ClientSize.Height - actionButtons.Height) / 2);
+				};
+				if (request.Status == "In Progress" || request.Status == "Pending")
+				{
+					string actionText = request.Status == "Pending" ? "Dispatch" : "✓ Complete";
+					Button action = new Button { Text = actionText, Width = request.Status == "Pending" ? 68 : 78, Height = 28, FlatStyle = FlatStyle.Flat, BackColor = request.Status == "Pending" ? Color.FromArgb(24, 73, 240) : Color.FromArgb(0, 111, 80), ForeColor = Color.White, Font = new Font("Segoe UI", 7F, FontStyle.Bold), Cursor = Cursors.Hand, Margin = new Padding(0, 0, 5, 0) };
+					action.FlatAppearance.BorderSize = 0;
+					action.Click += (s, e) => ShowMaintenancePreviewNotice();
+					actionButtons.Controls.Add(action);
+				}
+				Button view = new Button { Text = "View", Width = 44, Height = 28, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(250, 248, 244), ForeColor = Color.FromArgb(74, 74, 70), Font = new Font("Segoe UI", 7F, FontStyle.Bold), Cursor = Cursors.Hand, Margin = Padding.Empty };
+				view.FlatAppearance.BorderColor = Color.FromArgb(210, 206, 198);
+				view.FlatAppearance.BorderSize = 1;
+				view.Click += (s, e) => MessageBox.Show(request.Id + "\n" + request.Plot + " · " + request.Location + "\n" + request.Type + " — " + request.Priority + " priority\n" + request.Description + "\nAssigned to: " + request.AssignedStaff + "\nStatus: " + request.Status, "Maintenance Request — Preview", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				actionButtons.Controls.Add(view);
+				row.Controls.Add(actions, 7, 0);
+				rows.Controls.Add(row);
+			}
+			if (rows.Controls.Count == 0)
+				rows.Controls.Add(new Label { Text = "No maintenance data available. Connect the database to load requests.", AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8F), Margin = new Padding(8, 18, 0, 0) });
+			rows.ResumeLayout();
+		}
+
+		private Control CreateMaintenanceBadge(string text)
+		{
+			Color backColor = text == "High" ? Color.FromArgb(255, 222, 232) : text == "Medium" ? Color.FromArgb(255, 242, 190) : text == "Low" ? Color.FromArgb(205, 246, 228) : text == "Pending" ? Color.FromArgb(255, 242, 190) : text == "Completed" ? Color.FromArgb(205, 246, 228) : Color.FromArgb(220, 232, 255);
+			Color foreColor = text == "High" ? Color.FromArgb(165, 0, 61) : text == "Medium" || text == "Pending" ? Color.FromArgb(150, 85, 0) : text == "Low" || text == "Completed" ? Color.FromArgb(0, 105, 77) : Color.FromArgb(30, 60, 150);
+			return new Label { Text = "●  " + text, AutoSize = true, BackColor = backColor, ForeColor = foreColor, Font = new Font("Segoe UI", 6.5F, FontStyle.Bold), Padding = new Padding(5, 4, 5, 4), Margin = new Padding(0, 19, 0, 0) };
+		}
+
+		private void ShowMaintenancePreviewNotice()
+		{
+			MessageBox.Show("Maintenance actions are disabled in preview mode. Connect the database to save changes.", "Preview Only", MessageBoxButtons.OK, MessageBoxIcon.Information);
+		}
+
+		private sealed class StaffReservationRow
+		{
+			public string Id { get; set; }
+			public string Applicant { get; set; }
+			public string Phone { get; set; }
+			public string Plot { get; set; }
+			public string Section { get; set; }
+			public DateTime ReservedOn { get; set; }
+			public DateTime ExpirationDate { get; set; }
+			public string Status { get; set; }
+		}
+
+		private void BuildStaffReservations()
+		{
+			pnlStaffReservations.Padding = new Padding(24, 18, 24, 20);
+			pnlStaffReservations.Controls.Clear();
+			TableLayoutPanel root = new TableLayoutPanel { Dock = DockStyle.Top, Height = 850, ColumnCount = 1, RowCount = 3, BackColor = Color.FromArgb(246, 243, 234), Margin = Padding.Empty };
+			root.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F));
+			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 135F));
+			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 165F));
+			root.RowStyles.Add(new RowStyle(SizeType.Absolute, 550F));
+			pnlStaffReservations.Controls.Add(root);
+
+			Panel header = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
+			header.Controls.Add(new Label { Text = "—  B O O K I N G   &   H O L D   D E S K", Left = 0, Top = 8, AutoSize = true, ForeColor = Color.FromArgb(50, 105, 82), Font = new Font("Segoe UI", 8F, FontStyle.Bold) });
+			header.Controls.Add(new Label { Text = "Reservations", Left = 0, Top = 27, AutoSize = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Georgia", 32F, FontStyle.Bold) });
+			header.Controls.Add(new Label { Text = "Monitor plot reservations, track expiration dates, verify holding deposits, and confirm deeds.", Left = 0, Top = 83, AutoSize = true, ForeColor = Color.FromArgb(100, 120, 110), Font = new Font("Segoe UI", 9F) });
+			Button addReservation = new Button { Text = "＋  Add Reservation", Width = 180, Height = 42, Top = 48, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(23, 65, 47), ForeColor = Color.White, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Cursor = Cursors.Hand };
+			addReservation.FlatAppearance.BorderSize = 0;
+			addReservation.Click += (s, e) => btnAddReservation_Click(btnAddReservation, EventArgs.Empty);
+			header.Controls.Add(addReservation);
+			header.Resize += (s, e) => addReservation.Left = Math.Max(0, header.ClientSize.Width - addReservation.Width);
+			root.Controls.Add(header, 0, 0);
+
+			TableLayoutPanel metrics = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 4, RowCount = 1, BackColor = Color.Transparent, Padding = new Padding(0, 8, 0, 8) };
+			for (int i = 0; i < 4; i++) metrics.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 25F));
+			metrics.Controls.Add(CreateReservationMetricCard("TOTAL BOOKINGS", _staffReservationRows.Count.ToString(CultureInfo.InvariantCulture), "Active, pending & completed", Color.FromArgb(30, 48, 40)), 0, 0);
+			metrics.Controls.Add(CreateReservationMetricCard("PENDING CONFIRMATION", _staffReservationRows.Count(row => row.Status == "Pending").ToString(CultureInfo.InvariantCulture), "Awaiting balance or docs", Color.FromArgb(164, 81, 11)), 1, 0);
+			metrics.Controls.Add(CreateReservationMetricCard("CONFIRMED DEEDS", _staffReservationRows.Count(row => row.Status == "Confirmed").ToString(CultureInfo.InvariantCulture), "Payment verified & locked", Color.FromArgb(0, 105, 77)), 2, 0);
+			metrics.Controls.Add(CreateReservationMetricCard("CANCELLED / EXPIRED", _staffReservationRows.Count(row => row.Status == "Cancelled" || row.Status == "Expired").ToString(CultureInfo.InvariantCulture), "Released back to inventory", Color.FromArgb(165, 0, 61)), 3, 0);
+			root.Controls.Add(metrics, 0, 1);
+
+			Panel registry = new Panel { Dock = DockStyle.Fill, BackColor = Color.FromArgb(239, 236, 228), Padding = new Padding(16), Margin = new Padding(0, 8, 0, 0), BorderStyle = BorderStyle.FixedSingle };
+			root.Controls.Add(registry, 0, 2);
+			_staffReservationSearchBox = new TextBox { Left = 4, Top = 4, Width = 340, Height = 30, Font = new Font("Segoe UI", 8F) };
+			_staffReservationSearchBox.TextChanged += (s, e) => RefreshStaffReservations();
+			registry.Controls.Add(_staffReservationSearchBox);
+			Label searchHint = new Label { Text = "⌕  Search applicant name, plot ID, phone...", Left = 12, Top = 8, Width = 320, Height = 22, ForeColor = Color.FromArgb(130, 130, 122), BackColor = Color.FromArgb(250, 248, 244), Font = new Font("Segoe UI", 7.5F), Cursor = Cursors.IBeam };
+			searchHint.Click += (s, e) => _staffReservationSearchBox.Focus();
+			registry.Controls.Add(searchHint);
+			_staffReservationSearchBox.TextChanged += (s, e) => searchHint.Visible = _staffReservationSearchBox.TextLength == 0;
+			_staffReservationStatusFilter = new ComboBox { Width = 150, Height = 28, DropDownStyle = ComboBoxStyle.DropDownList, Font = new Font("Segoe UI", 8F), Anchor = AnchorStyles.Top | AnchorStyles.Right };
+			_staffReservationStatusFilter.Items.AddRange(new object[] { "All Statuses", "Pending", "Confirmed", "Cancelled", "Expired" });
+			_staffReservationStatusFilter.SelectedIndex = 0;
+			_staffReservationStatusFilter.SelectedIndexChanged += (s, e) => RefreshStaffReservations();
+			registry.Controls.Add(_staffReservationStatusFilter);
+			TableLayoutPanel columnHeaders = CreateReservationTableRow();
+			columnHeaders.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
+			columnHeaders.Height = 34;
+			columnHeaders.Left = 4;
+			columnHeaders.Top = 46;
+			string[] titles = { "Reservation ID", "Applicant Name", "Plot ID & Section", "Reserved On", "Expiration Date", "Status", "Actions" };
+			for (int i = 0; i < titles.Length; i++) columnHeaders.Controls.Add(new Label { Text = titles[i], Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 7F, FontStyle.Bold) }, i, 0);
+			registry.Controls.Add(columnHeaders);
+			FlowLayoutPanel rows = new FlowLayoutPanel { Name = "staffReservationRows", Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right, FlowDirection = FlowDirection.TopDown, WrapContents = false, AutoScroll = true, BackColor = Color.Transparent, Margin = Padding.Empty, Left = 4, Top = 82 };
+			registry.Controls.Add(rows);
+			rows.Resize += (s, e) =>
+			{
+				foreach (TableLayoutPanel row in rows.Controls.OfType<TableLayoutPanel>()) row.Width = Math.Max(700, rows.ClientSize.Width - 18);
+			};
+			registry.Resize += (s, e) =>
+			{
+				_staffReservationStatusFilter.Left = registry.ClientSize.Width - _staffReservationStatusFilter.Width - 4;
+				_staffReservationSearchBox.Width = Math.Max(180, Math.Min(340, _staffReservationStatusFilter.Left - 16));
+				searchHint.Width = Math.Max(160, _staffReservationSearchBox.Width - 20);
+				columnHeaders.Width = Math.Max(700, registry.ClientSize.Width - 8);
+				rows.Left = 4;
+				rows.Top = columnHeaders.Bottom + 2;
+				rows.Width = Math.Max(700, registry.ClientSize.Width - 8);
+				rows.Height = Math.Max(100, registry.ClientSize.Height - rows.Top - 4);
+			};
+			RefreshStaffReservations();
+		}
+
+
+		private Panel CreateReservationMetricCard(string title, string value, string detail, Color valueColor)
+		{
+			Panel card = CreateStaffCardPanel();
+			card.Margin = new Padding(0, 0, 12, 0);
+			card.Controls.Add(new Label { Text = title, Left = 14, Top = 16, AutoSize = true, ForeColor = Color.FromArgb(67, 78, 70), Font = new Font("Segoe UI", 8F) });
+			card.Controls.Add(new Label { Text = value, Left = 14, Top = 48, AutoSize = true, ForeColor = valueColor, Font = new Font("Georgia", 24F, FontStyle.Bold) });
+			card.Controls.Add(new Label { Text = detail, Left = 14, Top = 102, Width = 220, Height = 24, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(116, 139, 124), Font = new Font("Segoe UI", 7.5F) });
+			return card;
+		}
+
+		private TableLayoutPanel CreateReservationTableRow()
+		{
+			TableLayoutPanel row = new TableLayoutPanel { ColumnCount = 7, RowCount = 1, BackColor = Color.Transparent, Margin = Padding.Empty, Padding = new Padding(2, 0, 2, 0) };
+			float[] widths = { 12F, 16F, 17F, 11F, 12F, 11F, 21F };
+			foreach (float width in widths) row.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, width));
+			row.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+			return row;
+		}
+
+		private void RefreshStaffReservations()
+		{
+			if (_staffReservationSearchBox == null || _staffReservationStatusFilter == null || pnlStaffReservations == null) return;
+			Control rowsControl = pnlStaffReservations.Controls.Find("staffReservationRows", true).FirstOrDefault();
+			if (!(rowsControl is FlowLayoutPanel rows)) return;
+			rows.SuspendLayout();
+			foreach (Control oldRow in rows.Controls.Cast<Control>().ToList())
+			{
+				rows.Controls.Remove(oldRow);
+				oldRow.Dispose();
+			}
+			string query = _staffReservationSearchBox.Text.Trim();
+			string status = _staffReservationStatusFilter.SelectedItem as string;
+			IEnumerable<StaffReservationRow> filtered = _staffReservationRows;
+			if (!string.IsNullOrEmpty(query))
+				filtered = filtered.Where(row => (row.Id + " " + row.Applicant + " " + row.Phone + " " + row.Plot + " " + row.Section).IndexOf(query, StringComparison.OrdinalIgnoreCase) >= 0);
+			if (!string.IsNullOrEmpty(status) && status != "All Statuses")
+				filtered = filtered.Where(row => row.Status == status);
+			foreach (StaffReservationRow reservation in filtered)
+			{
+				TableLayoutPanel row = CreateReservationTableRow();
+				row.Height = 54;
+				row.Width = Math.Max(700, rows.ClientSize.Width - 18);
+				row.Paint += (s, e) =>
+				{
+					using (Pen pen = new Pen(Color.FromArgb(226, 222, 214)))
+						e.Graphics.DrawLine(pen, 0, row.ClientSize.Height - 1, row.ClientSize.Width, row.ClientSize.Height - 1);
+				};
+				row.Controls.Add(new Label { Text = reservation.Id, Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 7F, FontStyle.Bold) }, 0, 0);
+				Panel applicantCell = new Panel { Dock = DockStyle.Fill };
+				applicantCell.Controls.Add(new Label { Text = reservation.Applicant, Left = 0, Top = 11, AutoSize = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 7.5F) });
+				applicantCell.Controls.Add(new Label { Text = reservation.Phone, Left = 0, Top = 27, AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 6.5F) });
+				row.Controls.Add(applicantCell, 1, 0);
+				Panel plotCell = new Panel { Dock = DockStyle.Fill };
+				plotCell.Controls.Add(new Label { Text = reservation.Plot, Left = 0, Top = 7, AutoSize = true, ForeColor = Color.FromArgb(0, 105, 77), Font = new Font("Segoe UI", 7F, FontStyle.Bold) });
+				plotCell.Controls.Add(new Label { Text = reservation.Section, Left = 0, Top = 26, AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 6.5F) });
+				row.Controls.Add(plotCell, 2, 0);
+				row.Controls.Add(new Label { Text = reservation.ReservedOn.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 7F) }, 3, 0);
+				row.Controls.Add(new Label { Text = reservation.ExpirationDate.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture), Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleLeft, ForeColor = Color.FromArgb(55, 53, 49), Font = new Font("Segoe UI", 7F) }, 4, 0);
+				row.Controls.Add(CreateReservationStatusBadge(reservation.Status), 5, 0);
+				FlowLayoutPanel actions = new FlowLayoutPanel { Dock = DockStyle.Fill, FlowDirection = FlowDirection.LeftToRight, WrapContents = false, BackColor = Color.Transparent, Padding = Padding.Empty, Margin = Padding.Empty };
+				Button view = new Button { Text = "◉", Width = 28, Height = 28, FlatStyle = FlatStyle.Flat, BackColor = Color.Transparent, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI Symbol", 9F), Cursor = Cursors.Hand, Margin = new Padding(0, 12, 3, 0) };
+				view.FlatAppearance.BorderSize = 0;
+				view.Click += (s, e) => MessageBox.Show(reservation.Id + "\n" + reservation.Applicant + " · " + reservation.Phone + "\n" + reservation.Plot + " · " + reservation.Section + "\nReserved: " + reservation.ReservedOn.ToString("yyyy-MM-dd") + "\nExpires: " + reservation.ExpirationDate.ToString("yyyy-MM-dd") + "\nStatus: " + reservation.Status, "Reservation Details — Preview", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				actions.Controls.Add(view);
+				if (reservation.Status == "Pending")
+				{
+					Button confirm = new Button { Text = "✓ Confirm", Width = 66, Height = 26, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(0, 111, 80), ForeColor = Color.White, Font = new Font("Segoe UI", 6.5F, FontStyle.Bold), Cursor = Cursors.Hand, Margin = new Padding(2, 12, 2, 0) };
+					Button cancel = new Button { Text = "⊘ Cancel", Width = 60, Height = 26, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(190, 0, 57), ForeColor = Color.White, Font = new Font("Segoe UI", 6.5F, FontStyle.Bold), Cursor = Cursors.Hand, Margin = new Padding(2, 12, 0, 0) };
+					confirm.FlatAppearance.BorderSize = 0;
+					cancel.FlatAppearance.BorderSize = 0;
+					confirm.Click += (s, e) => ShowReservationPreviewNotice();
+					cancel.Click += (s, e) => ShowReservationPreviewNotice();
+					actions.Controls.Add(confirm);
+					actions.Controls.Add(cancel);
+				}
+				row.Controls.Add(actions, 6, 0);
+				rows.Controls.Add(row);
+			}
+			if (rows.Controls.Count == 0)
+				rows.Controls.Add(new Label { Text = "No reservation data available. Connect the database to load bookings.", AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8F), Margin = new Padding(8, 18, 0, 0) });
+			rows.ResumeLayout();
+		}
+
+		private Control CreateReservationStatusBadge(string status)
+		{
+			Color backColor = status == "Pending" ? Color.FromArgb(255, 242, 190) : status == "Confirmed" ? Color.FromArgb(205, 246, 228) : Color.FromArgb(255, 222, 232);
+			Color foreColor = status == "Pending" ? Color.FromArgb(150, 85, 0) : status == "Confirmed" ? Color.FromArgb(0, 105, 77) : Color.FromArgb(165, 0, 61);
+			Label badge = new Label { Text = "●  " + status, AutoSize = true, BackColor = backColor, ForeColor = foreColor, Font = new Font("Segoe UI", 6.5F, FontStyle.Bold), Padding = new Padding(6, 4, 6, 4), Margin = new Padding(0, 15, 0, 0) };
+			return badge;
+		}
+
+		private void ShowReservationPreviewNotice()
+		{
+			MessageBox.Show("Reservation actions are disabled in preview mode. Connect the database to save changes.", "Preview Only", MessageBoxButtons.OK, MessageBoxIcon.Information);
+		}
+
+		private sealed class StaffCalendarEvent
+		{
+			public DateTime Date { get; set; }
+			public string Code { get; set; }
+			public string Type { get; set; }
+			public string Title { get; set; }
+			public string Plot { get; set; }
+			public string Location { get; set; }
+			public string AssignedTo { get; set; }
+			public string Status { get; set; }
+			public bool IsHighPriority { get; set; }
+		}
+
 		private void BuildStaffCalendar()
 		{
-			pnlStaffCalendar.Controls.Add(new Label { Text = "STAFF OPERATIONS", Left = 28, Top = 24, AutoSize = true, ForeColor = Color.FromArgb(23, 65, 47), Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) });
-			pnlStaffCalendar.Controls.Add(new Label { Text = "Calendar", Left = 28, Top = 46, AutoSize = true, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Georgia", 22F, FontStyle.Bold) });
-			pnlStaffCalendar.Controls.Add(new Label { Text = "Review upcoming reservations and scheduled maintenance.", Left = 28, Top = 84, AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 9F) });
+			Color ink = Color.FromArgb(30, 48, 40);
+			Color muted = Color.FromArgb(103, 105, 97);
+			Color forest = Color.FromArgb(23, 65, 47);
+			pnlStaffCalendar.Padding = new Padding(18, 10, 18, 14);
+			pnlStaffCalendar.Controls.Clear();
+
+			TableLayoutPanel layout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, BackColor = Color.FromArgb(246, 243, 234), Margin = Padding.Empty };
+			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 84F));
+			layout.RowStyles.Add(new RowStyle(SizeType.Absolute, 58F));
+			layout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+			pnlStaffCalendar.Controls.Add(layout);
+
+			Panel header = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
+			header.Controls.Add(new Label { Text = "W O R K F L O W   P L A N N I N G", Left = 0, Top = 0, AutoSize = true, ForeColor = forest, Font = new Font("Segoe UI", 8F, FontStyle.Bold) });
+			header.Controls.Add(new Label { Text = "Calendar", Left = 0, Top = 16, AutoSize = true, ForeColor = ink, Font = new Font("Georgia", 24F, FontStyle.Bold) });
+			header.Controls.Add(new Label { Text = "Monthly schedule of maintenance work orders and plot reservation milestones.", Left = 0, Top = 54, AutoSize = true, ForeColor = muted, Font = new Font("Segoe UI", 8.5F) });
+			Button scheduleMaintenance = CreateCalendarActionButton("＋  Schedule Maintenance", false);
+			Button newReservation = CreateCalendarActionButton("▦  New Reservation", true);
+			header.Controls.Add(scheduleMaintenance);
+			header.Controls.Add(newReservation);
+			header.Resize += (s, e) =>
+			{
+				newReservation.Left = Math.Max(0, header.ClientSize.Width - newReservation.Width);
+				scheduleMaintenance.Left = Math.Max(0, newReservation.Left - scheduleMaintenance.Width - 10);
+			};
+			scheduleMaintenance.Click += (s, e) => btnCreateMaintenanceRequest_Click(btnCreateMaintenanceRequest, EventArgs.Empty);
+			newReservation.Click += (s, e) => btnAddReservation_Click(btnAddReservation, EventArgs.Empty);
+			layout.Controls.Add(header, 0, 0);
+
+			Panel toolbar = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
+			Button previousMonth = new Button { Text = "‹", Left = 0, Top = 7, Width = 32, Height = 34, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(239, 236, 228), ForeColor = ink, Font = new Font("Segoe UI", 13F), Cursor = Cursors.Hand };
+			Button nextMonth = new Button { Text = "›", Left = 196, Top = 7, Width = 32, Height = 34, FlatStyle = FlatStyle.Flat, BackColor = Color.FromArgb(239, 236, 228), ForeColor = ink, Font = new Font("Segoe UI", 13F), Cursor = Cursors.Hand };
+			previousMonth.FlatAppearance.BorderColor = Color.FromArgb(226, 222, 214);
+			nextMonth.FlatAppearance.BorderColor = Color.FromArgb(226, 222, 214);
+			_staffCalendarMonthLabel = new Label { Left = 32, Top = 7, Width = 164, Height = 34, TextAlign = ContentAlignment.MiddleCenter, BackColor = Color.FromArgb(239, 236, 228), ForeColor = ink, Font = new Font("Segoe UI", 9F, FontStyle.Bold) };
+			_staffCalendarEventCountLabel = new Label { Left = 236, Top = 7, Width = 155, Height = 34, TextAlign = ContentAlignment.MiddleLeft, ForeColor = forest, Font = new Font("Segoe UI", 8F) };
+			previousMonth.Click += (s, e) => ChangeStaffCalendarMonth(-1);
+			nextMonth.Click += (s, e) => ChangeStaffCalendarMonth(1);
+			toolbar.Controls.Add(previousMonth);
+			toolbar.Controls.Add(_staffCalendarMonthLabel);
+			toolbar.Controls.Add(nextMonth);
+			toolbar.Controls.Add(_staffCalendarEventCountLabel);
+			_staffCalendarActiveCheckBox = new CheckBox { Text = "Active only", AutoSize = true, Top = 15, ForeColor = ink, Font = new Font("Segoe UI", 8F) };
+			_staffCalendarActiveCheckBox.CheckedChanged += (s, e) => { _staffCalendarActiveOnly = _staffCalendarActiveCheckBox.Checked; RefreshStaffCalendar(); };
+			toolbar.Controls.Add(_staffCalendarActiveCheckBox);
+			_staffCalendarSearchBox = new TextBox { Height = 28, Font = new Font("Segoe UI", 8F), Text = "" };
+			_staffCalendarSearchBox.TextChanged += (s, e) =>
+			{
+				_staffCalendarSearch = _staffCalendarSearchBox.Text.Trim();
+				_staffCalendarSearchHint.Visible = _staffCalendarSearchBox.TextLength == 0;
+				RefreshStaffCalendar();
+			};
+			toolbar.Controls.Add(_staffCalendarSearchBox);
+			_staffCalendarSearchHint = new Label { Text = "⌕  Search plot, staff, applicant...", AutoSize = false, Height = 26, ForeColor = Color.FromArgb(130, 130, 122), BackColor = Color.FromArgb(250, 248, 244), Font = new Font("Segoe UI", 7.5F), Cursor = Cursors.IBeam };
+			_staffCalendarSearchHint.Click += (s, e) => _staffCalendarSearchBox.Focus();
+			toolbar.Controls.Add(_staffCalendarSearchHint);
+			_staffCalendarFilterButtons = new Button[3];
+			string[] filters = { "All Events", "Maintenance", "Reservations" };
+			for (int i = 0; i < filters.Length; i++)
+			{
+				string filter = filters[i];
+				Button filterButton = new Button { Text = filter, Width = i == 0 ? 88 : 96, Height = 32, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 7.5F), Cursor = Cursors.Hand, Tag = filter };
+				filterButton.FlatAppearance.BorderSize = 0;
+				filterButton.Click += (s, e) => { _staffCalendarFilter = filter; RefreshStaffCalendar(); };
+				_staffCalendarFilterButtons[i] = filterButton;
+				toolbar.Controls.Add(filterButton);
+			}
+			toolbar.Resize += (s, e) =>
+			{
+				int right = toolbar.ClientSize.Width;
+				_staffCalendarActiveCheckBox.Left = Math.Max(0, right - _staffCalendarActiveCheckBox.Width);
+				int filtersLeft = Math.Max(400, _staffCalendarActiveCheckBox.Left - 290);
+				int filterLeft = filtersLeft;
+				for (int i = 0; i < _staffCalendarFilterButtons.Length; i++)
+				{
+					_staffCalendarFilterButtons[i].Left = filterLeft;
+					filterLeft += _staffCalendarFilterButtons[i].Width + 2;
+				}
+				_staffCalendarSearchBox.Left = Math.Max(395, filtersLeft - 210);
+				_staffCalendarSearchBox.Width = Math.Max(120, filtersLeft - _staffCalendarSearchBox.Left - 8);
+				_staffCalendarSearchHint.Left = _staffCalendarSearchBox.Left + 4;
+				_staffCalendarSearchHint.Top = _staffCalendarSearchBox.Top + 1;
+				_staffCalendarSearchHint.Width = Math.Max(110, _staffCalendarSearchBox.Width - 8);
+			};
+			layout.Controls.Add(toolbar, 0, 1);
+
+			TableLayoutPanel content = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 2, RowCount = 1, BackColor = Color.Transparent, Padding = new Padding(0, 4, 0, 0) };
+			content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 67F));
+			content.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 33F));
+			content.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
 			Panel calendarCard = CreateStaffCardPanel();
-			calendarCard.Location = new Point(28, 130);
-			calendarCard.Size = new Size(330, 340);
-			MonthCalendar month = new MonthCalendar { Location = new Point(18, 18), MaxSelectionCount = 1, ShowToday = true, ShowTodayCircle = true };
-			calendarCard.Controls.Add(month);
-			pnlStaffCalendar.Controls.Add(calendarCard);
-			Panel schedule = CreateStaffCardPanel();
-			schedule.Location = new Point(380, 130);
-			schedule.Size = new Size(650, 340);
-			schedule.Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right;
-			AddStaffCardHeading(schedule, "Upcoming Schedule", "Sample staff schedule for the selected period");
-			string[] scheduleItems = { "Nov 03  ·  Marker inscription preview  ·  PLT-2026-065", "Nov 07  ·  Reservation hold expires  ·  PLT-2026-077", "Nov 09  ·  Reservation review  ·  PLT-2026-079", "Nov 11  ·  Balance settlement follow-up  ·  PLT-2026-083" };
-			for (int i = 0; i < scheduleItems.Length; i++)
-				schedule.Controls.Add(new Label { Text = scheduleItems[i], Left = 20, Top = 88 + i * 52, Width = 590, Height = 34, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Segoe UI", 9F) });
-			pnlStaffCalendar.Controls.Add(schedule);
-			pnlStaffCalendar.Resize += (s, e) => schedule.Width = Math.Max(300, pnlStaffCalendar.ClientSize.Width - schedule.Left - 28);
+			calendarCard.Margin = new Padding(0, 0, 10, 0);
+			TableLayoutPanel calendarLayout = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 1, RowCount = 3, Padding = new Padding(12, 12, 12, 8), BackColor = Color.Transparent };
+			calendarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 32F));
+			calendarLayout.RowStyles.Add(new RowStyle(SizeType.Percent, 100F));
+			calendarLayout.RowStyles.Add(new RowStyle(SizeType.Absolute, 38F));
+			TableLayoutPanel weekdays = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 7, RowCount = 1, BackColor = Color.Transparent };
+			string[] weekdayNames = { "SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT" };
+			for (int i = 0; i < 7; i++)
+			{
+				weekdays.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / 7F));
+				weekdays.Controls.Add(new Label { Text = weekdayNames[i], Dock = DockStyle.Fill, TextAlign = ContentAlignment.MiddleCenter, ForeColor = muted, Font = new Font("Segoe UI", 7F, FontStyle.Bold) }, i, 0);
+			}
+			calendarLayout.Controls.Add(weekdays, 0, 0);
+			_staffCalendarDaysGrid = new TableLayoutPanel { Dock = DockStyle.Fill, ColumnCount = 7, RowCount = 6, BackColor = Color.Transparent, Margin = Padding.Empty };
+			for (int i = 0; i < 7; i++) _staffCalendarDaysGrid.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 100F / 7F));
+			for (int i = 0; i < 6; i++) _staffCalendarDaysGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F / 6F));
+			calendarLayout.Controls.Add(_staffCalendarDaysGrid, 0, 1);
+			Panel legend = new Panel { Dock = DockStyle.Fill, BackColor = Color.Transparent };
+			legend.Paint += (s, e) =>
+			{
+				using (Pen pen = new Pen(Color.FromArgb(226, 222, 214)))
+					e.Graphics.DrawLine(pen, 0, 0, legend.ClientSize.Width, 0);
+			};
+			legend.Controls.Add(CreateCalendarLegendItem("Maintenance Request", Color.FromArgb(209, 239, 249), 4));
+			legend.Controls.Add(CreateCalendarLegendItem("High-Priority Maintenance", Color.FromArgb(255, 222, 232), 168));
+			legend.Controls.Add(CreateCalendarLegendItem("Reservation / Hold Due", Color.FromArgb(221, 237, 228), 350));
+			calendarLayout.Controls.Add(legend, 0, 2);
+			calendarCard.Controls.Add(calendarLayout);
+			content.Controls.Add(calendarCard, 0, 0);
+
+			_staffCalendarAgenda = CreateStaffCardPanel();
+			_staffCalendarAgenda.Margin = new Padding(10, 0, 0, 0);
+			content.Controls.Add(_staffCalendarAgenda, 1, 0);
+			layout.Controls.Add(content, 0, 2);
+			RefreshStaffCalendar();
 		}
+
+		private Button CreateCalendarActionButton(string text, bool primary)
+		{
+			Button button = new Button { Text = text, Width = primary ? 164 : 178, Height = 34, Top = 15, FlatStyle = FlatStyle.Flat, BackColor = primary ? Color.FromArgb(23, 65, 47) : Color.FromArgb(250, 248, 244), ForeColor = primary ? Color.White : Color.FromArgb(23, 65, 47), Font = new Font("Segoe UI", 8F, FontStyle.Bold), Cursor = Cursors.Hand };
+			button.FlatAppearance.BorderColor = Color.FromArgb(205, 211, 199);
+			if (primary) button.FlatAppearance.BorderSize = 0;
+			return button;
+		}
+
+		private Control CreateCalendarLegendItem(string text, Color color, int left)
+		{
+			Panel swatch = new Panel { Left = left, Top = 15, Width = 10, Height = 10, BackColor = color, BorderStyle = BorderStyle.FixedSingle };
+			Label label = new Label { Text = text, Left = left + 14, Top = 10, AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 7F) };
+			Panel item = new Panel { Left = left, Top = 0, Width = label.Right - left + 4, Height = 32, BackColor = Color.Transparent };
+			item.Controls.Add(swatch);
+			item.Controls.Add(label);
+			return item;
+		}
+
+		private void ShowCalendarPreviewNotice()
+		{
+			MessageBox.Show("This is a sample calendar preview. Connect the database to create or update schedule records.", "Preview Only", MessageBoxButtons.OK, MessageBoxIcon.Information);
+		}
+
+		private void ChangeStaffCalendarMonth(int monthOffset)
+		{
+			_staffCalendarMonth = _staffCalendarMonth.AddMonths(monthOffset);
+			_staffCalendarSelectedDate = new DateTime(_staffCalendarMonth.Year, _staffCalendarMonth.Month, 1);
+			RefreshStaffCalendar();
+		}
+
+		private List<StaffCalendarEvent> GetVisibleStaffCalendarEvents(DateTime? date = null)
+		{
+			IEnumerable<StaffCalendarEvent> events = _staffCalendarEvents.Where(item => item.Date.Year == _staffCalendarMonth.Year && item.Date.Month == _staffCalendarMonth.Month);
+			if (date.HasValue) events = events.Where(item => item.Date.Date == date.Value.Date);
+			if (_staffCalendarFilter == "Maintenance") events = events.Where(item => item.Type == "Maintenance");
+			if (_staffCalendarFilter == "Reservations") events = events.Where(item => item.Type == "Reservation");
+			if (_staffCalendarActiveOnly) events = events.Where(item => item.Status != "Completed" && item.Status != "Cancelled");
+			if (!string.IsNullOrWhiteSpace(_staffCalendarSearch))
+			{
+				string search = _staffCalendarSearch;
+				events = events.Where(item => (item.Code + " " + item.Title + " " + item.Plot + " " + item.Location + " " + item.AssignedTo).IndexOf(search, StringComparison.OrdinalIgnoreCase) >= 0);
+			}
+			return events.OrderBy(item => item.Date).ThenBy(item => item.Type).ToList();
+		}
+
+		private void RefreshStaffCalendar()
+		{
+			if (_staffCalendarDaysGrid == null || _staffCalendarAgenda == null) return;
+			_staffCalendarMonthLabel.Text = _staffCalendarMonth.ToString("MMMM yyyy", CultureInfo.InvariantCulture);
+			List<StaffCalendarEvent> monthEvents = GetVisibleStaffCalendarEvents();
+			int maintenanceCount = monthEvents.Count(item => item.Type == "Maintenance");
+			int reservationCount = monthEvents.Count(item => item.Type == "Reservation");
+			_staffCalendarEventCountLabel.Text = maintenanceCount + " maintenance · " + reservationCount + " reservations";
+			foreach (Button button in _staffCalendarFilterButtons)
+			{
+				bool active = (string)button.Tag == _staffCalendarFilter;
+				button.BackColor = active ? Color.FromArgb(23, 65, 47) : Color.FromArgb(239, 236, 228);
+				button.ForeColor = active ? Color.White : Color.FromArgb(30, 48, 40);
+				button.FlatAppearance.BorderSize = 0;
+			}
+
+			foreach (Control cell in _staffCalendarDaysGrid.Controls.Cast<Control>().ToList())
+			{
+				_staffCalendarDaysGrid.Controls.Remove(cell);
+				cell.Dispose();
+			}
+			DateTime firstOfMonth = new DateTime(_staffCalendarMonth.Year, _staffCalendarMonth.Month, 1);
+			int weekCount = (int)Math.Ceiling(((int)firstOfMonth.DayOfWeek + DateTime.DaysInMonth(firstOfMonth.Year, firstOfMonth.Month)) / 7.0);
+			_staffCalendarDaysGrid.RowCount = weekCount;
+			_staffCalendarDaysGrid.RowStyles.Clear();
+			for (int week = 0; week < weekCount; week++) _staffCalendarDaysGrid.RowStyles.Add(new RowStyle(SizeType.Percent, 100F / weekCount));
+			DateTime firstCell = firstOfMonth.AddDays(-(int)firstOfMonth.DayOfWeek);
+			for (int index = 0; index < weekCount * 7; index++)
+			{
+				DateTime date = firstCell.AddDays(index);
+				DateTime selectedDate = date;
+				List<StaffCalendarEvent> dayEvents = GetVisibleStaffCalendarEvents(date);
+				bool inMonth = date.Month == _staffCalendarMonth.Month;
+				bool isSelectedDate = date.Date == _staffCalendarSelectedDate.Date;
+				Panel dayCell = new Panel { Dock = DockStyle.Fill, Margin = new Padding(2), BackColor = isSelectedDate ? Color.FromArgb(248, 250, 245) : inMonth ? Color.FromArgb(250, 248, 244) : Color.FromArgb(239, 236, 228), BorderStyle = BorderStyle.FixedSingle, Cursor = Cursors.Hand };
+				if (isSelectedDate)
+					dayCell.Paint += (s, e) =>
+					{
+						using (Pen pen = new Pen(Color.FromArgb(23, 65, 47), 2F))
+							e.Graphics.DrawRectangle(pen, 1, 1, dayCell.ClientSize.Width - 3, dayCell.ClientSize.Height - 3);
+					};
+				Label dayNumber = new Label { Text = date.Day.ToString(CultureInfo.InvariantCulture), Left = 7, Top = 5, AutoSize = true, ForeColor = inMonth ? Color.FromArgb(30, 48, 40) : Color.FromArgb(160, 158, 150), Font = new Font("Segoe UI", 7.5F, FontStyle.Regular), Cursor = Cursors.Hand };
+				dayCell.Controls.Add(dayNumber);
+				if (dayEvents.Count > 0) dayCell.Controls.Add(new Label { Text = dayEvents.Count.ToString(CultureInfo.InvariantCulture), Left = 0, Top = 5, Width = 20, Height = 14, Anchor = AnchorStyles.Top | AnchorStyles.Right, TextAlign = ContentAlignment.MiddleRight, ForeColor = Color.FromArgb(150, 140, 120), Font = new Font("Segoe UI", 6.5F) });
+				int visibleEventCount = Math.Min(2, dayEvents.Count);
+				for (int i = 0; i < visibleEventCount; i++)
+				{
+					StaffCalendarEvent calendarEvent = dayEvents[i];
+					Color eventColor = calendarEvent.Type == "Reservation" ? Color.FromArgb(221, 237, 228) : calendarEvent.IsHighPriority ? Color.FromArgb(255, 222, 232) : Color.FromArgb(209, 239, 249);
+					Label eventLabel = new Label { Text = calendarEvent.Title, Left = 5, Top = 28 + i * 20, Width = Math.Max(45, dayCell.ClientSize.Width - 10), Height = 16, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, AutoEllipsis = true, BackColor = eventColor, ForeColor = Color.FromArgb(45, 70, 65), Font = new Font("Segoe UI", 6.5F), Cursor = Cursors.Hand };
+					dayCell.Controls.Add(eventLabel);
+					eventLabel.Click += (s, e) => SelectStaffCalendarDate(selectedDate);
+				}
+				dayCell.Click += (s, e) => SelectStaffCalendarDate(selectedDate);
+				dayNumber.Click += (s, e) => SelectStaffCalendarDate(selectedDate);
+				_staffCalendarDaysGrid.Controls.Add(dayCell, index % 7, index / 7);
+			}
+			RefreshStaffCalendarAgenda();
+		}
+
+		private void SelectStaffCalendarDate(DateTime date)
+		{
+			_staffCalendarSelectedDate = date;
+			if (date.Month != _staffCalendarMonth.Month || date.Year != _staffCalendarMonth.Year)
+				_staffCalendarMonth = new DateTime(date.Year, date.Month, 1);
+			RefreshStaffCalendar();
+		}
+
+		private void RefreshStaffCalendarAgenda()
+		{
+			foreach (Control control in _staffCalendarAgenda.Controls.Cast<Control>().ToList())
+			{
+				_staffCalendarAgenda.Controls.Remove(control);
+				control.Dispose();
+			}
+			_staffCalendarAgenda.Padding = new Padding(16, 16, 16, 12);
+			_staffCalendarAgenda.Controls.Add(new Label { Text = "S E L E C T E D   D A Y   A G E N D A", Left = 16, Top = 16, AutoSize = true, ForeColor = Color.FromArgb(23, 65, 47), Font = new Font("Segoe UI", 7F, FontStyle.Bold) });
+			_staffCalendarAgenda.Controls.Add(new Label { Text = _staffCalendarSelectedDate.ToString("dddd, MMMM d, yyyy", CultureInfo.InvariantCulture), Left = 16, Top = 36, Width = Math.Max(180, _staffCalendarAgenda.ClientSize.Width - 32), Height = 28, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = Color.FromArgb(30, 48, 40), Font = new Font("Georgia", 13F, FontStyle.Bold) });
+			List<StaffCalendarEvent> dayEvents = GetVisibleStaffCalendarEvents(_staffCalendarSelectedDate);
+			_staffCalendarAgenda.Controls.Add(new Label { Text = dayEvents.Count + (dayEvents.Count == 1 ? " scheduled item" : " scheduled items"), Left = 16, Top = 69, AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 7.5F) });
+			Panel divider = new Panel { Left = 16, Top = 94, Width = Math.Max(120, _staffCalendarAgenda.ClientSize.Width - 32), Height = 1, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = Color.FromArgb(226, 222, 214) };
+			_staffCalendarAgenda.Controls.Add(divider);
+			int top = 108;
+			foreach (StaffCalendarEvent calendarEvent in dayEvents)
+			{
+				AddStaffCalendarAgendaEvent(calendarEvent, top);
+				top += 148;
+			}
+			if (dayEvents.Count == 0)
+				_staffCalendarAgenda.Controls.Add(new Label { Text = "No scheduled items for this day.", Left = 16, Top = 116, AutoSize = true, ForeColor = Color.FromArgb(103, 105, 97), Font = new Font("Segoe UI", 8F) });
+		}
+
+		private void AddStaffCalendarAgendaEvent(StaffCalendarEvent calendarEvent, int top)
+		{
+			Color ink = Color.FromArgb(30, 48, 40);
+			Color muted = Color.FromArgb(103, 105, 97);
+			Color statusColor = calendarEvent.Status == "Pending" ? Color.FromArgb(174, 76, 0) : Color.FromArgb(23, 65, 47);
+			_staffCalendarAgenda.Controls.Add(new Label { Text = calendarEvent.Code + "  ·  " + calendarEvent.Type, Left = 16, Top = top, AutoSize = true, ForeColor = ink, Font = new Font("Segoe UI", 7.5F, FontStyle.Bold) });
+			_staffCalendarAgenda.Controls.Add(new Label { Text = calendarEvent.Status, Left = Math.Max(100, _staffCalendarAgenda.ClientSize.Width - 112), Top = top, Width = 96, Height = 18, Anchor = AnchorStyles.Top | AnchorStyles.Right, TextAlign = ContentAlignment.TopRight, ForeColor = statusColor, Font = new Font("Segoe UI", 7.5F, FontStyle.Bold) });
+			_staffCalendarAgenda.Controls.Add(new Label { Text = calendarEvent.Title, Left = 16, Top = top + 23, Width = Math.Max(140, _staffCalendarAgenda.ClientSize.Width - 32), Height = 22, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = ink, Font = new Font("Segoe UI", 9F, FontStyle.Bold) });
+			string detail = calendarEvent.Type == "Maintenance"
+				? calendarEvent.Location + " · Assigned: " + calendarEvent.AssignedTo
+				: calendarEvent.Plot + " · " + calendarEvent.Location;
+			_staffCalendarAgenda.Controls.Add(new Label { Text = detail, Left = 16, Top = top + 47, Width = Math.Max(140, _staffCalendarAgenda.ClientSize.Width - 32), Height = 34, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, ForeColor = muted, Font = new Font("Segoe UI", 7.5F) });
+			Button action = new Button { Text = calendarEvent.Type == "Maintenance" ? "✓  Mark Complete" : "✓  Confirm Reservation", Left = 16, Top = top + 88, Width = calendarEvent.Type == "Maintenance" ? 142 : 164, Height = 28, BackColor = Color.FromArgb(23, 65, 47), ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 7.5F, FontStyle.Bold), Cursor = Cursors.Hand };
+			action.FlatAppearance.BorderSize = 0;
+			action.Click += (s, e) => ShowCalendarPreviewNotice();
+			_staffCalendarAgenda.Controls.Add(action);
+			Panel separator = new Panel { Left = 16, Top = top + 128, Width = Math.Max(120, _staffCalendarAgenda.ClientSize.Width - 32), Height = 1, Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right, BackColor = Color.FromArgb(226, 222, 214) };
+			_staffCalendarAgenda.Controls.Add(separator);
+		}
+
 
 		private void SetActiveNavigationButton(Button activeButton)
 		{
@@ -720,6 +1466,8 @@ namespace CMS_TAHANAN
 			pnlDashboard.Visible = true;
 			if (pnlStaffDashboard != null) pnlStaffDashboard.Visible = false;
 			if (pnlStaffCalendar != null) pnlStaffCalendar.Visible = false;
+			if (pnlStaffReservations != null) pnlStaffReservations.Visible = false;
+			if (pnlStaffMaintenance != null) pnlStaffMaintenance.Visible = false;
 			tlpDashboard.Visible = false;
 			pnlBurialPlotsPage.Visible = false;
 			pnlGraveClassificationPage.Visible = false;
@@ -750,7 +1498,7 @@ namespace CMS_TAHANAN
 			lblTodayLocation.Text = "Today in Davao";
 			lblMemorialDate.Text = "Synchronizing...";
 			lblMemorialTime.Text = "Please wait";
-			UpdateKpiCardsViaFacade();
+			if (!_facade.IsPreviewMode) UpdateKpiCardsViaFacade();
 
 			if (await trustedClock.SynchronizeAsync(CancellationToken.None))
 			{
@@ -825,9 +1573,32 @@ namespace CMS_TAHANAN
 		}
 		private void btnBurialPlots_Click(object sender, EventArgs e) { ShowPage(pnlBurialPlotsPage); LoadPlotsViaFacade(); UpdateKpiCardsViaFacade(); }
 		private void btnClassification_Click(object sender, EventArgs e) => ShowPage(pnlGraveClassificationPage);
-		private void btnReservations_Click(object sender, EventArgs e) { ShowPage(pnlReservationsPage); try { BindFirstDataGrid(pnlReservationsPage, _facade.LoadReservations()); } catch { } UpdateKpiCardsViaFacade(); }
+		private void btnReservations_Click(object sender, EventArgs e)
+		{
+			if (_isStaffUser)
+			{
+				ShowPage(pnlStaffReservations);
+				SetActiveNavigationButton(btnReservations);
+				return;
+			}
+
+			ShowPage(pnlReservationsPage);
+			try { BindFirstDataGrid(pnlReservationsPage, _facade.LoadReservations()); } catch { }
+			UpdateKpiCardsViaFacade();
+		}
 		private void btnFamilies_Click(object sender, EventArgs e) { ShowPage(pnlFamiliesOwnershipPage); try { BindFirstDataGrid(pnlFamiliesOwnershipPage, _facade.LoadFamiliesAndOwnership()); } catch { } }
-		private void btnMaintenance_Click(object sender, EventArgs e) { ShowPage(pnlMaintenancePage); try { BindFirstDataGrid(pnlMaintenancePage, _facade.LoadMaintenanceRequests()); } catch { } }
+		private void btnMaintenance_Click(object sender, EventArgs e)
+		{
+			if (_isStaffUser)
+			{
+				ShowPage(pnlStaffMaintenance);
+				SetActiveNavigationButton(btnMaintenance);
+				return;
+			}
+
+			ShowPage(pnlMaintenancePage);
+			try { BindFirstDataGrid(pnlMaintenancePage, _facade.LoadMaintenanceRequests()); } catch { }
+		}
 		private void btnPayments_Click(object sender, EventArgs e) { ShowPage(pnlPaymentsPage); LoadPaymentsViaFacade(); UpdateKpiCardsViaFacade(); }
 		private void btnReports_Click(object sender, EventArgs e) { ShowPage(pnlReportsPage); try { BindFirstDataGrid(pnlReportsPage, _facade.LoadAuditLogs()); } catch { } UpdateKpiCardsViaFacade(); }
 		private void btnSettings_Click(object sender, EventArgs e) { ShowPage(pnlSettingsPage); try { BindFirstDataGrid(pnlSettingsPage, _facade.LoadAuditLogs()); } catch { } }
