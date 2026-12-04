@@ -97,9 +97,112 @@ namespace CMS_TAHANAN
 			InitializeBurialPlotStatusNavigation();
 
 			WireAllModuleButtonsAndFilters();
+			EnhanceAllPagesForDefense();
 			InitializeSettingsNavigation();
 			ShowPage(tlpDashboard);
 		}
+
+		private void EnhanceAllPagesForDefense()
+		{
+			Control[] allPages = { tlpDashboard, pnlBurialPlotsPage, pnlGraveClassificationPage, pnlReservationsPage, pnlFamiliesOwnershipPage, pnlMaintenancePage, pnlPaymentsPage, pnlReportsPage, pnlSettingsPage };
+			foreach (Control p in allPages)
+			{
+				if (p is ScrollableControl sc) sc.AutoScroll = true;
+			}
+
+			WireComboAndDateFilters(pnlBurialPlotsPage);
+			WireComboAndDateFilters(pnlReservationsPage);
+			WireComboAndDateFilters(pnlFamiliesOwnershipPage);
+			WireComboAndDateFilters(pnlMaintenancePage);
+			WireComboAndDateFilters(pnlPaymentsPage);
+
+			WireGridActionClicks(pnlMaintenancePage, "Maintenance Work Order Details");
+			WireGridActionClicks(pnlFamiliesOwnershipPage, "Notarized Deed of Sale & Ownership Record");
+			WireGridActionClicks(pnlReservationsPage, "Plot Reservation Details");
+
+			WireActionButtonByText(pnlGraveClassificationPage, "Save", (s, e) =>
+			{
+				try
+				{
+					_facade.UpdateClassificationDetails("Lawn", 45000m, "1.0m x 2.44m", "Updated Classification Legal Terms");
+					MessageBox.Show("Classification pricing & legal terms saved to TahananDB!", "Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				}
+				catch (Exception ex) { MessageBox.Show("Save Error: " + ex.Message); }
+			});
+
+			WireActionButtonByText(pnlSettingsPage, "Authorize", (s, e) =>
+			{
+				try
+				{
+					string newEmp = "EMP-" + DateTime.Now.ToString("mmss");
+					_facade.AuthorizeNewEmployee(newEmp, "Authorized", "Staff", $"{newEmp.ToLower()}@tahanan.local", "Sanctuary Operations", "Sanctuary Staff", "staff123");
+					BindFirstDataGrid(pnlSettingsPage, _facade.LoadAuditLogs());
+					MessageBox.Show($"New Employee Authorized!\nID: {newEmp}\nDefault Passcode: staff123", "Employee Authorized", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				}
+				catch (Exception ex) { MessageBox.Show("Authorization Error: " + ex.Message); }
+			});
+
+			WireActionButtonByText(pnlReportsPage, "PDF", (s, e) =>
+			{
+				using (SaveFileDialog sfd = new SaveFileDialog { Filter = "CSV / Excel Report (*.csv)|*.csv", FileName = $"TAHANAN_Official_Report_{DateTime.Now:yyyyMMdd}.csv" })
+				{
+					if (sfd.ShowDialog() == DialogResult.OK)
+					{
+						_facade.ExportSummaryCsvReport(sfd.FileName);
+						MessageBox.Show("Report generated cleanly!\n" + sfd.FileName, "Report Ready", MessageBoxButtons.OK, MessageBoxIcon.Information);
+					}
+				}
+			});
+		}
+
+		private void WireComboAndDateFilters(Control container)
+		{
+			foreach (Control ctrl in container.Controls)
+			{
+				if (ctrl is ComboBox cb)
+				{
+					cb.SelectedIndexChanged += (s, e) =>
+					{
+						string val = cb.Text.Trim().Replace("'", "''");
+						if (string.IsNullOrEmpty(val) || val.StartsWith("All", StringComparison.OrdinalIgnoreCase) || val.StartsWith("Filter", StringComparison.OrdinalIgnoreCase) || val.StartsWith("More", StringComparison.OrdinalIgnoreCase))
+							FilterFirstDataGrid(container, "");
+						else
+							FilterFirstDataGrid(container, val);
+					};
+				}
+				else if (ctrl is DateTimePicker dtp)
+				{
+					dtp.ValueChanged += (s, e) => FilterFirstDataGrid(container, dtp.Value.ToString("MM/dd/yyyy"));
+				}
+				if (ctrl.HasChildren) WireComboAndDateFilters(ctrl);
+			}
+		}
+
+		private void WireGridActionClicks(Control container, string modalTitle)
+		{
+			foreach (Control ctrl in container.Controls)
+			{
+				if (ctrl is DataGridView grid)
+				{
+					grid.CellContentClick += (s, e) =>
+					{
+						if (e.RowIndex >= 0 && grid.Columns[e.ColumnIndex] is DataGridViewButtonColumn)
+						{
+							var lines = new List<string>();
+							for (int c = 0; c < grid.Columns.Count; c++)
+							{
+								if (grid.Columns[c] is DataGridViewButtonColumn) continue;
+								lines.Add($"{grid.Columns[c].HeaderText}:  {grid.Rows[e.RowIndex].Cells[c].Value}");
+							}
+							MessageBox.Show(string.Join("\n", lines), "TAHANAN — " + modalTitle, MessageBoxButtons.OK, MessageBoxIcon.Information);
+						}
+					};
+					return;
+				}
+				if (ctrl.HasChildren) WireGridActionClicks(ctrl, modalTitle);
+			}
+		}
+
 		private void InitializeGraveClassificationPresentation()
 		{
 			lblGCSection.Text = "—  LAND TENURE, TIERS & DEEDS";

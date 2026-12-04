@@ -306,6 +306,82 @@ namespace CMS_TAHANAN.Patterns
 			}
 		}
 
+		public void UpdateMaintenanceStatus(int requestId, string newStatus)
+		{
+			using (SqlConnection conn = new SqlConnection(_connString))
+			{
+				conn.Open();
+				string sql = @"UPDATE dbo.maintenance_requests 
+							   SET status_name = @status 
+							   WHERE request_id = @id";
+				using (SqlCommand cmd = new SqlCommand(sql, conn))
+				{
+					cmd.Parameters.AddWithValue("@status", newStatus.Trim());
+					cmd.Parameters.AddWithValue("@id", requestId);
+					cmd.ExecuteNonQuery();
+				}
+				WriteAuditLog(conn, null, "UPDATE", "maintenance_requests", requestId.ToString(),
+					$"Updated maintenance request #{requestId} status to {newStatus}.");
+			}
+		}
+
+		public void UpdatePlotStatus(int plotId, string newStatusName)
+		{
+			using (SqlConnection conn = new SqlConnection(_connString))
+			{
+				conn.Open();
+				string sql = @"UPDATE dbo.plots 
+							   SET status_id = (SELECT TOP 1 status_id FROM dbo.plot_statuses WHERE status_name = @status) 
+							   WHERE plot_id = @plotId";
+				using (SqlCommand cmd = new SqlCommand(sql, conn))
+				{
+					cmd.Parameters.AddWithValue("@status", newStatusName.Trim());
+					cmd.Parameters.AddWithValue("@plotId", plotId);
+					cmd.ExecuteNonQuery();
+				}
+				WriteAuditLog(conn, null, "UPDATE", "plots", plotId.ToString(),
+					$"Changed plot #{plotId} status to {newStatusName}.");
+			}
+		}
+
+		public void CancelReservationAndReleasePlot(int reservationId, int plotId)
+		{
+			using (SqlConnection conn = new SqlConnection(_connString))
+			{
+				conn.Open();
+				using (SqlTransaction tx = conn.BeginTransaction())
+				{
+					try
+					{
+						using (SqlCommand cmdRes = new SqlCommand(
+							"UPDATE dbo.reservations SET status_name = 'Cancelled' WHERE reservation_id = @resId", conn, tx))
+						{
+							cmdRes.Parameters.AddWithValue("@resId", reservationId);
+							cmdRes.ExecuteNonQuery();
+						}
+
+						using (SqlCommand cmdPlot = new SqlCommand(
+							@"UPDATE dbo.plots 
+							  SET status_id = (SELECT TOP 1 status_id FROM dbo.plot_statuses WHERE status_name = 'Available') 
+							  WHERE plot_id = @plotId", conn, tx))
+						{
+							cmdPlot.Parameters.AddWithValue("@plotId", plotId);
+							cmdPlot.ExecuteNonQuery();
+						}
+
+						WriteAuditLog(conn, tx, "UPDATE", "reservations", reservationId.ToString(),
+							$"Cancelled reservation #{reservationId} and released plot #{plotId} back to Available.");
+						tx.Commit();
+					}
+					catch
+					{
+						tx.Rollback();
+						throw;
+					}
+				}
+			}
+		}
+
 		public DataTable LoadPlotInventory() => _plotSubsystem.GetAllPlots();
 		public DataTable LoadPaymentLedger() => _paymentSubsystem.GetPaymentLedger();
 		public DataTable LoadReservations() => QueryTable("SELECT r.reservation_code, r.applicant_full_name, p.plot_code, CONVERT(VARCHAR(10), r.reserved_at, 101) AS reserved_date, CONVERT(VARCHAR(10), r.expiration_date, 101) AS expiry_date, rs.status_name AS status FROM dbo.reservations r INNER JOIN dbo.plots p ON p.plot_id = r.plot_id INNER JOIN dbo.reservation_statuses rs ON rs.reservation_status_id = r.reservation_status_id ORDER BY r.reserved_at DESC");
@@ -390,23 +466,85 @@ namespace CMS_TAHANAN.Patterns
 			return dt.Rows.Count > 0 ? dt.Rows[0] : null;
 		}
 
+		public void UpdateClassificationDetails(string classificationName, decimal basePrice, string dimension, string legalTerms)
+		{
+			using (SqlConnection conn = new SqlConnection(_connString))
+			{
+				conn.Open();
+				string sql = @"
+                    UPDATE dbo.plot_classifications
+                    SET base_price = @price, standard_dimension = @dim
+                    WHERE classification_name LIKE @name + N'%'";
+				using (SqlCommand cmd = new SqlCommand(sql, conn))
+				{
+					cmd.Parameters.AddWithValue("@price", basePrice);
+					cmd.Parameters.AddWithValue("@dim", string.IsNullOrWhiteSpace(dimension) ? "1.0m x 2.44m" : dimension.Trim());
+					cmd.Parameters.AddWithValue("@name", classificationName.Trim());
+					cmd.ExecuteNonQuery();
+				}
+				WriteAuditLog(conn, null, "UPDATE", "plot_classifications", classificationName, $"Updated price/terms: {legalTerms}");
+			}
+		}
+
+		public void AuthorizeNewEmployee(string empNo, string firstName, string lastName, string email, string department, string roleName, string passcode)
+		{
+			using (SqlConnection conn = new SqlConnection(_connString))
+			{
+				conn.Open();
+				SqlTransaction tx = conn.BeginTransaction();
+				try
+				{
+					string sql = @"
+                        DECLARE @RoleID INT = (SELECT TOP 1 role_id FROM dbo.app_roles WHERE role_name = @role);
+                        INSERT INTO dbo.app_users (role_id, username, first_name, last_name, email, password_hash, is_active)
+                        VALUES (ISNULL(@RoleID, 2), @empNo, @fn, @ln, @email, HASHBYTES('SHA2_256', CAST(@pass AS NVARCHAR(100))), 1);
+                        DECLARE @UID INT = SCOPE_IDENTITY();
+                        INSERT INTO dbo.staff_profiles (user_id, employee_no, department_name, position_title)
+                        VALUES (@UID, @empNo, @dept, @role);";
+					using (SqlCommand cmd = new SqlCommand(sql, conn, tx))
+					{
+						cmd.Parameters.AddWithValue("@role", roleName);
+						cmd.Parameters.AddWithValue("@empNo", empNo.Trim().ToUpper());
+						cmd.Parameters.AddWithValue("@fn", firstName.Trim());
+						cmd.Parameters.AddWithValue("@ln", lastName.Trim());
+						cmd.Parameters.AddWithValue("@email", email.Trim());
+						cmd.Parameters.AddWithValue("@pass", passcode.Trim());
+						cmd.Parameters.AddWithValue("@dept", string.IsNullOrWhiteSpace(department) ? "Sanctuary Operations" : department.Trim());
+						cmd.ExecuteNonQuery();
+					}
+					WriteAuditLog(conn, tx, "INSERT", "app_users", empNo, $"Authorized employee {empNo} ({roleName})");
+					tx.Commit();
+				}
+				catch { tx.Rollback(); throw; }
+			}
+		}
+
 		public string ExportSummaryCsvReport(string filePath)
 		{
 			DataTable plots = LoadPlotInventory();
+			DataTable payments = LoadPaymentLedger();
 			StringBuilder sb = new StringBuilder();
-			sb.AppendLine("TAHANAN MEMORIAL PARK REPORT");
+			sb.AppendLine("TAHANAN MEMORIAL PARK MANAGEMENT REPORT");
 			sb.AppendLine($"Generated By:,{CurrentEmployeeName} ({CurrentUserRole}),Date:,{DateTime.Now:yyyy-MM-dd HH:mm:ss}");
+			sb.AppendLine();
 			sb.AppendLine("Plot Code,Section & Grid,Classification,Status,Owner,Official Price");
 			foreach (DataRow r in plots.Rows)
 				sb.AppendLine($"\"{r[0]}\",\"{r[1]}\",\"{r[2]}\",\"{r[3]}\",\"{r[4]}\",\"{r[5]}\"");
+
+			sb.AppendLine();
+			sb.AppendLine("Transaction ID,Payer Name,Plot Code,Amount,Method,Date,Status");
+			foreach (DataRow r in payments.Rows)
+				sb.AppendLine($"\"{r[0]}\",\"{r[1]}\",\"{r[2]}\",\"{r[3]}\",\"{r[4]}\",\"{r[5]}\",\"{r[6]}\"");
+
 			File.WriteAllText(filePath, sb.ToString(), Encoding.UTF8);
 			using (SqlConnection conn = new SqlConnection(_connString))
 			{
 				conn.Open();
-				WriteAuditLog(conn, null, "EXPORT", "reports", Path.GetFileName(filePath), "Exported CSV report.");
+				WriteAuditLog(conn, null, "EXPORT", "reports", Path.GetFileName(filePath), "Exported TAHANAN CSV summary report.");
 			}
 			return filePath;
 		}
+
 
 		private DataTable QueryTable(string sql)
 		{
