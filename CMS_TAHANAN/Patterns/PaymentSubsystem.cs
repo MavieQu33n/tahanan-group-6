@@ -36,18 +36,17 @@ namespace CMS_TAHANAN.Patterns
 					string orNumber = "OR-" + DateTime.Now.ToString("yyyyMMddHHmmss");
 
 					string sql = @"
-                        DECLARE @PaidID TINYINT = (SELECT payment_status_id FROM dbo.payment_statuses WHERE status_name = N'Paid');
+                        INSERT INTO dbo.payments (payment_reference, plot_id, payer_name, payment_method_id, payment_purpose, amount, payment_status, recorded_by)
+                        VALUES (@txnCode, @plotId, @payerName, @methodId, @purpose, @amount, N'Paid', @userId);
 
-                        INSERT INTO dbo.payments (transaction_code, plot_id, payer_name, payment_method_id, payment_status_id, payment_purpose, amount, recorded_by)
-                        VALUES (@txnCode, @plotId, @payerName, @methodId, @PaidID, @purpose, @amount, @userId);
+                        DECLARE @NewPayID INT = SCOPE_IDENTITY();
 
-                        DECLARE @NewPayID BIGINT = SCOPE_IDENTITY();
-
-                        INSERT INTO dbo.official_receipts (receipt_number, payment_id, issued_to, issued_by)
-                        VALUES (@orNum, @NewPayID, @payerName, @userId);
+                        INSERT INTO dbo.official_receipts (receipt_number, payment_id, issued_by)
+                        VALUES (@orNum, @NewPayID, @userId);
 
                         INSERT INTO dbo.audit_logs (user_id, action_type, table_name, record_key, action_details, workstation_name)
-                        VALUES (@userId, 'INSERT', 'payments', @txnCode, 'Recorded payment and issued receipt ' + @orNum, @ws);";
+                        VALUES (@userId, N'INSERT', N'payments', @txnCode, N'Recorded payment & issued ' + @orNum, @ws);";
+
 
 					using (SqlCommand cmd = new SqlCommand(sql, conn, tx))
 					{

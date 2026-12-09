@@ -275,6 +275,80 @@ namespace CMS_TAHANAN.Patterns
 			}
 		}
 
+		public DataTable GetFamiliesLookup()
+		{
+			return QueryTable("SELECT family_id, family_code + N' — ' + family_name AS display_text FROM dbo.families ORDER BY family_name");
+		}
+
+		public string IssueDeedForExistingFamily(int familyId, int plotId, decimal purchasePrice, string notaryName)
+		{
+			using (SqlConnection conn = new SqlConnection(_connString))
+			{
+				conn.Open();
+				SqlTransaction tx = conn.BeginTransaction();
+				try
+				{
+					string deedNo = "DOS-" + DateTime.Now.ToString("yyyyMMdd-HHmmss");
+					string sql = @"
+                        DECLARE @OccID TINYINT = (SELECT TOP 1 plot_status_id FROM dbo.plot_statuses WHERE status_name = N'Occupied');
+
+                        INSERT INTO dbo.plot_ownership (plot_id, family_id, ownership_start_date, deed_reference, ownership_status, recorded_by)
+                        VALUES (@plotId, @famId, CAST(GETDATE() AS DATE), @deedNo, N'Active', @userId);
+
+                        DECLARE @NewOwnID INT = SCOPE_IDENTITY();
+
+                        INSERT INTO dbo.deeds_of_sale (deed_number, ownership_id, plot_id, buyer_family_id, purchase_price, notary_public_name, issued_by)
+                        VALUES (@deedNo, @NewOwnID, @plotId, @famId, @price, @notary, @userId);
+
+                        UPDATE dbo.plots SET plot_status_id = @OccID, updated_at = SYSDATETIME() WHERE plot_id = @plotId;";
+
+					using (SqlCommand cmd = new SqlCommand(sql, conn, tx))
+					{
+						cmd.Parameters.AddWithValue("@plotId", plotId);
+						cmd.Parameters.AddWithValue("@famId", familyId);
+						cmd.Parameters.AddWithValue("@deedNo", deedNo);
+						cmd.Parameters.AddWithValue("@price", purchasePrice);
+						cmd.Parameters.AddWithValue("@notary", string.IsNullOrWhiteSpace(notaryName) ? "Atty. Ramon Magsaysay Jr. (Davao City)" : notaryName.Trim());
+						cmd.Parameters.AddWithValue("@userId", CurrentUserId);
+						cmd.ExecuteNonQuery();
+					}
+
+					WriteAuditLog(conn, tx, "INSERT", "deeds_of_sale", deedNo, $"Issued Notarized Deed of Sale {deedNo} for Plot ID {plotId}");
+					tx.Commit();
+					return deedNo;
+				}
+				catch { tx.Rollback(); throw; }
+			}
+		}
+
+		public string GetDeedCertificateText(string deedNumber)
+		{
+			DataTable dt = QueryTable($@"
+                SELECT TOP 1 d.deed_number, d.execution_date, d.purchase_price, d.notary_public_name,
+                       f.family_name, f.address_line, p.plot_code, c.classification_name, s.section_name
+                FROM dbo.deeds_of_sale d
+                INNER JOIN dbo.families f ON f.family_id = d.buyer_family_id
+                INNER JOIN dbo.plots p ON p.plot_id = d.plot_id
+                INNER JOIN dbo.plot_classifications c ON c.classification_id = p.classification_id
+                INNER JOIN dbo.cemetery_sections s ON s.section_id = p.section_id
+                WHERE d.deed_number = N'{deedNumber.Replace("'", "''")}'");
+
+			if (dt.Rows.Count == 0) return "";
+			DataRow r = dt.Rows[0];
+			return "REPUBLIC OF THE PHILIPPINES\nCITY OF DAVAO\n\n" +
+				   $"NOTARIZED DEED OF SALE OF BURIAL PLOT\nDocument No.: {r["deed_number"]}\nDate Executed: {Convert.ToDateTime(r["execution_date"]):MMMM dd, yyyy}\n\n" +
+				   $"KNOW ALL MEN BY THESE PRESENTS:\n\n" +
+				   $"TAHANAN MEMORIAL PARK, a memorial sanctuary operating in Davao City, Philippines, for and in consideration of the sum of PHP {Convert.ToDecimal(r["purchase_price"]):N2}, hereby sells, transfers, and conveys perpetual interment rights over:\n\n" +
+				   $"  • Plot Code: {r["plot_code"]}\n" +
+				   $"  • Section: {r["section_name"]}\n" +
+				   $"  • Classification: {r["classification_name"]}\n\n" +
+				   $"UNTO AND IN FAVOR OF:\n" +
+				   $"  • Buyer / Family: {r["family_name"]}\n" +
+				   $"  • Address: {r["address_line"]}\n\n" +
+				   $"Subject to Presidential Decree No. 856 (Code on Sanitation) and HLURB Resolution No. 941.\n\n" +
+				   $"Notarized By: {r["notary_public_name"]}";
+		}
+
 		public string CreateMaintenanceWorkOrder(int plotId, int workTypeId, int priorityId, string description)
 		{
 			using (SqlConnection conn = new SqlConnection(_connString))
@@ -388,6 +462,22 @@ namespace CMS_TAHANAN.Patterns
 		public DataTable LoadFamiliesAndOwnership() => QueryTable("SELECT f.family_code, ISNULL(o.ownership_status, N'Registered') AS title_status, ISNULL(o.deed_reference, N'Pending Deed') AS legal_docs, f.family_name, ISNULL(f.phone, N'—') AS primary_rep, ISNULL(p.plot_code, N'None') AS owned_plots FROM dbo.families f LEFT JOIN dbo.plot_ownership o ON o.family_id = f.family_id LEFT JOIN dbo.plots p ON p.plot_id = o.plot_id ORDER BY f.family_code");
 		public DataTable LoadMaintenanceRequests() => QueryTable("SELECT mr.request_code, wt.work_type_name, p.plot_code, CONVERT(VARCHAR(10), mr.date_requested, 101) AS date_req, N'Sanctuary Crew' AS staff, mp.priority_name, ms.status_name AS status FROM dbo.maintenance_requests mr INNER JOIN dbo.maintenance_work_types wt ON wt.work_type_id = mr.work_type_id INNER JOIN dbo.plots p ON p.plot_id = mr.plot_id INNER JOIN dbo.maintenance_priorities mp ON mp.priority_id = mr.priority_id INNER JOIN dbo.maintenance_statuses ms ON ms.maintenance_status_id = mr.maintenance_status_id ORDER BY mr.date_requested DESC");
 		public DataTable LoadAuditLogs() => QueryTable("SELECT TOP 50 CONVERT(VARCHAR(19), a.created_at, 120) AS timestamp, ISNULL(u.first_name + N' ' + u.last_name, N'System') AS employee, a.action_type, a.table_name, a.record_key, a.action_details FROM dbo.audit_logs a LEFT JOIN dbo.app_users u ON u.user_id = a.user_id ORDER BY a.audit_id DESC");
+
+		public DataTable LoadDashboardRecentRecords()
+		{
+			return QueryTable(@"
+                SELECT TOP 25
+                       CONVERT(VARCHAR(10), a.created_at, 101) AS record_date,
+                       ISNULL(u.first_name + N' ' + u.last_name, N'System') AS actor_name,
+                       a.table_name AS record_type,
+                       a.action_type AS status_label,
+                       a.action_details,
+                       a.record_key
+                FROM dbo.audit_logs a
+                LEFT JOIN dbo.app_users u ON u.user_id = a.user_id
+                ORDER BY a.audit_id DESC");
+		}
+
 		public DataTable GetAvailablePlots() => QueryTable("SELECT p.plot_id, p.plot_code + N' — ' + c.classification_name AS display_text, p.official_price FROM dbo.plots p INNER JOIN dbo.plot_statuses s ON s.plot_status_id = p.plot_status_id INNER JOIN dbo.plot_classifications c ON c.classification_id = p.classification_id WHERE s.status_name = N'Available' ORDER BY p.plot_code");
 		public DataTable GetAllPlotsLookup() => QueryTable("SELECT plot_id, plot_code + N' (' + ISNULL(grid_position, N'-') + N')' AS display_text FROM dbo.plots ORDER BY plot_code");
 		public DataTable GetPaymentMethodsLookup() => QueryTable("SELECT payment_method_id, method_name FROM dbo.payment_methods ORDER BY payment_method_id");
@@ -519,6 +609,29 @@ namespace CMS_TAHANAN.Patterns
 			}
 		}
 
+		public void DeactivateEmployee(string employeeNo)
+		{
+			if (employeeNo.Equals(CurrentEmployeeNo, StringComparison.OrdinalIgnoreCase))
+				throw new InvalidOperationException("You cannot deactivate your own currently signed-in account.");
+
+			using (SqlConnection conn = new SqlConnection(_connString))
+			{
+				conn.Open();
+				string sql = @"
+                    UPDATE u
+                    SET u.is_active = 0
+                    FROM dbo.app_users u
+                    INNER JOIN dbo.staff_profiles sp ON sp.user_id = u.user_id
+                    WHERE sp.employee_no = @empNo;";
+				using (SqlCommand cmd = new SqlCommand(sql, conn))
+				{
+					cmd.Parameters.AddWithValue("@empNo", employeeNo.Trim());
+					cmd.ExecuteNonQuery();
+				}
+				WriteAuditLog(conn, null, "UPDATE", "app_users", employeeNo, $"Deactivated/revoked employee access for {employeeNo}");
+			}
+		}
+
 		public string ExportSummaryCsvReport(string filePath)
 		{
 			DataTable plots = LoadPlotInventory();
@@ -556,6 +669,8 @@ namespace CMS_TAHANAN.Patterns
 				return dt;
 			}
 		}
+
+
 
 		private void WriteAuditLog(SqlConnection conn, SqlTransaction tx, string actionType, string tableName, string recordKey, string details)
 		{

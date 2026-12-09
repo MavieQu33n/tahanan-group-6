@@ -110,6 +110,34 @@ namespace CMS_TAHANAN
 				if (p is ScrollableControl sc) sc.AutoScroll = true;
 			}
 
+			Button btnIssueDeed = new Button
+			{
+				Text = "Issue Deed of Sale",
+				Width = 175,
+				Height = 36,
+				Left = 620,
+				Top = 24,
+				BackColor = Color.FromArgb(40, 88, 63),
+				ForeColor = Color.White,
+				FlatStyle = FlatStyle.Flat,
+				Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+				Cursor = Cursors.Hand
+			};
+			btnIssueDeed.FlatAppearance.BorderSize = 0;
+			btnIssueDeed.Click += (s, e) =>
+			{
+				if (ActionDialogs.ShowIssueDeedOfSaleDialog(_facade))
+				{
+					BindFirstDataGrid(pnlFamiliesOwnershipPage, _facade.LoadFamiliesAndOwnership());
+					LoadPlotsViaFacade();
+					UpdateKpiCardsViaFacade();
+					RefreshAdminDashboard();
+				}
+			};
+			pnlFamiliesOwnershipPage.Controls.Add(btnIssueDeed);
+			btnIssueDeed.BringToFront();
+
+
 			WireComboAndDateFilters(pnlBurialPlotsPage);
 			WireComboAndDateFilters(pnlReservationsPage);
 			WireComboAndDateFilters(pnlFamiliesOwnershipPage);
@@ -154,6 +182,7 @@ namespace CMS_TAHANAN
 				}
 			});
 		}
+
 
 		private void WireComboAndDateFilters(Control container)
 		{
@@ -202,6 +231,8 @@ namespace CMS_TAHANAN
 				if (ctrl.HasChildren) WireGridActionClicks(ctrl, modalTitle);
 			}
 		}
+
+
 
 		private void InitializeGraveClassificationPresentation()
 		{
@@ -366,7 +397,8 @@ namespace CMS_TAHANAN
 
 			ShowPage(_isStaffUser ? pnlStaffDashboard : tlpDashboard);
 			SetActiveNavigationButton(btnDashboard);
-			if (isAdmin && !previewOnly) UpdateKpiCardsViaFacade();
+			if (isAdmin && !previewOnly) RefreshAdminDashboard();
+
 		}
 
 		private void InitializeSidebarNavigation()
@@ -1601,7 +1633,8 @@ namespace CMS_TAHANAN
 			lblTodayLocation.Text = "Today in Davao";
 			lblMemorialDate.Text = "Synchronizing...";
 			lblMemorialTime.Text = "Please wait";
-			if (!_facade.IsPreviewMode) UpdateKpiCardsViaFacade();
+			if (!_facade.IsPreviewMode) RefreshAdminDashboard();
+
 
 			if (await trustedClock.SynchronizeAsync(CancellationToken.None))
 			{
@@ -1639,6 +1672,7 @@ namespace CMS_TAHANAN
 					BindFirstDataGrid(pnlFamiliesOwnershipPage, _facade.LoadFamiliesAndOwnership());
 					LoadPlotsViaFacade();
 					UpdateKpiCardsViaFacade();
+					RefreshAdminDashboard();
 				}
 			}
 			catch (Exception ex)
@@ -1656,6 +1690,7 @@ namespace CMS_TAHANAN
 					BindFirstDataGrid(pnlReservationsPage, _facade.LoadReservations());
 					LoadPlotsViaFacade();
 					UpdateKpiCardsViaFacade();
+					RefreshAdminDashboard();
 				}
 			}
 			catch (Exception ex)
@@ -1704,7 +1739,16 @@ namespace CMS_TAHANAN
 		}
 		private void btnPayments_Click(object sender, EventArgs e) { ShowPage(pnlPaymentsPage); LoadPaymentsViaFacade(); UpdateKpiCardsViaFacade(); }
 		private void btnReports_Click(object sender, EventArgs e) { ShowPage(pnlReportsPage); try { BindFirstDataGrid(pnlReportsPage, _facade.LoadAuditLogs()); } catch { } UpdateKpiCardsViaFacade(); }
-		private void btnSettings_Click(object sender, EventArgs e) { ShowPage(pnlSettingsPage); try { BindFirstDataGrid(pnlSettingsPage, _facade.LoadAuditLogs()); } catch { } }
+		private void btnSettings_Click(object sender, EventArgs e)
+		{
+			ShowPage(pnlSettingsPage);
+			try
+			{
+				BindFirstDataGrid(pnlSettingsPage, _facade.LoadEmployeeDirectory());
+			}
+			catch { }
+		}
+
 
 		private void LoadPlotsViaFacade()
 		{
@@ -1740,6 +1784,57 @@ namespace CMS_TAHANAN
 				SetCardValueByTitle(tlpDashboard, "TOTAL COLLECTIONS", "₱" + totalPaid.ToString("N2"));
 			}
 			catch { }
+		}
+
+		private void RefreshAdminDashboard()
+		{
+			try
+			{
+				DataRow summary = _facade.LoadDashboardSummary();
+				if (summary != null)
+				{
+					int total = Convert.ToInt32(summary["total_plots"]);
+					int occ = Convert.ToInt32(summary["occupied_plots"]);
+					int resvCount = _facade.LoadReservations().Rows.Count;
+					int txnCount = _facade.LoadPaymentLedger().Rows.Count;
+					int pct = total > 0 ? (int)Math.Round((occ * 100.0) / total) : 0;
+
+					SetCardValueByTitle(tlpDashboard, "Total Burial Plots", total.ToString("D2"));
+					SetCardValueByTitle(tlpDashboard, "Occupied Plots", occ.ToString("D2"));
+					SetCardValueByTitle(tlpDashboard, "Reservations", resvCount.ToString("D2"));
+					SetCardValueByTitle(tlpDashboard, "Recent Transactions", txnCount.ToString("D2"));
+
+					// Update "% of total" subtitle under Occupied Plots
+					UpdateLabelTextByPrefix(tlpDashboard, "% of total", $"{pct}% of total");
+				}
+
+				// Bind Recent Records table (Date, Name, Type, Status, Action)
+				DataTable recent = _facade.LoadDashboardRecentRecords();
+				BindFirstDataGrid(tlpDashboard, recent);
+				WireSearchBoxes(tlpDashboard);
+				WireGridActionClicks(tlpDashboard, "Activity Record Details");
+
+				// Make "View all plots ->" jump to Burial Plots tab
+				WireActionButtonByText(tlpDashboard, "View all plots", (s, e) =>
+				{
+					SetActiveNavigationButton(btnBurialPlots);
+					btnBurialPlots_Click(btnBurialPlots, EventArgs.Empty);
+				});
+			}
+			catch { }
+		}
+
+		private void UpdateLabelTextByPrefix(Control parent, string containsText, string newText)
+		{
+			foreach (Control ctrl in parent.Controls)
+			{
+				if (ctrl is Label lbl && lbl.Text.IndexOf(containsText, StringComparison.OrdinalIgnoreCase) >= 0)
+				{
+					lbl.Text = newText;
+					return;
+				}
+				if (ctrl.HasChildren) UpdateLabelTextByPrefix(ctrl, containsText, newText);
+			}
 		}
 
 		private void InitializeSettingsNavigation()

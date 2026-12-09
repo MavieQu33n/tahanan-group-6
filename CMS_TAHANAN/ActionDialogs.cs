@@ -740,6 +740,46 @@ namespace CMS_TAHANAN
 			}
 		}
 
+		public static bool ShowIssueDeedOfSaleDialog(TahananSystemFacade facade)
+		{
+			DataTable families = facade.GetFamiliesLookup();
+			DataTable availPlots = facade.GetAvailablePlots();
+			if (families.Rows.Count == 0 || availPlots.Rows.Count == 0)
+			{
+				MessageBox.Show("You need at least one registered family and one available plot to issue a Deed of Sale.", "TAHANAN", MessageBoxButtons.OK, MessageBoxIcon.Information);
+				return false;
+			}
+
+			using (Form dlg = CreateStyledForm("Issue Notarized Deed of Sale", 390))
+			{
+				ComboBox cboFam = AddComboField(dlg, "Select Registered Family:", families, "display_text", "family_id", 20);
+				ComboBox cboPlot = AddComboField(dlg, "Assign Available Plot:", availPlots, "display_text", "plot_id", 75);
+				TextBox txtPrice = AddTextField(dlg, "Purchase Price (₱):", 130, "45000");
+				TextBox txtNotary = AddTextField(dlg, "Notary Public (Davao City):", 185, "Atty. Ramon Magsaysay Jr.");
+
+				Button btnIssue = CreateSaveButton("Issue & Preview Notarized Deed", 255);
+				btnIssue.Click += (s, e) =>
+				{
+					try
+					{
+						string deedNo = facade.IssueDeedForExistingFamily(
+							Convert.ToInt32(cboFam.SelectedValue),
+							Convert.ToInt32(cboPlot.SelectedValue),
+							decimal.Parse(txtPrice.Text),
+							txtNotary.Text);
+
+						string certText = facade.GetDeedCertificateText(deedNo);
+						MessageBox.Show(certText, $"Notarized Deed Issued — {deedNo}", MessageBoxButtons.OK, MessageBoxIcon.Information);
+						dlg.DialogResult = DialogResult.OK;
+						dlg.Close();
+					}
+					catch (Exception ex) { MessageBox.Show("Error issuing Deed: " + ex.Message, "Error", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+				};
+				dlg.Controls.Add(btnIssue);
+				return dlg.ShowDialog() == DialogResult.OK;
+			}
+		}
+
 		public static bool ShowCreateMaintenanceDialog(TahananSystemFacade facade)
 		{
 			DataTable plots;
