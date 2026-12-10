@@ -622,25 +622,94 @@ namespace CMS_TAHANAN.Patterns
 
 		public DataTable LoadDashboardRecentRecords()
 		{
-			return QueryTable(@"
-                SELECT TOP 25
-                       CONVERT(VARCHAR(10), a.created_at, 101) AS record_date,
-                       ISNULL(u.first_name + N' ' + u.last_name, N'System') AS actor_name,
-                       a.table_name AS record_type,
-                       a.action_type AS status_label,
-                       a.action_details,
-                       a.record_key
-                FROM dbo.audit_logs a
-                LEFT JOIN dbo.app_users u ON u.user_id = a.user_id
-                ORDER BY a.audit_id DESC");
+			DataTable plots = LoadPlotInventory();
+			DataTable recent = new DataTable();
+			recent.Columns.Add("record_date");
+			recent.Columns.Add("actor_name");
+			recent.Columns.Add("record_type");
+			recent.Columns.Add("status_label");
+			recent.Columns.Add("action_text");
+			recent.Columns.Add("plot_code");
+			recent.Columns.Add("section_grid");
+			recent.Columns.Add("classification_name");
+			recent.Columns.Add("current_status");
+			recent.Columns.Add("occupant_owner");
+			recent.Columns.Add("occupant_name");
+			recent.Columns.Add("owner_family");
+			recent.Columns.Add("plot_valuation");
+			recent.Columns.Add("plot_notes");
+
+			foreach (DataRow plot in plots.Rows.Cast<DataRow>().Reverse().Take(5))
+			{
+				string code = GetPlotValue(plot, "plot_code", "plot_id");
+				string status = GetPlotValue(plot, "current_status", "status");
+				string occupant = GetPlotValue(plot, "occupant_owner", "occupant", "owner");
+				string occupantName = GetPlotValue(plot, "occupant_name");
+				if (string.IsNullOrWhiteSpace(occupant) || occupant == "—")
+					occupant = status.Equals("Available", StringComparison.OrdinalIgnoreCase) ? "Available Plot" : code;
+				string notes = GetPlotValue(plot, "plot_notes", "field_notes", "plot_note", "notes");
+				string ownerFamily = GetPlotValue(plot, "owner_family");
+				string recordDate = GetPlotValue(plot, "registered_date", "date_registered_at", "created_at");
+				if (string.IsNullOrWhiteSpace(recordDate)) recordDate = "—";
+
+				recent.Rows.Add(
+					recordDate,
+					occupant,
+					GetPlotValue(plot, "classification_name", "classification", "plot_type"),
+					status,
+					"View →",
+					code,
+					GetPlotValue(plot, "section_grid", "section", "section_name"),
+					GetPlotValue(plot, "classification_name", "classification", "plot_type"),
+					status,
+					occupant,
+					occupantName,
+					ownerFamily,
+					GetPlotValue(plot, "plot_valuation", "official_price", "price"),
+					notes);
+			}
+
+			return recent;
+		}
+
+		private static string GetPlotValue(DataRow row, params string[] columnNames)
+		{
+			foreach (string columnName in columnNames)
+				if (row.Table.Columns.Contains(columnName) && row[columnName] != DBNull.Value)
+					return Convert.ToString(row[columnName]);
+			return string.Empty;
 		}
 
 		public DataTable GetAvailablePlots() => QueryTable("SELECT p.plot_id, p.plot_code + N' — ' + c.classification_name AS display_text, p.official_price FROM dbo.plots p INNER JOIN dbo.plot_statuses s ON s.plot_status_id = p.plot_status_id INNER JOIN dbo.plot_classifications c ON c.classification_id = p.classification_id WHERE s.status_name = N'Available' ORDER BY p.plot_code");
 		public DataTable GetAllPlotsLookup() => QueryTable("SELECT plot_id, plot_code + N' (' + ISNULL(grid_position, N'-') + N')' AS display_text FROM dbo.plots ORDER BY plot_code");
 		public DataTable GetPaymentMethodsLookup() => QueryTable("SELECT payment_method_id, method_name FROM dbo.payment_methods ORDER BY payment_method_id");
-		public DataTable GetSectionsLookup() => QueryTable("SELECT section_id, section_name FROM dbo.cemetery_sections ORDER BY section_name");
+		public DataTable GetSectionsLookup()
+		{
+			DataTable configuredSections = QueryTable("SELECT section_id, section_name FROM dbo.cemetery_sections ORDER BY section_name");
+			string[] sectionChoices =
+			{
+				"Section A - St. Gabriel (Lawn Lots)",
+				"Section B - St. Michael (Family Estates)",
+				"Section C - St. Raphael (Columbarium)",
+				"Section D - Holy Cross (Garden Circle)"
+			};
+			DataTable choices = new DataTable();
+			choices.Columns.Add("section_id", typeof(int));
+			choices.Columns.Add("section_name", typeof(string));
+
+			for (int i = 0; i < sectionChoices.Length; i++)
+			{
+				string prefix = sectionChoices[i].Substring(0, 9);
+				DataRow match = configuredSections.AsEnumerable().FirstOrDefault(row =>
+					row["section_name"].ToString().StartsWith(prefix, StringComparison.OrdinalIgnoreCase));
+				choices.Rows.Add(match == null ? DBNull.Value : match["section_id"], sectionChoices[i]);
+			}
+
+			return choices;
+		}
+
 		public DataTable GetClassificationsLookup() => QueryTable("SELECT classification_id, classification_name FROM dbo.plot_classifications ORDER BY classification_id");
-		public DataTable GetPlotStatusesLookup() => QueryTable("SELECT status_name FROM dbo.plot_statuses ORDER BY plot_status_id");
+		public DataTable GetPlotStatusesLookup() => QueryTable("SELECT status_name FROM dbo.plot_statuses WHERE status_name IN (N'Available', N'Reserved', N'Occupied') ORDER BY CASE status_name WHEN N'Available' THEN 1 WHEN N'Reserved' THEN 2 WHEN N'Occupied' THEN 3 END");
 		public DataTable GetWorkTypesLookup() => QueryTable("SELECT work_type_id, work_type_name FROM dbo.maintenance_work_types ORDER BY work_type_id");
 		public DataTable GetPrioritiesLookup() => QueryTable("SELECT priority_id, priority_name FROM dbo.maintenance_priorities ORDER BY priority_id");
 

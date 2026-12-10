@@ -2,6 +2,7 @@
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using System.Linq;
 using System.Windows.Forms;
 using CMS_TAHANAN.Patterns;
 
@@ -370,6 +371,89 @@ namespace CMS_TAHANAN
 			}
 		}
 
+		public static void ShowBurialPlotDetailsDialog(string plotCode, string section, string classification, string status, string occupant, string ownerFamily, string plotInfo, string notes)
+		{
+			string valuation = !string.IsNullOrWhiteSpace(plotInfo) ? plotInfo : "Not recorded";
+			string registeredDate = "Not recorded";
+			string owner = string.IsNullOrWhiteSpace(occupant) || occupant.Trim() == "—" ? "Not assigned" : occupant.Trim();
+			string deedHolder = string.IsNullOrWhiteSpace(ownerFamily) || ownerFamily.Trim() == "—" ? "Not recorded" : ownerFamily.Trim();
+			string visibleNotes = string.Join(Environment.NewLine, (notes ?? string.Empty).Replace(((char)13).ToString(), string.Empty).Split(new[] { (char)10 }, StringSplitOptions.RemoveEmptyEntries)
+				.Where(line => !line.StartsWith("Occupant / Applicant Name:", StringComparison.OrdinalIgnoreCase) &&
+					!line.StartsWith("Owner / Family Deed:", StringComparison.OrdinalIgnoreCase))).Trim();
+			if (string.IsNullOrWhiteSpace(visibleNotes)) visibleNotes = "No additional notes recorded.";
+			string sectionText = string.IsNullOrWhiteSpace(section) ? "Not recorded" : section.Trim();
+			string statusText = string.IsNullOrWhiteSpace(status) ? "Not recorded" : status.Trim();
+
+			using (Form dlg = new Form
+			{
+				Text = "Burial Plot Details",
+				ClientSize = new Size(540, 570),
+				StartPosition = FormStartPosition.CenterParent,
+				FormBorderStyle = FormBorderStyle.FixedDialog,
+				MaximizeBox = false,
+				MinimizeBox = false,
+				BackColor = Color.FromArgb(250, 248, 244),
+				Font = new Font("Segoe UI", 9F)
+			})
+			{
+				Color forest = Color.FromArgb(23, 65, 47);
+				Color ink = Color.FromArgb(55, 53, 49);
+				Panel header = new Panel { Location = new Point(0, 0), Size = new Size(540, 78), BackColor = forest };
+				header.Controls.Add(new Label { Text = "◉", Left = 22, Top = 18, Width = 42, Height = 42, TextAlign = ContentAlignment.MiddleCenter, ForeColor = Color.FromArgb(126, 223, 180), BackColor = Color.FromArgb(40, 88, 63), Font = new Font("Segoe UI Symbol", 18F) });
+				header.Controls.Add(new Label { Text = plotCode, Left = 72, Top = 17, Width = 390, Height = 25, ForeColor = Color.White, Font = new Font("Georgia", 13F, FontStyle.Bold), AutoEllipsis = true });
+				header.Controls.Add(new Label { Text = sectionText, Left = 73, Top = 43, Width = 390, Height = 20, ForeColor = Color.FromArgb(161, 220, 191), Font = new Font("Segoe UI", 8.5F), AutoEllipsis = true });
+				Button close = new Button { Text = "×", Width = 34, Height = 34, Anchor = AnchorStyles.Top | AnchorStyles.Right, FlatStyle = FlatStyle.Flat, ForeColor = Color.FromArgb(220, 228, 223), BackColor = forest, Font = new Font("Segoe UI", 20F), Cursor = Cursors.Hand };
+				close.FlatAppearance.BorderSize = 0;
+				close.Left = dlg.ClientSize.Width - close.Width - 14;
+				close.Top = 20;
+				close.Click += (s, e) => dlg.Close();
+				header.Controls.Add(close);
+				header.Resize += (s, e) => close.Left = header.ClientSize.Width - close.Width - 14;
+				dlg.Controls.Add(header);
+
+				Panel body = new Panel { Location = new Point(0, 78), Size = new Size(540, 492), BackColor = Color.FromArgb(250, 248, 244) };
+				dlg.Controls.Add(body);
+				body.Controls.Add(new Label { Text = "CLASSIFICATION", Left = 24, Top = 20, Width = 220, Height = 18, ForeColor = Color.FromArgb(135, 130, 120), Font = new Font("Segoe UI", 7.5F, FontStyle.Bold) });
+				body.Controls.Add(new Label { Text = string.IsNullOrWhiteSpace(classification) ? "Not recorded" : classification, Left = 24, Top = 39, Width = 250, Height = 26, ForeColor = ink, Font = new Font("Georgia", 13F, FontStyle.Bold), AutoEllipsis = true });
+				body.Controls.Add(new Label { Text = "CURRENT STATUS", Left = 335, Top = 20, Width = 175, Height = 18, ForeColor = Color.FromArgb(135, 130, 120), Font = new Font("Segoe UI", 7.5F, FontStyle.Bold), TextAlign = ContentAlignment.MiddleRight });
+				Label statusValue = new Label { Text = "●  " + statusText, Left = 335, Top = 39, Width = 175, Height = 25, ForeColor = Color.FromArgb(55, 53, 49), BackColor = Color.FromArgb(235, 232, 225), Font = new Font("Segoe UI", 8F, FontStyle.Bold), TextAlign = ContentAlignment.MiddleCenter, AutoEllipsis = true };
+				body.Controls.Add(statusValue);
+				body.Controls.Add(new Panel { Left = 24, Top = 76, Width = 486, Height = 1, BackColor = Color.FromArgb(230, 226, 218) });
+
+				AddBurialPlotInfoCard(body, "OCCUPANT NAME", owner, 24, 96);
+				AddBurialPlotInfoCard(body, "DEED HOLDER / FAMILY", deedHolder, 270, 96);
+				AddBurialPlotInfoCard(body, "INTERMENT / REGISTRATION", registeredDate, 24, 174);
+				AddBurialPlotInfoCard(body, "OFFICIAL VALUATION", valuation, 270, 174);
+
+				Panel details = new Panel { Left = 24, Top = 260, Width = 486, Height = 174, BackColor = Color.White, BorderStyle = BorderStyle.FixedSingle };
+				details.Controls.Add(new Label { Text = "Dimensions:", Left = 14, Top = 12, Width = 165, Height = 20, ForeColor = Color.FromArgb(105, 101, 94) });
+				details.Controls.Add(new Label { Text = "Not recorded", Left = 180, Top = 12, Width = 288, Height = 20, ForeColor = ink, TextAlign = ContentAlignment.MiddleRight });
+				details.Controls.Add(new Label { Text = "Cemetery Grid Position:", Left = 14, Top = 38, Width = 165, Height = 20, ForeColor = Color.FromArgb(105, 101, 94) });
+				details.Controls.Add(new Label { Text = sectionText, Left = 180, Top = 38, Width = 288, Height = 20, ForeColor = ink, TextAlign = ContentAlignment.MiddleRight, AutoEllipsis = true });
+				details.Controls.Add(new Label { Text = "Certificate of Perpetual Care:", Left = 14, Top = 64, Width = 195, Height = 20, ForeColor = Color.FromArgb(105, 101, 94) });
+				details.Controls.Add(new Label { Text = "Not recorded", Left = 210, Top = 64, Width = 258, Height = 20, ForeColor = Color.FromArgb(40, 125, 94), Font = new Font("Segoe UI", 8F, FontStyle.Bold), TextAlign = ContentAlignment.MiddleRight });
+				details.Controls.Add(new Panel { Left = 12, Top = 92, Width = 460, Height = 1, BackColor = Color.FromArgb(238, 235, 229) });
+				details.Controls.Add(new Label { Text = "Notes:", Left = 14, Top = 100, Width = 440, Height = 18, ForeColor = Color.FromArgb(135, 130, 120), Font = new Font("Segoe UI", 8F, FontStyle.Bold) });
+				details.Controls.Add(new Label { Text = visibleNotes, Left = 14, Top = 120, Width = 440, Height = 34, ForeColor = Color.FromArgb(105, 101, 94), Font = new Font("Segoe UI", 8F, FontStyle.Italic), AutoEllipsis = true });
+				body.Controls.Add(details);
+
+				Button btnClose = new Button { Text = "Close", Width = 92, Height = 38, Left = 418, Top = 454, BackColor = Color.FromArgb(235, 232, 225), ForeColor = ink, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9F, FontStyle.Bold), Cursor = Cursors.Hand };
+				btnClose.FlatAppearance.BorderSize = 0;
+				btnClose.Click += (s, e) => dlg.Close();
+				body.Controls.Add(btnClose);
+				Form ownerForm = Form.ActiveForm;
+				if (ownerForm == null) dlg.ShowDialog(); else dlg.ShowDialog(ownerForm);
+			}
+		}
+
+		private static void AddBurialPlotInfoCard(Control parent, string title, string value, int left, int top)
+		{
+			Panel card = new Panel { Left = left, Top = top, Width = 240, Height = 66, BackColor = Color.FromArgb(239, 236, 228) };
+			card.Controls.Add(new Label { Text = title, Left = 12, Top = 10, Width = 216, Height = 17, ForeColor = Color.FromArgb(135, 130, 120), Font = new Font("Segoe UI", 7.5F, FontStyle.Bold), AutoEllipsis = true });
+			card.Controls.Add(new Label { Text = string.IsNullOrWhiteSpace(value) ? "Not recorded" : value, Left = 12, Top = 31, Width = 216, Height = 23, ForeColor = Color.FromArgb(55, 53, 49), Font = new Font("Segoe UI", 9F, FontStyle.Bold), AutoEllipsis = true });
+			parent.Controls.Add(card);
+		}
+
 		public static bool ShowAddPlotDialog(TahananSystemFacade facade)
 		{
 			DataTable sections;
@@ -388,7 +472,13 @@ namespace CMS_TAHANAN
 				previewOnly = true;
 				lookupError = ex.Message;
 				sections = CreatePlotPreviewLookup("section_id", typeof(int), "section_name", typeof(string), 1, "Section A - St. Gabriel (Lawn Lots)");
+				sections.Rows.Add(2, "Section B - St. Michael (Family Estates)");
+				sections.Rows.Add(3, "Section C - St. Raphael (Columbarium)");
+				sections.Rows.Add(4, "Section D - Holy Cross (Garden Circle)");
 				plotTypes = CreatePlotPreviewLookup("classification_id", typeof(int), "classification_name", typeof(string), 1, "Standard Plot");
+				plotTypes.Rows.Add(2, "Family Plot");
+				plotTypes.Rows.Add(3, "Premium Garden");
+				plotTypes.Rows.Add(4, "Cremation Plot");
 				statuses = CreatePlotPreviewLookup("status_name", typeof(string), null, null, "Available", null);
 				statuses.Rows.Add("Occupied");
 				statuses.Rows.Add("Reserved");
@@ -424,7 +514,13 @@ namespace CMS_TAHANAN
 				TextBox txtPrice = AddPlotTextField(dlg, "PRICE (PHP)", 484, 224, 206, "65000");
 				TextBox txtBlock = AddPlotTextField(dlg, "BLOCK / SECTOR", 32, 315, 319, "Block 7");
 				TextBox txtRow = AddPlotTextField(dlg, "ROW / LOT NUMBER", 371, 315, 319, "Row A-01");
-				TextBox txtNotes = AddPlotTextField(dlg, "FIELD NOTES & MARKER SPECIFICATIONS", 32, 406, 658, "");
+				TextBox txtApplicant = AddPlotTextField(dlg, "OCCUPANT / APPLICANT NAME", 32, 406, 319, "", out Label lblApplicant);
+				TextBox txtOwner = AddPlotTextField(dlg, "OWNER / FAMILY DEED", 371, 406, 319, "", out Label lblOwner);
+				lblApplicant.Visible = false;
+				txtApplicant.Visible = false;
+				lblOwner.Visible = false;
+				txtOwner.Visible = false;
+				TextBox txtNotes = AddPlotTextField(dlg, "FIELD NOTES & MARKER SPECIFICATIONS", 32, 406, 658, "", out Label lblNotes);
 				txtNotes.Multiline = true;
 				txtNotes.Height = 72;
 				txtNotes.ScrollBars = ScrollBars.Vertical;
@@ -448,9 +544,10 @@ namespace CMS_TAHANAN
 					}
 				};
 
+				Label previewNotice = null;
 				if (previewOnly)
 				{
-					Label previewNotice = new Label
+					previewNotice = new Label
 					{
 						Text = "Database unavailable — preview only. Saving is disabled until the database connects.",
 						Left = 32,
@@ -472,11 +569,47 @@ namespace CMS_TAHANAN
 				Button btnSave = new Button { Text = "✓  Save Plot Record", Left = 476, Top = 548, Width = 214, Height = 52, BackColor = forest, ForeColor = Color.White, FlatStyle = FlatStyle.Flat, Font = new Font("Segoe UI", 9.5F, FontStyle.Bold), Cursor = Cursors.Hand };
 				btnSave.FlatAppearance.BorderSize = 0;
 				btnSave.Enabled = !previewOnly;
+
+				Action updateConditionalFields = () =>
+				{
+					bool showOccupantFields = string.Equals(cboStatus.Text.Trim(), "Reserved", StringComparison.OrdinalIgnoreCase) ||
+						string.Equals(cboStatus.Text.Trim(), "Occupied", StringComparison.OrdinalIgnoreCase);
+					lblApplicant.Visible = showOccupantFields;
+					txtApplicant.Visible = showOccupantFields;
+					lblOwner.Visible = showOccupantFields;
+					txtOwner.Visible = showOccupantFields;
+
+					int notesTop = showOccupantFields ? 482 : 406;
+					int previewTop = showOccupantFields ? 584 : 502;
+					int dividerTop = showOccupantFields ? 610 : 526;
+					int footerTop = showOccupantFields ? 632 : 548;
+					dlg.ClientSize = new Size(716, showOccupantFields ? 704 : 628);
+					lblNotes.Top = notesTop;
+					txtNotes.Top = notesTop + 21;
+					if (previewNotice != null) previewNotice.Top = previewTop;
+					divider.Top = dividerTop;
+					btnCancel.Top = footerTop;
+					btnSave.Top = footerTop;
+				};
+				cboStatus.SelectedIndexChanged += (s, e) => updateConditionalFields();
+				updateConditionalFields();
 				btnSave.Click += (s, e) =>
 				{
 					if (string.IsNullOrWhiteSpace(txtCode.Text) || string.IsNullOrWhiteSpace(txtBlock.Text) || string.IsNullOrWhiteSpace(txtRow.Text))
 					{
 						MessageBox.Show("Enter a plot identifier, block, and row/lot number.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+						return;
+					}
+					if (cboSection.SelectedValue == null || cboSection.SelectedValue == DBNull.Value)
+					{
+						MessageBox.Show("This sanctuary section is not configured in the database. Select a configured section or ask an administrator to add it.", "Section Not Configured", MessageBoxButtons.OK, MessageBoxIcon.Warning);
+						return;
+					}
+					bool requiresOccupantDetails = string.Equals(cboStatus.Text.Trim(), "Reserved", StringComparison.OrdinalIgnoreCase) ||
+						string.Equals(cboStatus.Text.Trim(), "Occupied", StringComparison.OrdinalIgnoreCase);
+					if (requiresOccupantDetails && (string.IsNullOrWhiteSpace(txtApplicant.Text) || string.IsNullOrWhiteSpace(txtOwner.Text)))
+					{
+						MessageBox.Show("Enter the occupant/applicant name and owner/family deed for reserved or occupied plots.", "Validation", MessageBoxButtons.OK, MessageBoxIcon.Warning);
 						return;
 					}
 					if (!decimal.TryParse(txtPrice.Text, out decimal price) || price < 0)
@@ -487,6 +620,12 @@ namespace CMS_TAHANAN
 					try
 					{
 						string notes = txtNotes.Text == (string)txtNotes.Tag ? "" : txtNotes.Text.Trim();
+						if (requiresOccupantDetails)
+						{
+							string assignment = "Occupant / Applicant Name: " + txtApplicant.Text.Trim() + Environment.NewLine +
+								"Owner / Family Deed: " + txtOwner.Text.Trim();
+							notes = string.IsNullOrWhiteSpace(notes) ? assignment : notes + Environment.NewLine + Environment.NewLine + assignment;
+						}
 						facade.AddNewBurialPlot(txtCode.Text.Trim(), Convert.ToInt32(cboSection.SelectedValue), Convert.ToInt32(cboType.SelectedValue), cboStatus.SelectedValue.ToString(), txtBlock.Text.Trim(), txtRow.Text.Trim(), notes, price);
 						MessageBox.Show($"Plot {txtCode.Text.Trim().ToUpper()} added!", "Success", MessageBoxButtons.OK, MessageBoxIcon.Information);
 						dlg.DialogResult = DialogResult.OK;
@@ -517,7 +656,12 @@ namespace CMS_TAHANAN
 
 		private static TextBox AddPlotTextField(Form form, string labelText, int left, int top, int width, string initialValue)
 		{
-			Label label = new Label { Text = labelText, Left = left, Top = top, AutoSize = true, ForeColor = Color.FromArgb(97, 94, 88), Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) };
+			return AddPlotTextField(form, labelText, left, top, width, initialValue, out Label unusedLabel);
+		}
+
+		private static TextBox AddPlotTextField(Form form, string labelText, int left, int top, int width, string initialValue, out Label label)
+		{
+			label = new Label { Text = labelText, Left = left, Top = top, AutoSize = true, ForeColor = Color.FromArgb(97, 94, 88), Font = new Font("Segoe UI", 8.5F, FontStyle.Bold) };
 			TextBox input = new TextBox { Left = left, Top = top + 21, Width = width, Height = 47, AutoSize = false, Text = initialValue, BorderStyle = BorderStyle.FixedSingle, BackColor = Color.White, ForeColor = Color.FromArgb(55, 53, 49), Font = new Font("Segoe UI", 10F) };
 			form.Controls.Add(label);
 			form.Controls.Add(input);

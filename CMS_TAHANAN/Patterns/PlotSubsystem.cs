@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Data;
+using System.Linq;
 using System.Data.SqlClient;
 
 namespace CMS_TAHANAN.Patterns
@@ -16,23 +17,66 @@ namespace CMS_TAHANAN.Patterns
 
 		public DataTable GetAllPlots()
 		{
+			string notesColumn = FindPlotNotesColumn();
+			string notesSelect = notesColumn == null ? "CAST(N'' AS NVARCHAR(MAX))" : "COALESCE(p.[" + notesColumn + "], N'')";
 			string sql = @"
-                SELECT plot_code,
-                       section_name + N' (' + ISNULL(grid_position, N'-') + N')' AS section_grid,
-                       classification_name,
-                       current_status,
-                       N'—' AS occupant_owner,
-                       N'₱' + FORMAT(official_price, 'N2') AS date_registered
-                FROM dbo.vw_plot_inventory
-                ORDER BY plot_code";
+				SELECT v.plot_code,
+					   v.section_name + N' (' + ISNULL(v.grid_position, N'-') + N')' AS section_grid,
+					   v.classification_name,
+					   v.current_status,
+					   N'—' AS occupant_owner,
+					   N'' AS occupant_name,
+					   N'₱' + FORMAT(v.official_price, 'N2') AS date_registered,
+					   " + notesSelect + @" AS plot_notes,
+					   N'' AS owner_family,
+					   v.official_price AS plot_valuation
+				FROM dbo.vw_plot_inventory v
+				LEFT JOIN dbo.plots p ON p.plot_code = v.plot_code
+				ORDER BY v.plot_code";
 
 			using (SqlConnection conn = new SqlConnection(_connString))
 			using (SqlDataAdapter da = new SqlDataAdapter(sql, conn))
 			{
 				DataTable dt = new DataTable();
 				da.Fill(dt);
+				foreach (DataRow row in dt.Rows)
+				{
+					string notes = Convert.ToString(row["plot_notes"]);
+					string occupant = ReadPlotNoteValue(notes, "Occupant / Applicant Name:");
+					string ownerFamily = ReadPlotNoteValue(notes, "Owner / Family Deed:");
+					row["occupant_name"] = occupant;
+					row["owner_family"] = ownerFamily;
+					row["occupant_owner"] = string.Join(Environment.NewLine, new[] { occupant, ownerFamily }.Where(value => !string.IsNullOrWhiteSpace(value)));
+					if (string.IsNullOrWhiteSpace(Convert.ToString(row["occupant_owner"]))) row["occupant_owner"] = "—";
+				}
 				return dt;
 			}
+		}
+
+		private string FindPlotNotesColumn()
+		{
+			using (SqlConnection conn = new SqlConnection(_connString))
+			using (SqlDataAdapter da = new SqlDataAdapter("SELECT TOP 0 * FROM dbo.plots", conn))
+			{
+				DataTable schema = new DataTable();
+				da.Fill(schema);
+				string[] candidates = { "field_notes", "marker_specifications", "plot_notes", "notes" };
+				foreach (string candidate in candidates)
+					foreach (DataColumn column in schema.Columns)
+						if (string.Equals(column.ColumnName, candidate, StringComparison.OrdinalIgnoreCase))
+							return column.ColumnName;
+			}
+			return null;
+		}
+
+		private static string ReadPlotNoteValue(string notes, string label)
+		{
+			foreach (string line in (notes ?? string.Empty).Replace(((char)13).ToString(), string.Empty).Split(new[] { (char)10 }, StringSplitOptions.RemoveEmptyEntries))
+			{
+				if (line.StartsWith(label, StringComparison.OrdinalIgnoreCase))
+					return line.Substring(label.Length).Trim();
+			}
+			return string.Empty;
 		}
 
 

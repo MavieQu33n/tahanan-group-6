@@ -31,6 +31,7 @@ namespace CMS_TAHANAN
 		private readonly List<Control> _accountManagementControls = new List<Control>();
 		private readonly List<Control> _notificationControls = new List<Control>();
 		private readonly List<Control> _systemPreferenceControls = new List<Control>();		private readonly string[] _plotStatuses = { "All", "Available", "Occupied", "Reserved" };
+		private readonly HashSet<string> _hiddenBurialPlotCodes = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
 		private readonly Panel[] _plotSummaryCards = new Panel[4];
 		private readonly Label[] _plotCardIndicators = new Label[4];
 		private readonly Label[] _plotCardIcons = new Label[4];
@@ -95,6 +96,8 @@ namespace CMS_TAHANAN
 			btnSettings.Click += btnSettings_Click;
 			WireDashboardNavigationLinks();
 			InitializeBurialPlotStatusNavigation();
+			InitializeBurialPlotActions();
+			InitializeRecentRecords();
 
 			WireAllModuleButtonsAndFilters();
 			EnhanceAllPagesForDefense();
@@ -397,7 +400,7 @@ namespace CMS_TAHANAN
 
 			ShowPage(_isStaffUser ? pnlStaffDashboard : tlpDashboard);
 			SetActiveNavigationButton(btnDashboard);
-			if (isAdmin && !previewOnly) RefreshAdminDashboard();
+			if (isAdmin) RefreshAdminDashboard();
 
 		}
 
@@ -1633,7 +1636,6 @@ namespace CMS_TAHANAN
 			lblTodayLocation.Text = "Today in Davao";
 			lblMemorialDate.Text = "Synchronizing...";
 			lblMemorialTime.Text = "Please wait";
-			if (!_facade.IsPreviewMode) RefreshAdminDashboard();
 
 
 			if (await trustedClock.SynchronizeAsync(CancellationToken.None))
@@ -1759,6 +1761,90 @@ namespace CMS_TAHANAN
 			}
 			catch { }
 		}
+
+		private void InitializeBurialPlotActions()
+		{
+			colActions.DataPropertyName = null;
+			dgvBurialPlots.CellPainting += dgvBurialPlots_CellPainting;
+			dgvBurialPlots.CellMouseClick += dgvBurialPlots_CellMouseClick;
+			dgvBurialPlots.CellMouseMove += (s, e) =>
+			{
+				if (e.RowIndex >= 0 && e.ColumnIndex == colActions.Index)
+					dgvBurialPlots.Cursor = Cursors.Hand;
+				else
+					dgvBurialPlots.Cursor = Cursors.Default;
+			};
+		}
+
+		private void dgvBurialPlots_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+		{
+			if (e.RowIndex < 0 || e.ColumnIndex != colActions.Index) return;
+
+			e.Handled = true;
+			e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
+
+			Rectangle bounds = e.CellBounds;
+			int buttonSize = 24;
+			int left = bounds.Left + Math.Max(4, (bounds.Width - buttonSize * 2) / 2);
+			int top = bounds.Top + (bounds.Height - buttonSize) / 2;
+			string[] glyphs = { "\uE7B3", "\uE74D" };
+			Color[] colors = { Color.FromArgb(55, 105, 78), Color.FromArgb(175, 74, 74) };
+
+			using (Font iconFont = new Font("Segoe MDL2 Assets", 9F, FontStyle.Regular))
+			{
+				for (int i = 0; i < glyphs.Length; i++)
+				{
+					Rectangle iconBounds = new Rectangle(left + i * buttonSize, top, buttonSize, buttonSize);
+					using (SolidBrush brush = new SolidBrush(colors[i]))
+						e.Graphics.DrawString(glyphs[i], iconFont, brush, iconBounds, new StringFormat
+						{
+							Alignment = StringAlignment.Center,
+							LineAlignment = StringAlignment.Center
+						});
+				}
+			}
+		}
+
+		private void dgvBurialPlots_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e)
+		{
+			if (e.RowIndex < 0 || e.ColumnIndex != colActions.Index) return;
+
+			int buttonSize = 24;
+			Rectangle cellBounds = dgvBurialPlots.GetCellDisplayRectangle(e.ColumnIndex, e.RowIndex, false);
+			int left = Math.Max(4, (cellBounds.Width - buttonSize * 2) / 2);
+			int actionIndex = (e.Location.X - left) / buttonSize;
+			if (actionIndex < 0 || actionIndex > 1) return;
+
+			DataGridViewRow row = dgvBurialPlots.Rows[e.RowIndex];
+			string plotCode = row.Cells[colPlotID.Index].Value?.ToString() ?? string.Empty;
+			if (string.IsNullOrWhiteSpace(plotCode)) return;
+
+			if (actionIndex == 0)
+			{
+				DataRowView plotData = row.DataBoundItem as DataRowView;
+				string plotInfo = plotData != null && plotData.Row.Table.Columns.Contains("plot_valuation")
+					? "₱" + Convert.ToDecimal(plotData["plot_valuation"]).ToString("N2")
+					: row.Cells[colDateRegistered.Index].Value?.ToString() ?? string.Empty;
+				ActionDialogs.ShowBurialPlotDetailsDialog(
+					plotCode,
+					row.Cells[colSection.Index].Value?.ToString(),
+					row.Cells[colPlotType.Index].Value?.ToString(),
+					row.Cells[colStatu.Index].Value?.ToString(),
+					plotData != null && plotData.Row.Table.Columns.Contains("occupant_name") ? plotData["occupant_name"].ToString() : row.Cells[colOccupant.Index].Value?.ToString(),
+					plotData != null && plotData.Row.Table.Columns.Contains("owner_family") ? plotData["owner_family"].ToString() : string.Empty,
+					plotInfo,
+					plotData != null && plotData.Row.Table.Columns.Contains("plot_notes") ? plotData["plot_notes"].ToString() : string.Empty);
+				return;
+			}
+
+			if (MessageBox.Show(
+				"Hide burial plot " + plotCode + " from this screen? Its database record will be kept unchanged for backup and recovery.",
+				"Hide Burial Plot", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+			{
+				_hiddenBurialPlotCodes.Add(plotCode);
+				FilterFirstDataGrid(pnlBurialPlotsPage, txtPlotSearch.Text.Trim());
+			}
+		}
 		private void LoadPaymentsViaFacade() { try { BindFirstDataGrid(pnlPaymentsPage, _facade.LoadPaymentLedger()); } catch { } }
 
 		private void UpdateKpiCardsViaFacade()
@@ -1786,8 +1872,64 @@ namespace CMS_TAHANAN
 			catch { }
 		}
 
+		private void InitializeRecentRecords()
+		{
+			dgvRecentRecords.CellClick += dgvRecentRecords_CellClick;
+			txtSearchRecords.TextChanged += (s, e) => FilterFirstDataGrid(pnlRecentRecords, txtSearchRecords.Text.Trim());
+			dgvRecentRecords.Location = new Point(12, 132);
+			dgvRecentRecords.Anchor = AnchorStyles.Top | AnchorStyles.Bottom | AnchorStyles.Left | AnchorStyles.Right;
+			pnlRecentRecords.Resize += (s, e) =>
+				dgvRecentRecords.Size = new Size(Math.Max(100, pnlRecentRecords.ClientSize.Width - 24), Math.Max(80, pnlRecentRecords.ClientSize.Height - 144));
+			dgvRecentRecords.Size = new Size(Math.Max(100, pnlRecentRecords.ClientSize.Width - 24), Math.Max(80, pnlRecentRecords.ClientSize.Height - 144));
+			WireActionButtonByText(tlpDashboard, "View all plots", (s, e) =>
+			{
+				SetActiveNavigationButton(btnBurialPlots);
+				btnBurialPlots_Click(btnBurialPlots, EventArgs.Empty);
+			});
+		}
+
+		private void BindRecentRecords(DataTable records)
+		{
+			DataGridViewColumn[] columns = { colDate, colName, colType, colStatus, colAction };
+			string[] properties = { "record_date", "actor_name", "record_type", "status_label", "action_text" };
+			for (int i = 0; i < columns.Length; i++)
+				columns[i].DataPropertyName = properties[i];
+
+			dgvRecentRecords.AutoGenerateColumns = false;
+			dgvRecentRecords.DataSource = records;
+			lblRecentSubtitle.Text = records.Rows.Count == 0
+				? "No plot records are available yet."
+				: "Showing " + records.Rows.Count + " plot records.";
+		}
+
+		private void dgvRecentRecords_CellClick(object sender, DataGridViewCellEventArgs e)
+		{
+			if (e.RowIndex < 0 || e.ColumnIndex != colAction.Index) return;
+			DataGridViewRow row = dgvRecentRecords.Rows[e.RowIndex];
+			if (!(row.DataBoundItem is DataRowView record)) return;
+
+			ActionDialogs.ShowBurialPlotDetailsDialog(
+				record["plot_code"].ToString(),
+				record["section_grid"].ToString(),
+				record["classification_name"].ToString(),
+					record["current_status"].ToString(),
+				record["occupant_name"].ToString(),
+				record["owner_family"].ToString(),
+				"₱" + Convert.ToDecimal(record["plot_valuation"]).ToString("N2"),
+				record["plot_notes"].ToString());
+		}
+
 		private void RefreshAdminDashboard()
 		{
+			try
+			{
+				BindRecentRecords(_facade.LoadDashboardRecentRecords());
+			}
+			catch (Exception ex)
+			{
+				lblRecentSubtitle.Text = "Could not load plot records: " + ex.Message;
+			}
+
 			try
 			{
 				DataRow summary = _facade.LoadDashboardSummary();
@@ -1808,18 +1950,7 @@ namespace CMS_TAHANAN
 					UpdateLabelTextByPrefix(tlpDashboard, "% of total", $"{pct}% of total");
 				}
 
-				// Bind Recent Records table (Date, Name, Type, Status, Action)
-				DataTable recent = _facade.LoadDashboardRecentRecords();
-				BindFirstDataGrid(tlpDashboard, recent);
-				WireSearchBoxes(tlpDashboard);
-				WireGridActionClicks(tlpDashboard, "Activity Record Details");
-
-				// Make "View all plots ->" jump to Burial Plots tab
-				WireActionButtonByText(tlpDashboard, "View all plots", (s, e) =>
-				{
-					SetActiveNavigationButton(btnBurialPlots);
-					btnBurialPlots_Click(btnBurialPlots, EventArgs.Empty);
-				});
+				// Keep dashboard records independent from the KPI summary query.
 			}
 			catch { }
 		}
@@ -2739,10 +2870,16 @@ namespace CMS_TAHANAN
 				{
 					grid.AutoGenerateColumns = false;
 					grid.AutoSizeColumnsMode = DataGridViewAutoSizeColumnsMode.Fill;
+					if (grid == dgvBurialPlots)
+					{
+						colActions.DataPropertyName = string.Empty;
+						colOccupant.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
+						grid.RowTemplate.Height = 48;
+					}
 					int dataColIndex = 0;
 					for (int i = 0; i < grid.Columns.Count && dataColIndex < data.Columns.Count; i++)
 					{
-						if (grid.Columns[i] is DataGridViewButtonColumn) continue;
+						if (grid.Columns[i] is DataGridViewButtonColumn || (grid == dgvBurialPlots && grid.Columns[i] == colActions)) continue;
 						grid.Columns[i].DataPropertyName = data.Columns[dataColIndex].ColumnName;
 						dataColIndex++;
 					}
@@ -2777,8 +2914,14 @@ namespace CMS_TAHANAN
 				if (ctrl is DataGridView grid && grid.DataSource is DataTable dt)
 				{
 					var filters = new List<string>();
-					if (grid == dgvBurialPlots && _selectedPlotStatus != "All" && dt.Columns.Contains("current_status"))
-						filters.Add("[current_status] = '" + _selectedPlotStatus.Replace("'", "''") + "'");
+					if (grid == dgvBurialPlots)
+					{
+						if (_selectedPlotStatus != "All" && dt.Columns.Contains("current_status"))
+							filters.Add("[current_status] = '" + _selectedPlotStatus.Replace("'", "''") + "'");
+						if (dt.Columns.Contains("plot_code"))
+							foreach (string hiddenCode in _hiddenBurialPlotCodes)
+								filters.Add("[plot_code] <> '" + hiddenCode.Replace("'", "''") + "'");
+					}
 
 					if (!string.IsNullOrWhiteSpace(query))
 					{
