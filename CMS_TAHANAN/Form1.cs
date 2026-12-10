@@ -114,9 +114,9 @@ namespace CMS_TAHANAN
 			{
 				Text = "Issue Deed of Sale",
 				Width = 175,
-				Height = 36,
+				Height = 44,
 				Left = 620,
-				Top = 24,
+				Top = 44,
 				BackColor = Color.FromArgb(40, 88, 63),
 				ForeColor = Color.White,
 				FlatStyle = FlatStyle.Flat,

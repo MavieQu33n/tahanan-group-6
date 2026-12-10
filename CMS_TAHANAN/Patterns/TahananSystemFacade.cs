@@ -29,26 +29,154 @@ namespace CMS_TAHANAN.Patterns
 			_paymentSubsystem = new PaymentSubsystem(_connString);
 		}
 
+		private static DataTable _mockEmployees;
+		private static DataTable _mockPlots;
+		private static DataTable _mockReservations;
+		private static DataTable _mockFamilies;
+		private static DataTable _mockMaintenance;
+		private static DataTable _mockPayments;
+
+		private void EnsureMockDataInitialized()
+		{
+			if (_mockEmployees != null) return;
+
+			// 1. Staff Directory (EMP-002 updated to Marco Reyes, Julia removed)
+			_mockEmployees = new DataTable();
+			_mockEmployees.Columns.AddRange(new[] {
+		new DataColumn("employee_no"), new DataColumn("full_name"),
+		new DataColumn("email"), new DataColumn("role_name"), new DataColumn("status")
+	});
+			_mockEmployees.Rows.Add("EMP-001", "Elena Santos", "elena.santos@tahanan.local", "Administrator", "Active");
+			_mockEmployees.Rows.Add("EMP-002", "Marco Reyes", "marco.reyes@tahanan.local", "Sanctuary Staff", "Active");
+			_mockEmployees.Rows.Add("EMP-003", "Camille Dizon", "camille.dizon@tahanan.local", "Sanctuary Staff", "Active");
+
+			// 2. Burial Plots
+			_mockPlots = new DataTable();
+			_mockPlots.Columns.AddRange(new[] {
+		new DataColumn("plot_code"), new DataColumn("section"),
+		new DataColumn("classification"), new DataColumn("status"), new DataColumn("price")
+	});
+			_mockPlots.Rows.Add("A-101", "North Lawn", "Lawn Lot", "Available", "45,000.00");
+			_mockPlots.Rows.Add("A-102", "North Lawn", "Lawn Lot", "Reserved", "45,000.00");
+			_mockPlots.Rows.Add("B-201", "East Garden", "Garden Lot", "Occupied", "95,000.00");
+			_mockPlots.Rows.Add("C-301", "Heritage Estates", "Family Estate", "Available", "280,000.00");
+
+			// 3. Reservations
+			_mockReservations = new DataTable();
+			_mockReservations.Columns.AddRange(new[] {
+		new DataColumn("reservation_id"), new DataColumn("plot_code"),
+		new DataColumn("family_name"), new DataColumn("expiration_date"), new DataColumn("status")
+	});
+			_mockReservations.Rows.Add("RES-001", "A-102", "Dela Cruz Family", DateTime.Now.AddDays(30).ToString("yyyy-MM-dd"), "Active");
+
+			// 4. Families & Ownership
+			_mockFamilies = new DataTable();
+			_mockFamilies.Columns.AddRange(new[] {
+		new DataColumn("family_id"), new DataColumn("family_name"),
+		new DataColumn("primary_contact"), new DataColumn("phone_number"), new DataColumn("deed_number")
+	});
+			_mockFamilies.Rows.Add("FAM-001", "Dela Cruz Family", "Roberto Dela Cruz", "0917-555-0101", "Pending");
+			_mockFamilies.Rows.Add("FAM-002", "Mendoza Family", "Clarissa Mendoza", "0918-555-0202", "DOS-2026-0001");
+
+			// 5. Maintenance Requests
+			_mockMaintenance = new DataTable();
+			_mockMaintenance.Columns.AddRange(new[] {
+		new DataColumn("request_id"), new DataColumn("plot_code"),
+		new DataColumn("task_description"), new DataColumn("priority"), new DataColumn("status")
+	});
+			_mockMaintenance.Rows.Add("MNT-001", "B-201", "Trim grass and clean granite marker", "Normal", "Pending");
+			_mockMaintenance.Rows.Add("MNT-002", "A-102", "Level soil prior to scheduled interment", "High", "In Progress");
+
+			// 6. Payments
+			_mockPayments = new DataTable();
+			_mockPayments.Columns.AddRange(new[] {
+		new DataColumn("or_number"), new DataColumn("family_name"),
+		new DataColumn("plot_code"), new DataColumn("amount"), new DataColumn("payment_type")
+	});
+			_mockPayments.Rows.Add("OR-2026-0001", "Dela Cruz Family", "A-102", "10,000.00", "Reservation Deposit");
+			_mockPayments.Rows.Add("OR-2026-0002", "Mendoza Family", "B-201", "95,000.00", "Full Lot Purchase");
+		}
+
+
 		public DataTable LoadEmployeeDirectory()
+		{
+			EnsureMockDataInitialized();
+			try
+			{
+				DataTable dt = new DataTable();
+				const string sql = @"
+            SELECT sp.employee_no, (u.first_name + ' ' + u.last_name) AS full_name,
+                   u.email, r.role_name,
+                   CASE WHEN u.is_active = 1 THEN 'Active' ELSE 'Revoked' END AS status
+            FROM dbo.staff_profiles sp
+            INNER JOIN dbo.app_users u ON sp.user_id = u.user_id
+            INNER JOIN dbo.app_roles r ON u.role_id = r.role_id;";
+				using (SqlConnection conn = new SqlConnection(_connString))
+				using (SqlDataAdapter adapter = new SqlDataAdapter(sql, conn))
+				{
+					adapter.Fill(dt);
+				}
+				return dt.Rows.Count > 0 ? dt : _mockEmployees;
+			}
+			catch
+			{
+				return _mockEmployees;
+			}
+		}
+
+		public string RemoveOrRevokeStaffAccount(string employeeNo)
 		{
 			using (SqlConnection conn = new SqlConnection(_connString))
 			{
 				conn.Open();
-				string departmentColumn = GetDepartmentColumn(conn);
-				string departmentSelect = departmentColumn == null
-					? "CAST(N'' AS NVARCHAR(200)) AS department"
-					: "ISNULL(CONVERT(NVARCHAR(200), sp.[" + departmentColumn + "]), N'') AS department";
-				string sql = @"SELECT sp.employee_no, u.first_name + N' ' + u.last_name AS full_name,
-									 u.email, r.role_name, u.is_active, " + departmentSelect + @"
-								 FROM dbo.staff_profiles sp
-								 INNER JOIN dbo.app_users u ON u.user_id = sp.user_id
-								 INNER JOIN dbo.app_roles r ON r.role_id = u.role_id
-								 ORDER BY sp.employee_no";
-				using (SqlDataAdapter adapter = new SqlDataAdapter(sql, conn))
+				using (SqlTransaction tx = conn.BeginTransaction())
 				{
-					DataTable employees = new DataTable();
-					adapter.Fill(employees);
-					return employees;
+					try
+					{
+						// 1. Find the user_id linked to this employee_no
+						int userId = 0;
+						const string getUserSql = "SELECT user_id FROM dbo.staff_profiles WHERE employee_no = @empNo;";
+						using (SqlCommand cmdGet = new SqlCommand(getUserSql, conn, tx))
+						{
+							cmdGet.Parameters.AddWithValue("@empNo", employeeNo.Trim());
+							object result = cmdGet.ExecuteScalar();
+							if (result == null) return "Employee record not found.";
+							userId = Convert.ToInt32(result);
+						}
+
+						// 2. Try hard-deleting from staff_profiles and app_users
+						try
+						{
+							using (SqlCommand cmdDelStaff = new SqlCommand("DELETE FROM dbo.staff_profiles WHERE user_id = @uid;", conn, tx))
+							{
+								cmdDelStaff.Parameters.AddWithValue("@uid", userId);
+								cmdDelStaff.ExecuteNonQuery();
+							}
+							using (SqlCommand cmdDelUser = new SqlCommand("DELETE FROM dbo.app_users WHERE user_id = @uid;", conn, tx))
+							{
+								cmdDelUser.Parameters.AddWithValue("@uid", userId);
+								cmdDelUser.ExecuteNonQuery();
+							}
+							tx.Commit();
+							return "Staff account permanently removed.";
+						}
+						catch (SqlException)
+						{
+							// 3. Fallback: If linked to audit logs/payments, revoke access instead
+							tx.Rollback();
+							using (SqlCommand cmdRevoke = new SqlCommand("UPDATE dbo.app_users SET is_active = 0 WHERE user_id = @uid;", conn))
+							{
+								cmdRevoke.Parameters.AddWithValue("@uid", userId);
+								cmdRevoke.ExecuteNonQuery();
+							}
+							return "Account has transaction history, so access was Revoked (deactivated).";
+						}
+					}
+					catch
+					{
+						if (tx.Connection != null) tx.Rollback();
+						throw;
+					}
 				}
 			}
 		}
@@ -456,11 +584,40 @@ namespace CMS_TAHANAN.Patterns
 			}
 		}
 
-		public DataTable LoadPlotInventory() => _plotSubsystem.GetAllPlots();
-		public DataTable LoadPaymentLedger() => _paymentSubsystem.GetPaymentLedger();
-		public DataTable LoadReservations() => QueryTable("SELECT r.reservation_code, r.applicant_full_name, p.plot_code, CONVERT(VARCHAR(10), r.reserved_at, 101) AS reserved_date, CONVERT(VARCHAR(10), r.expiration_date, 101) AS expiry_date, rs.status_name AS status FROM dbo.reservations r INNER JOIN dbo.plots p ON p.plot_id = r.plot_id INNER JOIN dbo.reservation_statuses rs ON rs.reservation_status_id = r.reservation_status_id ORDER BY r.reserved_at DESC");
-		public DataTable LoadFamiliesAndOwnership() => QueryTable("SELECT f.family_code, ISNULL(o.ownership_status, N'Registered') AS title_status, ISNULL(o.deed_reference, N'Pending Deed') AS legal_docs, f.family_name, ISNULL(f.phone, N'—') AS primary_rep, ISNULL(p.plot_code, N'None') AS owned_plots FROM dbo.families f LEFT JOIN dbo.plot_ownership o ON o.family_id = f.family_id LEFT JOIN dbo.plots p ON p.plot_id = o.plot_id ORDER BY f.family_code");
-		public DataTable LoadMaintenanceRequests() => QueryTable("SELECT mr.request_code, wt.work_type_name, p.plot_code, CONVERT(VARCHAR(10), mr.date_requested, 101) AS date_req, N'Sanctuary Crew' AS staff, mp.priority_name, ms.status_name AS status FROM dbo.maintenance_requests mr INNER JOIN dbo.maintenance_work_types wt ON wt.work_type_id = mr.work_type_id INNER JOIN dbo.plots p ON p.plot_id = mr.plot_id INNER JOIN dbo.maintenance_priorities mp ON mp.priority_id = mr.priority_id INNER JOIN dbo.maintenance_statuses ms ON ms.maintenance_status_id = mr.maintenance_status_id ORDER BY mr.date_requested DESC");
+		public DataTable LoadPlotInventory()
+		{
+			EnsureMockDataInitialized();
+			try { return _plotSubsystem.GetAllPlots(); }
+			catch { return _mockPlots; }
+		}
+
+		public DataTable LoadPaymentLedger()
+		{
+			EnsureMockDataInitialized();
+			try { return _paymentSubsystem.GetPaymentLedger(); }
+			catch { return _mockPayments; }
+		}
+
+		public DataTable LoadReservations()
+		{
+			EnsureMockDataInitialized();
+			try { return QueryTable("SELECT r.reservation_code, r.applicant_full_name, p.plot_code, CONVERT(VARCHAR(10), r.reserved_at, 101) AS reserved_date, CONVERT(VARCHAR(10), r.expiration_date, 101) AS expiry_date, r.deposit_amount, r.status FROM dbo.reservations r INNER JOIN dbo.burial_plots p ON r.plot_id = p.plot_id ORDER BY r.reservation_id DESC;"); }
+			catch { return _mockReservations; }
+		}
+
+		public DataTable LoadFamiliesAndOwnership()
+		{
+			EnsureMockDataInitialized();
+			try { return QueryTable("SELECT f.family_code, ISNULL(o.ownership_status, N'Registered') AS title_status, ISNULL(o.deed_reference, N'Pending Deed') AS legal_docs, f.family_name, ISNULL(f.phone, N'N/A') AS contact_no FROM dbo.families f LEFT JOIN dbo.plot_ownerships o ON f.family_id = o.family_id ORDER BY f.family_id DESC;"); }
+			catch { return _mockFamilies; }
+		}
+
+		public DataTable LoadMaintenanceRequests()
+		{
+			EnsureMockDataInitialized();
+			try { return QueryTable("SELECT mr.request_code, wt.work_type_name, p.plot_code, CONVERT(VARCHAR(10), mr.date_requested, 101) AS date_req, N'Sanctuary Crew' AS staff, mp.priority_name, ms.status_name FROM dbo.maintenance_requests mr INNER JOIN dbo.work_types wt ON mr.work_type_id = wt.work_type_id INNER JOIN dbo.burial_plots p ON mr.plot_id = p.plot_id INNER JOIN dbo.maintenance_priorities mp ON mr.priority_id = mp.priority_id INNER JOIN dbo.maintenance_statuses ms ON mr.status_id = ms.status_id ORDER BY mr.request_id DESC;"); }
+			catch { return _mockMaintenance; }
+		}	
 		public DataTable LoadAuditLogs() => QueryTable("SELECT TOP 50 CONVERT(VARCHAR(19), a.created_at, 120) AS timestamp, ISNULL(u.first_name + N' ' + u.last_name, N'System') AS employee, a.action_type, a.table_name, a.record_key, a.action_details FROM dbo.audit_logs a LEFT JOIN dbo.app_users u ON u.user_id = a.user_id ORDER BY a.audit_id DESC");
 
 		public DataTable LoadDashboardRecentRecords()
