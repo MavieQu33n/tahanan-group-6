@@ -84,7 +84,11 @@ namespace CMS_TAHANAN
 			btnDashboard.Click += btnDashboard_Click;
 			btnBurialPlots.Click += btnBurialPlots_Click;
 			btnClassification.Click += btnClassification_Click;
-			btnAddClassification.Click += (s, e) => ActionDialogs.ShowAddClassificationDialog(_facade);
+			btnAddClassification.Click += (s, e) =>
+			{
+				GraveClassificationInfo classification = ActionDialogs.ShowAddClassificationDialog(_facade);
+				if (classification != null) AddGraveClassificationCard(classification);
+			};
 			btnAddReservation.Click += btnAddReservation_Click;
 			btnAddFamily.Click += btnAddFamily_Click;
 			btnCreateMaintenanceRequest.Click += btnCreateMaintenanceRequest_Click;
@@ -97,6 +101,7 @@ namespace CMS_TAHANAN
 			WireDashboardNavigationLinks();
 			InitializeBurialPlotStatusNavigation();
 			InitializeBurialPlotActions();
+			InitializeFamiliesOwnershipActions();
 			InitializeRecentRecords();
 
 			WireAllModuleButtonsAndFilters();
@@ -280,8 +285,364 @@ namespace CMS_TAHANAN
 
 			pnlGCHeader.Resize += (s, e) => PositionGraveClassificationHeader();
 			pnlGCLegalBanner.Resize += (s, e) => PositionGraveClassificationLegalBanner(emblem);
+			tlpGCCards.GrowStyle = TableLayoutPanelGrowStyle.AddRows;
+			PopulateGraveClassificationCard(pnlCLS004, "CLS-004", "Cremation Columbarium Niche",
+				"Elegantly sculpted indoor and outdoor wall niche vaults crafted from polished white Carrara marble.",
+				"0.6m x 0.6m x 0.8m", "Holds up to 4 urns with interior bronze keepsake",
+				"8 available / 30 total", "Certificate of Columbarium Condominium Niche Ownership",
+				"Vertical Columbarium", "₱42,000");
+			PopulateGraveClassificationCard(pnlCLS005, "CLS-005", "Mausoleum / Private Crypt",
+				"Exclusive architectural family mausoleum with stained glass windows, gated wrought iron door, and walk-in sanctuary.",
+				"6.0m x 6.0m (36 sq.m)", "16 vaults (12 sarcophagi + 4 urn niches)",
+				"1 available / 6 total", "Perpetual Sanctuary Mausoleum Ground Grant & Architectural Rights",
+				"Premium Private Mausoleum", "₱750,000");
+			WireGraveClassificationDocumentButtons();
 			PositionGraveClassificationHeader();
 			PositionGraveClassificationLegalBanner(emblem);
+		}
+
+		private void WireGraveClassificationDocumentButtons()
+		{
+			WireDocumentControl(lblCLS001ViewDocument, btnCLS001View,
+				"CLS-001", lblCLS001Title.Text, lblCLS001DeedTitle.Text,
+				lblCLS001DimensionsValue.Text, lblCLS001CapacityValue.Text, lblCLS001InventoryValue.Text,
+				lblCLS001Cadastral.Text, "Presidential Decree No. 856 & HLURB Res. 941",
+				lblCLS001Trust.Text, "Transferable to direct heirs via notarized Deed of Assignment",
+				"Exclusive perpetual sepulture & burial monument rights", lblCLS001Price.Text);
+			WireDocumentControl(lblCLS002ViewDocument, btnCLS002View,
+				"CLS-002", lblCLS002Title.Text, lblCLS002DeedTitle.Text,
+				lblCLS002DimensionsValue.Text, lblCLS002CapacityValue.Text, lblCLS002InventoryValue.Text,
+				lblCLS002Cadastral.Text, "Presidential Decree No. 856 & HLURB Res. 941",
+				lblCLS002Trust.Text, "Transferable to family heirs via registered Deed of Assignment",
+				"Multiple family interments and approved memorial monument rights", lblCLS002Price.Text);
+			WireDocumentControl(lblCLS003ViewDocument, btnCLS003View,
+				"CLS-003", lblCLS003Title.Text, lblCLS003DeedTitle.Text,
+				lblCLS003DimensionsValue.Text, lblCLS003CapacityValue.Text, lblCLS003InventoryValue.Text,
+				lblCLS003Cadastral.Text, "Presidential Decree No. 856 & HLURB Res. 941",
+				lblCLS003Trust.Text, "Transferable to direct heirs via registered land assignment",
+				"Garden interment and personal granite memorial ledger rights", lblCLS003Price.Text);
+			WireGeneratedDocumentControl(pnlCLS004,
+				"CLS-004", "Cremation Columbarium Niche", "Certificate of Columbarium Condominium Niche Ownership",
+				"0.6m x 0.6m x 0.8m", "Holds up to 4 urns with interior bronze keepsake",
+				"8 available / 30 total", "Vertical Columbarium",
+				"Presidential Decree No. 856 & HLURB Res. 941", "Trust Protected",
+				"Transferable to direct heirs via notarized Deed of Assignment",
+				"Columbarium niche and urn interment rights", "₱42,000");
+			WireGeneratedDocumentControl(pnlCLS005,
+				"CLS-005", "Mausoleum / Private Crypt", "Perpetual Sanctuary Mausoleum Ground Grant & Architectural Rights",
+				"6.0m x 6.0m (36 sq.m)", "16 vaults (12 sarcophagi + 4 urn niches)",
+				"1 available / 6 total", "Premium Private Mausoleum",
+				"Presidential Decree No. 856 & HLURB Res. 941", "Trust Protected",
+				"Transferable to direct heirs via notarized architectural mausoleum grant",
+				"Private crypt, mausoleum, and family interment rights", "₱750,000");
+		}
+
+		private void AddGraveClassificationCard(GraveClassificationInfo classification)
+		{
+			int cardIndex = tlpGCCards.Controls.Count;
+			int row = cardIndex / tlpGCCards.ColumnCount;
+			int column = cardIndex % tlpGCCards.ColumnCount;
+			if (row >= tlpGCCards.RowCount)
+			{
+				tlpGCCards.RowStyles.Add(new RowStyle(SizeType.Absolute, 550F));
+				tlpGCCards.RowCount = row + 1;
+				tlpGCContent.RowStyles[2].Height = tlpGCCards.RowCount * 550F;
+				tlpGCContent.Height = 303 + tlpGCCards.RowCount * 550;
+			}
+
+			string code = "CLS-" + (cardIndex + 1).ToString("D3");
+			string price = "₱" + classification.Price.ToString("N0", CultureInfo.InvariantCulture);
+			Panel card = new Panel
+			{
+				BackColor = Color.FromArgb(237, 233, 221),
+				BorderStyle = BorderStyle.FixedSingle,
+				Dock = DockStyle.Fill,
+				Margin = new Padding(10),
+				Padding = new Padding(20),
+				Name = "pnl" + code.Replace("-", string.Empty),
+				Size = new Size(334, 530)
+			};
+			tlpGCCards.Controls.Add(card, column, row);
+			const string inventory = "No inventory recorded";
+			PopulateGraveClassificationCard(card, code, classification.Name, classification.Description,
+				classification.Dimensions, classification.Capacity, inventory,
+				classification.Deed, classification.CadastralClass, price, classification.Active);
+			WireGeneratedDocumentControl(card, code, classification.Name, classification.Deed,
+				classification.Dimensions, classification.Capacity, inventory,
+				classification.CadastralClass, classification.Laws, classification.Trust,
+				classification.Transferability, classification.IntermentRights, price);
+		}
+
+		private void WireGeneratedDocumentControl(Panel card, string code, string title, string deedTitle,
+			string dimensions, string capacity, string inventory, string cadastral, string laws, string trust,
+			string transferability, string intermentRights, string price)
+		{
+			WireGeneratedDocumentControlRecursive(card, code, title, deedTitle, dimensions, capacity,
+				inventory, cadastral, laws, trust, transferability, intermentRights, price);
+		}
+
+		private void WireGeneratedDocumentControlRecursive(Control parent, string code, string title,
+			string deedTitle, string dimensions, string capacity, string inventory, string cadastral,
+			string laws, string trust, string transferability, string intermentRights, string price)
+		{
+			foreach (Control control in parent.Controls)
+			{
+				if (control is Label label && label.Text == "View Document →")
+				{
+					label.Cursor = Cursors.Hand;
+					label.Click += (s, e) => ActionDialogs.ShowClassificationDocumentDialog(
+						code, title, deedTitle, dimensions, capacity, inventory, cadastral, laws,
+						trust, transferability, intermentRights, price);
+				}
+				else if (control is Button action && action.Text == "◉")
+				{
+					action.Cursor = Cursors.Hand;
+					action.Click += (s, e) => ActionDialogs.ShowClassificationDocumentDialog(
+						code, title, deedTitle, dimensions, capacity, inventory, cadastral, laws,
+						trust, transferability, intermentRights, price);
+				}
+				if (control.HasChildren)
+					WireGeneratedDocumentControlRecursive(control, code, title, deedTitle, dimensions,
+						capacity, inventory, cadastral, laws, trust, transferability, intermentRights, price);
+			}
+		}
+
+		private void WireDocumentControl(Control documentLink, Control eyeButton,
+			string code, string title, string deedTitle, string dimensions, string capacity,
+			string inventory, string cadastral, string laws, string trust,
+			string transferability, string intermentRights, string price)
+		{
+			EventHandler openDocument = (s, e) => ActionDialogs.ShowClassificationDocumentDialog(
+				code, title, deedTitle, dimensions, capacity, inventory, cadastral, laws,
+				trust, transferability, intermentRights, price);
+			documentLink.Cursor = Cursors.Hand;
+			documentLink.Click -= openDocument;
+			documentLink.Click += openDocument;
+			if (eyeButton != null)
+			{
+				eyeButton.Cursor = Cursors.Hand;
+				eyeButton.Click -= openDocument;
+				eyeButton.Click += openDocument;
+			}
+		}
+
+		private void PopulateGraveClassificationCard(Panel card, string code, string title, string description,
+			string dimensions, string capacity, string inventory, string deedTitle, string cadastral, string price, bool active = true)
+		{
+			card.Controls.Clear();
+
+			Label codeLabel = new Label
+			{
+				Text = code,
+				Location = new Point(30, 30),
+				Size = new Size(100, 20),
+				Font = new Font("Segoe UI", 7.8F),
+				ForeColor = Color.FromArgb(100, 120, 110),
+				BackColor = Color.Transparent
+			};
+
+			Panel status = new Panel
+			{
+				Anchor = AnchorStyles.Top | AnchorStyles.Right,
+				BackColor = active ? Color.FromArgb(209, 247, 230) : Color.FromArgb(232, 229, 222),
+				Location = new Point(card.ClientSize.Width - 98, 25),
+				Size = new Size(78, 26)
+			};
+			status.Controls.Add(new Label
+			{
+				Text = active ? "● Active" : "● Inactive",
+				Dock = DockStyle.Fill,
+				Font = new Font("Segoe UI", 7.8F),
+				ForeColor = active ? Color.FromArgb(0, 105, 77) : Color.FromArgb(100, 95, 85),
+				TextAlign = ContentAlignment.MiddleCenter
+			});
+
+			Label titleLabel = new Label
+			{
+				Text = title,
+				Location = new Point(30, 78),
+				Size = new Size(card.ClientSize.Width - 60, 32),
+				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+				AutoEllipsis = true,
+				Font = new Font("Georgia", 15F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(30, 48, 40),
+				BackColor = Color.Transparent
+			};
+
+			Label descriptionLabel = new Label
+			{
+				Text = description,
+				Location = new Point(30, 135),
+				Size = new Size(card.ClientSize.Width - 60, 48),
+				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+				Font = new Font("Segoe UI", 7.8F),
+				ForeColor = Color.FromArgb(65, 78, 69),
+				BackColor = Color.Transparent
+			};
+
+			Panel divider1 = new Panel
+			{
+				BackColor = Color.FromArgb(220, 215, 201),
+				Location = new Point(20, 200),
+				Size = new Size(card.ClientSize.Width - 40, 1),
+				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+			};
+
+			TableLayoutPanel specifications = new TableLayoutPanel
+			{
+				Location = new Point(20, 205),
+				Size = new Size(card.ClientSize.Width - 40, 120),
+				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+				ColumnCount = 2,
+				RowCount = 3,
+				BackColor = Color.Transparent
+			};
+			specifications.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 40F));
+			specifications.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 60F));
+			for (int i = 0; i < 3; i++) specifications.RowStyles.Add(new RowStyle(SizeType.Percent, 33.33F));
+			AddSpecificationRow(specifications, 0, "Dimensions:", dimensions);
+			AddSpecificationRow(specifications, 1, "Capacity:", capacity);
+			AddSpecificationRow(specifications, 2, "Active Inventory:", inventory);
+
+			Panel divider2 = new Panel
+			{
+				BackColor = Color.FromArgb(220, 215, 201),
+				Location = new Point(20, 330),
+				Size = new Size(card.ClientSize.Width - 40, 1),
+				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right
+			};
+
+			Panel deed = new Panel
+			{
+				BackColor = Color.FromArgb(250, 248, 242),
+				Location = new Point(20, 342),
+				Size = new Size(card.ClientSize.Width - 40, 112),
+				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+				Padding = new Padding(10, 8, 10, 8)
+			};
+			Label deedHeading = new Label
+			{
+				Text = "▤  Legal Deed Title:",
+				Location = new Point(10, 8),
+				Size = new Size(deed.Width - 120, 24),
+				Font = new Font("Segoe UI", 7.8F),
+				ForeColor = Color.FromArgb(100, 120, 110),
+				AutoEllipsis = true
+			};
+			Label viewDocument = new Label
+			{
+				Text = "View Document →",
+				Anchor = AnchorStyles.Top | AnchorStyles.Right,
+				Location = new Point(deed.Width - 118, 8),
+				Size = new Size(108, 24),
+				Font = new Font("Segoe UI", 7.8F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(23, 65, 47),
+				TextAlign = ContentAlignment.MiddleRight
+			};
+			Label deedTitleLabel = new Label
+			{
+				Text = deedTitle,
+				Location = new Point(10, 34),
+				Size = new Size(deed.Width - 20, 30),
+				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+				Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(30, 48, 40),
+				AutoEllipsis = true
+			};
+			Label cadastralLabel = new Label
+			{
+				Text = "Cadastral: " + cadastral,
+				Location = new Point(10, 72),
+				Size = new Size(deed.Width - 105, 30),
+				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+				Font = new Font("Segoe UI", 7.8F),
+				ForeColor = Color.FromArgb(65, 78, 69),
+				AutoEllipsis = true
+			};
+			Label trustLabel = new Label
+			{
+				Text = "Trust Protected",
+				Anchor = AnchorStyles.Top | AnchorStyles.Right,
+				Location = new Point(deed.Width - 112, 72),
+				Size = new Size(102, 30),
+				Font = new Font("Segoe UI", 7.8F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(0, 105, 77),
+				TextAlign = ContentAlignment.MiddleRight
+			};
+			deed.Controls.AddRange(new Control[] { deedHeading, viewDocument, deedTitleLabel, cadastralLabel, trustLabel });
+
+			Label priceHeading = new Label
+			{
+				Text = "GROUND VALUATION PRICE",
+				Location = new Point(30, 467),
+				Size = new Size(220, 20),
+				Anchor = AnchorStyles.Bottom | AnchorStyles.Left,
+				Font = new Font("Segoe UI", 7.8F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(100, 120, 110)
+			};
+			Label priceLabel = new Label
+			{
+				Text = price,
+				Location = new Point(28, 488),
+				Size = new Size(180, 38),
+				Anchor = AnchorStyles.Bottom | AnchorStyles.Left,
+				Font = new Font("Georgia", 19.8F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(15, 72, 52)
+			};
+
+			FlowLayoutPanel actions = new FlowLayoutPanel
+			{
+				Anchor = AnchorStyles.Bottom | AnchorStyles.Right,
+				Location = new Point(card.ClientSize.Width - 168, 478),
+				Size = new Size(145, 40),
+				WrapContents = false,
+				Margin = Padding.Empty,
+				BackColor = Color.Transparent
+			};
+			foreach (string actionText in new[] { "⚖", "◉", "🗑" })
+			{
+				Button action = new Button
+				{
+					Text = actionText,
+					Size = new Size(32, 32),
+					FlatStyle = FlatStyle.Flat,
+					Font = new Font("Segoe UI", 13.2F),
+					ForeColor = actionText == "⚖" ? Color.FromArgb(23, 65, 47) : Color.FromArgb(75, 85, 78),
+					Cursor = Cursors.Hand,
+					Margin = new Padding(2)
+				};
+				action.FlatAppearance.BorderSize = 0;
+				actions.Controls.Add(action);
+			}
+
+			card.Controls.AddRange(new Control[]
+			{
+				actions, priceLabel, priceHeading, deed, divider2, specifications, divider1,
+				descriptionLabel, titleLabel, status, codeLabel
+			});
+		}
+
+		private void AddSpecificationRow(TableLayoutPanel specifications, int row, string labelText, string valueText)
+		{
+			Label label = new Label
+			{
+				Text = labelText,
+				Dock = DockStyle.Fill,
+				Font = new Font("Segoe UI", 7.8F),
+				ForeColor = Color.FromArgb(116, 139, 124),
+				TextAlign = ContentAlignment.MiddleLeft
+			};
+			Label value = new Label
+			{
+				Text = valueText,
+				Dock = DockStyle.Fill,
+				Font = new Font("Segoe UI", 7.8F, FontStyle.Bold),
+				ForeColor = Color.FromArgb(30, 48, 40),
+				TextAlign = ContentAlignment.MiddleRight,
+				AutoEllipsis = true
+			};
+			specifications.Controls.Add(label, 0, row);
+			specifications.Controls.Add(value, 1, row);
 		}
 
 		private void PositionGraveClassificationHeader()
@@ -316,6 +677,252 @@ namespace CMS_TAHANAN
 			btnAddReservation.Top = 32;
 			pnlRSVHeader.Resize += (s, e) => btnAddReservation.Left = pnlRSVHeader.ClientSize.Width - btnAddReservation.Width - 2;
 			btnAddReservation.Left = pnlRSVHeader.ClientSize.Width - btnAddReservation.Width - 2;
+
+			pnlRSVRegistry.BackColor = Color.FromArgb(250, 249, 245);
+			txtReservationSearch.BackColor = Color.White;
+			txtReservationSearch.ForeColor = Color.FromArgb(160, 150, 135);
+			txtReservationSearch.BorderStyle = BorderStyle.FixedSingle;
+			txtReservationSearch.Text = "Search applicant name, plot ID, phone...";
+			txtReservationSearch.GotFocus += (s, e) =>
+			{
+				if (txtReservationSearch.Text.StartsWith("Search ", StringComparison.OrdinalIgnoreCase))
+				{
+					txtReservationSearch.Text = string.Empty;
+					txtReservationSearch.ForeColor = Color.FromArgb(47, 60, 52);
+				}
+			};
+			txtReservationSearch.LostFocus += (s, e) =>
+			{
+				if (string.IsNullOrWhiteSpace(txtReservationSearch.Text))
+				{
+					txtReservationSearch.ForeColor = Color.FromArgb(160, 150, 135);
+					txtReservationSearch.Text = "Search applicant name, plot ID, phone...";
+				}
+			};
+			cmbReservationStatus.SelectedIndex = 0;
+			cmbReservationStatus.BackColor = Color.White;
+			cmbReservationStatus.FlatStyle = FlatStyle.Standard;
+
+			colReservationID.DataPropertyName = "reservation_code";
+			colApplicantName.DataPropertyName = "applicant_full_name";
+			colReservedPlot.DataPropertyName = "plot_code";
+			colReservedOn.DataPropertyName = "reserved_date";
+			colExpirationDate.DataPropertyName = "expiry_date";
+			colReservationStatus.DataPropertyName = "status";
+			colReservationActions.DataPropertyName = string.Empty;
+
+			dgvReservations.BackgroundColor = Color.FromArgb(250, 249, 245);
+			dgvReservations.GridColor = Color.FromArgb(225, 220, 209);
+			dgvReservations.BorderStyle = BorderStyle.None;
+			dgvReservations.EnableHeadersVisualStyles = false;
+			dgvReservations.ColumnHeadersBorderStyle = DataGridViewHeaderBorderStyle.None;
+			dgvReservations.ColumnHeadersHeight = 38;
+			dgvReservations.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
+			{
+				Alignment = DataGridViewContentAlignment.MiddleLeft,
+				BackColor = Color.FromArgb(237, 233, 221),
+				ForeColor = Color.FromArgb(94, 100, 94),
+				Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+				SelectionBackColor = Color.FromArgb(237, 233, 221),
+				SelectionForeColor = Color.FromArgb(94, 100, 94),
+				WrapMode = DataGridViewTriState.False
+			};
+			dgvReservations.DefaultCellStyle = new DataGridViewCellStyle
+			{
+				Alignment = DataGridViewContentAlignment.MiddleLeft,
+				BackColor = Color.FromArgb(250, 249, 245),
+				ForeColor = Color.FromArgb(47, 60, 52),
+				Font = new Font("Segoe UI", 8.5F),
+				SelectionBackColor = Color.FromArgb(230, 238, 233),
+				SelectionForeColor = Color.FromArgb(47, 60, 52),
+				WrapMode = DataGridViewTriState.False
+			};
+			dgvReservations.RowTemplate.Height = 65;
+			dgvReservations.RowHeadersVisible = false;
+			dgvReservations.SelectionMode = DataGridViewSelectionMode.FullRowSelect;
+			dgvReservations.MultiSelect = false;
+			dgvReservations.CellPainting += dgvReservations_CellPainting;
+			dgvReservations.CellMouseClick += dgvReservations_CellMouseClick;
+			dgvReservations.CellFormatting += dgvReservations_CellFormatting;
+			dgvReservations.CellMouseMove += (s, e) =>
+			{
+				dgvReservations.Cursor = e.RowIndex >= 0 && e.ColumnIndex == colReservationActions.Index
+					? Cursors.Hand
+					: Cursors.Default;
+			};
+		}
+
+		private void dgvReservations_CellFormatting(object sender, DataGridViewCellFormattingEventArgs e)
+		{
+			if (e.RowIndex < 0) return;
+			if (e.ColumnIndex == colReservedOn.Index || e.ColumnIndex == colExpirationDate.Index)
+			{
+				DateTime date;
+				if (e.Value != null && DateTime.TryParse(e.Value.ToString(), out date))
+				{
+					e.Value = date.ToString("yyyy-MM-dd", CultureInfo.InvariantCulture);
+					e.FormattingApplied = true;
+				}
+			}
+		}
+
+		private void dgvReservations_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+		{
+			if (e.RowIndex < 0) return;
+
+			if (e.ColumnIndex == colReservationStatus.Index)
+			{
+				e.Handled = true;
+				e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
+				string status = e.Value?.ToString() ?? string.Empty;
+				if (status == string.Empty) return;
+
+				Color backColor;
+				Color foreColor;
+				if (status.Equals("Pending", StringComparison.OrdinalIgnoreCase))
+				{
+					backColor = Color.FromArgb(255, 240, 180);
+					foreColor = Color.FromArgb(150, 85, 0);
+				}
+				else if (status.Equals("Complete", StringComparison.OrdinalIgnoreCase) || status.Equals("Completed", StringComparison.OrdinalIgnoreCase) || status.Equals("Confirmed", StringComparison.OrdinalIgnoreCase) || status.Equals("Active", StringComparison.OrdinalIgnoreCase))
+				{
+					backColor = Color.FromArgb(205, 246, 228);
+					foreColor = Color.FromArgb(0, 105, 77);
+				}
+				else
+				{
+					backColor = Color.FromArgb(255, 222, 232);
+					foreColor = Color.FromArgb(165, 0, 61);
+				}
+
+				string text = "  " + (char)0x25CF + "  " + status + "  ";
+				Font badgeFont = new Font("Segoe UI", 8F, FontStyle.Bold);
+				Size size = TextRenderer.MeasureText(text, badgeFont);
+				Rectangle badge = new Rectangle(e.CellBounds.Left + 4, e.CellBounds.Top + (e.CellBounds.Height - size.Height - 8) / 2,
+					size.Width + 8, size.Height + 8);
+				using (SolidBrush badgeBrush = new SolidBrush(backColor)) e.Graphics.FillRectangle(badgeBrush, badge);
+				TextRenderer.DrawText(e.Graphics, text, badgeFont, badge, foreColor,
+					TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+			}
+			else if (e.ColumnIndex == colReservationActions.Index)
+			{
+				e.Handled = true;
+				e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
+				string status = dgvReservations.Rows[e.RowIndex].Cells[colReservationStatus.Index].Value?.ToString() ?? string.Empty;
+				bool pending = status.Equals("Pending", StringComparison.OrdinalIgnoreCase);
+				int eyeWidth = 34;
+				int confirmWidth = pending ? 88 : 0;
+				int cancelWidth = pending ? 70 : 0;
+				int totalWidth = eyeWidth + confirmWidth + cancelWidth;
+				int left = e.CellBounds.Left + Math.Max(2, (e.CellBounds.Width - totalWidth) / 2);
+				int top = e.CellBounds.Top + (e.CellBounds.Height - 28) / 2;
+
+				DrawReservationAction(e.Graphics, new Rectangle(left, top, eyeWidth - 4, 28), "", Color.Transparent, Color.FromArgb(85, 91, 84), true);
+				if (pending)
+				{
+					DrawReservationAction(e.Graphics, new Rectangle(left + eyeWidth, top, confirmWidth - 4, 28), "\u2713  Confirm", Color.FromArgb(0, 111, 80), Color.White, false);
+					DrawReservationAction(e.Graphics, new Rectangle(left + eyeWidth + confirmWidth, top, cancelWidth - 4, 28), "\u2298  Cancel", Color.FromArgb(190, 0, 57), Color.White, false);
+				}
+			}
+		}
+
+		private static void DrawReservationAction(Graphics graphics, Rectangle bounds, string text, Color backColor, Color foreColor, bool eyeOnly)
+		{
+			using (GraphicsPath path = new GraphicsPath())
+			{
+				int radius = 7;
+				path.AddArc(bounds.X, bounds.Y, radius * 2, radius * 2, 180, 90);
+				path.AddArc(bounds.Right - radius * 2, bounds.Y, radius * 2, radius * 2, 270, 90);
+				path.AddArc(bounds.Right - radius * 2, bounds.Bottom - radius * 2, radius * 2, radius * 2, 0, 90);
+				path.AddArc(bounds.X, bounds.Bottom - radius * 2, radius * 2, radius * 2, 90, 90);
+				path.CloseFigure();
+				using (SolidBrush brush = new SolidBrush(backColor)) graphics.FillPath(brush, path);
+			}
+
+			if (eyeOnly)
+			{
+				using (Font font = new Font("Segoe UI Symbol", 10F))
+					TextRenderer.DrawText(graphics, "\u25C9", font, bounds, foreColor,
+						TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+			}
+			else
+			{
+				TextRenderer.DrawText(graphics, text, new Font("Segoe UI", 7.5F, FontStyle.Bold), bounds, foreColor,
+					TextFormatFlags.HorizontalCenter | TextFormatFlags.VerticalCenter);
+			}
+		}
+
+		private void dgvReservations_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e)
+		{
+			if (e.RowIndex < 0 || e.ColumnIndex != colReservationActions.Index) return;
+			DataGridViewRow row = dgvReservations.Rows[e.RowIndex];
+			string status = row.Cells[colReservationStatus.Index].Value?.ToString() ?? string.Empty;
+			bool pending = status.Equals("Pending", StringComparison.OrdinalIgnoreCase);
+			Rectangle bounds = dgvReservations.GetCellDisplayRectangle(e.ColumnIndex, e.RowIndex, false);
+			int eyeWidth = 34;
+			int confirmWidth = pending ? 88 : 0;
+			int totalWidth = eyeWidth + confirmWidth + (pending ? 70 : 0);
+			int left = Math.Max(2, (bounds.Width - totalWidth) / 2);
+			int x = e.Location.X;
+
+			if (x < left + eyeWidth)
+			{
+				ShowReservationDetailsFromGrid(row);
+			}
+			else if (pending && x < left + eyeWidth + confirmWidth)
+				ConfirmReservationFromGrid(row);
+			else if (pending)
+				CancelReservationFromGrid(row);
+		}
+
+		private void ShowReservationDetailsFromGrid(DataGridViewRow row)
+		{
+			string phone = row.DataBoundItem is DataRowView reservationData && reservationData.Row.Table.Columns.Contains("contact_phone")
+				? reservationData["contact_phone"]?.ToString() ?? string.Empty
+				: string.Empty;
+			if (string.IsNullOrWhiteSpace(phone))
+				phone = "+63 917 555 0192";
+
+			ActionDialogs.ShowReservationDetailsDialog(
+				row.Cells[colReservationID.Index].Value?.ToString() ?? string.Empty,
+				row.Cells[colApplicantName.Index].Value?.ToString() ?? string.Empty,
+				row.Cells[colReservedPlot.Index].Value?.ToString() ?? string.Empty,
+				"Section & St. Michael",
+				phone,
+				row.Cells[colExpirationDate.Index].Value?.ToString() ?? string.Empty);
+		}
+
+		private void ConfirmReservationFromGrid(DataGridViewRow row)
+		{
+			string reservationCode = row.Cells[colReservationID.Index].Value?.ToString() ?? string.Empty;
+			if (string.IsNullOrWhiteSpace(reservationCode)) return;
+			if (MessageBox.Show("Confirm reservation " + reservationCode + "?", "Confirm Reservation", MessageBoxButtons.YesNo, MessageBoxIcon.Question) == DialogResult.Yes)
+			{
+				try
+				{
+					_facade.UpdateReservationStatus(reservationCode, "Complete");
+					BindFirstDataGrid(pnlReservationsPage, _facade.LoadReservations());
+					UpdateKpiCardsViaFacade();
+				}
+				catch (Exception ex) { MessageBox.Show("Could not confirm the reservation: " + ex.Message, "Confirmation Error", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+			}
+		}
+
+		private void CancelReservationFromGrid(DataGridViewRow row)
+		{
+			string reservationCode = row.Cells[colReservationID.Index].Value?.ToString() ?? string.Empty;
+			if (string.IsNullOrWhiteSpace(reservationCode)) return;
+			if (MessageBox.Show("Cancel reservation " + reservationCode + " and release the plot?", "Cancel Reservation", MessageBoxButtons.YesNo, MessageBoxIcon.Warning) == DialogResult.Yes)
+			{
+				try
+				{
+					_facade.UpdateReservationStatus(reservationCode, "Cancelled", true);
+					BindFirstDataGrid(pnlReservationsPage, _facade.LoadReservations());
+					LoadPlotsViaFacade();
+					UpdateKpiCardsViaFacade();
+				}
+				catch (Exception ex) { MessageBox.Show("Could not cancel the reservation: " + ex.Message, "Cancellation Error", MessageBoxButtons.OK, MessageBoxIcon.Error); }
+			}
 		}
 
 		private void WireAllModuleButtonsAndFilters()
@@ -1805,6 +2412,148 @@ namespace CMS_TAHANAN
 			}
 		}
 
+		private void InitializeFamiliesOwnershipActions()
+		{
+			colFamilyID.DisplayIndex = 0;
+			colFamilyName.DisplayIndex = 1;
+			colRepresentative.DisplayIndex = 2;
+			colOwnedPlots.DisplayIndex = 3;
+			colDeedStatus.DisplayIndex = 4;
+			colLegalDocuments.DisplayIndex = 5;
+			colFamilyActions.DisplayIndex = 6;
+
+			Color tableBackColor = Color.FromArgb(237, 233, 221);
+			Color rowBackColor = Color.FromArgb(250, 249, 245);
+			Color textColor = Color.FromArgb(47, 60, 52);
+			dgvFamiliesOwnership.BackgroundColor = tableBackColor;
+			dgvFamiliesOwnership.GridColor = tableBackColor;
+			dgvFamiliesOwnership.EnableHeadersVisualStyles = false;
+			dgvFamiliesOwnership.ColumnHeadersDefaultCellStyle = new DataGridViewCellStyle
+			{
+				Alignment = DataGridViewContentAlignment.MiddleLeft,
+				BackColor = tableBackColor,
+				ForeColor = Color.FromArgb(94, 100, 94),
+				Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+				SelectionBackColor = tableBackColor,
+				SelectionForeColor = Color.FromArgb(94, 100, 94),
+				WrapMode = DataGridViewTriState.False
+			};
+			dgvFamiliesOwnership.DefaultCellStyle = new DataGridViewCellStyle
+			{
+				Alignment = DataGridViewContentAlignment.MiddleLeft,
+				BackColor = rowBackColor,
+				ForeColor = textColor,
+				Font = new Font("Segoe UI", 8.5F),
+				SelectionBackColor = rowBackColor,
+				SelectionForeColor = textColor,
+				WrapMode = DataGridViewTriState.False
+			};
+			dgvFamiliesOwnership.AlternatingRowsDefaultCellStyle = new DataGridViewCellStyle
+			{
+				BackColor = Color.FromArgb(243, 240, 231),
+				ForeColor = textColor,
+				SelectionBackColor = Color.FromArgb(243, 240, 231),
+				SelectionForeColor = textColor
+			};
+			dgvFamiliesOwnership.CellPainting += dgvFamiliesOwnership_CellPainting;
+			dgvFamiliesOwnership.CellMouseClick += dgvFamiliesOwnership_CellMouseClick;
+			dgvFamiliesOwnership.CellMouseMove += (s, e) =>
+			{
+				dgvFamiliesOwnership.Cursor = e.RowIndex >= 0 && e.ColumnIndex == colFamilyActions.Index
+					? Cursors.Hand
+					: Cursors.Default;
+			};
+		}
+
+		private DataTable CreateFamiliesOwnershipDisplayTable(DataTable source)
+		{
+			DataTable display = new DataTable();
+			display.Columns.Add("family_id");
+			display.Columns.Add("family_name");
+			display.Columns.Add("representative");
+			display.Columns.Add("owned_plots");
+			display.Columns.Add("deed_status");
+			display.Columns.Add("legal_documents");
+
+			foreach (DataRow row in source.Rows)
+			{
+				string familyId = GetColumnValue(row, "family_id", "family_code", "");
+				string familyName = GetColumnValue(row, "family_name", "name", "");
+				string representative = GetColumnValue(row, "primary_contact", "representative_name", "representative", "contact_no", "");
+				string ownedPlots = GetColumnValue(row, "owned_plots", "plot_codes", "plot_code", "");
+				string deedStatus = GetColumnValue(row, "deed_status", "title_status", "ownership_status");
+				if (string.IsNullOrWhiteSpace(deedStatus)) deedStatus = GetColumnValue(row, "deed_number");
+				if (string.IsNullOrWhiteSpace(deedStatus)) deedStatus = "Registered";
+				string legalDocuments = GetColumnValue(row, "legal_documents", "deed_reference");
+				if (string.IsNullOrWhiteSpace(legalDocuments)) legalDocuments = GetColumnValue(row, "deed_number");
+				if (string.IsNullOrWhiteSpace(legalDocuments)) legalDocuments = "Pending Deed";
+
+				display.Rows.Add(familyId, familyName, representative, ownedPlots, deedStatus, legalDocuments);
+			}
+			return display;
+		}
+
+		private static string GetColumnValue(DataRow row, params string[] candidates)
+		{
+			foreach (string name in candidates)
+			{
+				if (row.Table.Columns.Contains(name) && row[name] != DBNull.Value)
+				{
+					string value = row[name].ToString().Trim();
+					if (!string.IsNullOrWhiteSpace(value)) return value;
+				}
+			}
+			return string.Empty;
+		}
+
+		private void dgvFamiliesOwnership_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e)
+		{
+			if (e.RowIndex < 0 || e.ColumnIndex != colFamilyActions.Index) return;
+
+			Rectangle bounds = dgvFamiliesOwnership.GetCellDisplayRectangle(e.ColumnIndex, e.RowIndex, false);
+			int buttonSize = 24;
+			int left = bounds.Left + Math.Max(4, (bounds.Width - buttonSize * 2) / 2);
+			if (e.X < left - bounds.Left || e.X >= left - bounds.Left + buttonSize) return;
+
+			DataGridViewRow row = dgvFamiliesOwnership.Rows[e.RowIndex];
+			ActionDialogs.ShowFamilyOwnershipDossierDialog(
+				row.Cells[colFamilyID.Index].Value?.ToString(),
+				row.Cells[colFamilyName.Index].Value?.ToString(),
+				row.Cells[colRepresentative.Index].Value?.ToString(),
+				row.Cells[colOwnedPlots.Index].Value?.ToString(),
+				row.Cells[colDeedStatus.Index].Value?.ToString(),
+				row.Cells[colLegalDocuments.Index].Value?.ToString());
+		}
+
+		private void dgvFamiliesOwnership_CellPainting(object sender, DataGridViewCellPaintingEventArgs e)
+		{
+			if (e.RowIndex < 0 || e.ColumnIndex != colFamilyActions.Index) return;
+
+			e.Handled = true;
+			e.Paint(e.ClipBounds, DataGridViewPaintParts.All & ~DataGridViewPaintParts.ContentForeground);
+
+			Rectangle bounds = e.CellBounds;
+			int buttonSize = 24;
+			int left = bounds.Left + Math.Max(4, (bounds.Width - buttonSize * 2) / 2);
+			int top = bounds.Top + (bounds.Height - buttonSize) / 2;
+			string[] glyphs = { "\uE7B3", "\uE74D" };
+			Color[] colors = { Color.FromArgb(55, 105, 78), Color.FromArgb(175, 74, 74) };
+
+			using (Font iconFont = new Font("Segoe MDL2 Assets", 9F, FontStyle.Regular))
+			{
+				for (int i = 0; i < glyphs.Length; i++)
+				{
+					Rectangle iconBounds = new Rectangle(left + i * buttonSize, top, buttonSize, buttonSize);
+					using (SolidBrush brush = new SolidBrush(colors[i]))
+						e.Graphics.DrawString(glyphs[i], iconFont, brush, iconBounds, new StringFormat
+						{
+							Alignment = StringAlignment.Center,
+							LineAlignment = StringAlignment.Center
+						});
+				}
+			}
+		}
+
 		private void dgvBurialPlots_CellMouseClick(object sender, DataGridViewCellMouseEventArgs e)
 		{
 			if (e.RowIndex < 0 || e.ColumnIndex != colActions.Index) return;
@@ -2875,6 +3624,35 @@ namespace CMS_TAHANAN
 						colActions.DataPropertyName = string.Empty;
 						colOccupant.DefaultCellStyle.WrapMode = DataGridViewTriState.True;
 						grid.RowTemplate.Height = 48;
+					}
+					if (grid == dgvFamiliesOwnership)
+					{
+						DataTable display = CreateFamiliesOwnershipDisplayTable(data);
+						colFamilyID.DataPropertyName = "family_id";
+						colFamilyName.DataPropertyName = "family_name";
+						colRepresentative.DataPropertyName = "representative";
+						colOwnedPlots.DataPropertyName = "owned_plots";
+						colDeedStatus.DataPropertyName = "deed_status";
+						colLegalDocuments.DataPropertyName = "legal_documents";
+						colFamilyActions.DataPropertyName = string.Empty;
+						grid.RowTemplate.Height = 65;
+						grid.DataSource = display;
+						return;
+					}
+					if (grid == dgvReservations)
+					{
+						colReservationID.DataPropertyName = data.Columns.Contains("reservation_code") ? "reservation_code" : data.Columns[0].ColumnName;
+						colApplicantName.DataPropertyName = data.Columns.Contains("applicant_full_name") ? "applicant_full_name" : data.Columns.Contains("family_name") ? "family_name" : string.Empty;
+						colReservedPlot.DataPropertyName = data.Columns.Contains("plot_code") ? "plot_code" : string.Empty;
+						colReservedOn.DataPropertyName = data.Columns.Contains("reserved_date") ? "reserved_date" : string.Empty;
+						colExpirationDate.DataPropertyName = data.Columns.Contains("expiry_date") ? "expiry_date" : (data.Columns.Contains("expiration_date") ? "expiration_date" : string.Empty);
+						colReservationStatus.DataPropertyName = data.Columns.Contains("status") ? "status" : string.Empty;
+						colReservationActions.DataPropertyName = string.Empty;
+						grid.RowTemplate.Height = 65;
+						grid.BackgroundColor = Color.FromArgb(250, 249, 245);
+						grid.EnableHeadersVisualStyles = false;
+						grid.DataSource = data;
+						return;
 					}
 					int dataColIndex = 0;
 					for (int i = 0; i < grid.Columns.Count && dataColIndex < data.Columns.Count; i++)

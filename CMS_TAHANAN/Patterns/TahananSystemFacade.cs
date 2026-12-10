@@ -64,10 +64,16 @@ namespace CMS_TAHANAN.Patterns
 			// 3. Reservations
 			_mockReservations = new DataTable();
 			_mockReservations.Columns.AddRange(new[] {
-		new DataColumn("reservation_id"), new DataColumn("plot_code"),
-		new DataColumn("family_name"), new DataColumn("expiration_date"), new DataColumn("status")
+		new DataColumn("reservation_code"), new DataColumn("applicant_full_name"),
+		new DataColumn("plot_code"), new DataColumn("reserved_date"),
+		new DataColumn("expiry_date"), new DataColumn("status")
 	});
-			_mockReservations.Rows.Add("RES-001", "A-102", "Dela Cruz Family", DateTime.Now.AddDays(30).ToString("yyyy-MM-dd"), "Active");
+			_mockReservations.Rows.Add("RSV-2026-031", "Maria Santos", "PLT-2026-083", DateTime.Now.AddDays(-13).ToString("yyyy-MM-dd"), DateTime.Now.AddDays(14).ToString("yyyy-MM-dd"), "Pending");
+			_mockReservations.Rows.Add("RSV-2026-030", "Roberto Tan", "PLT-2026-077", DateTime.Now.AddDays(-17).ToString("yyyy-MM-dd"), DateTime.Now.AddDays(7).ToString("yyyy-MM-dd"), "Complete");
+			_mockReservations.Rows.Add("RSV-2026-029", "Beatriz Villanueva", "PLT-2026-072", DateTime.Now.AddDays(-27).ToString("yyyy-MM-dd"), DateTime.Now.AddDays(-3).ToString("yyyy-MM-dd"), "Expired");
+			_mockReservations.Rows.Add("RSV-2026-028", "Eduardo Manalo", "PLT-2026-065", DateTime.Now.AddDays(-23).ToString("yyyy-MM-dd"), DateTime.Now.AddDays(-10).ToString("yyyy-MM-dd"), "Complete");
+			_mockReservations.Rows.Add("RSV-2026-027", "Corazon Mendoza", "PLT-2026-079", DateTime.Now.AddDays(-15).ToString("yyyy-MM-dd"), DateTime.Now.AddDays(-2).ToString("yyyy-MM-dd"), "Pending");
+			_mockReservations.Rows.Add("RSV-2026-026", "Gabriel Alcantara", "PLT-2026-054", DateTime.Now.AddDays(-36).ToString("yyyy-MM-dd"), DateTime.Now.AddDays(-22).ToString("yyyy-MM-dd"), "Cancelled");
 
 			// 4. Families & Ownership
 			_mockFamilies = new DataTable();
@@ -546,6 +552,83 @@ namespace CMS_TAHANAN.Patterns
 			}
 		}
 
+		public void UpdateReservationStatus(string reservationCode, string statusName, bool releasePlot = false)
+		{
+			EnsureMockDataInitialized();
+			string databaseStatus = statusName.Equals("Complete", StringComparison.OrdinalIgnoreCase) ||
+				statusName.Equals("Completed", StringComparison.OrdinalIgnoreCase) ? "Confirmed" : statusName;
+			using (SqlConnection conn = new SqlConnection(_connString))
+			{
+				try
+				{
+					conn.Open();
+				}
+				catch (SqlException)
+				{
+					if (UpdateMockReservationStatus(reservationCode, statusName)) return;
+					throw;
+				}
+
+				using (SqlTransaction tx = conn.BeginTransaction())
+				{
+					try
+					{
+						object statusId;
+						using (SqlCommand cmd = new SqlCommand(
+							"SELECT TOP 1 reservation_status_id FROM dbo.reservation_statuses WHERE status_name = @statusName", conn, tx))
+						{
+							cmd.Parameters.AddWithValue("@statusName", databaseStatus);
+							statusId = cmd.ExecuteScalar();
+						}
+						if (statusId == null || statusId == DBNull.Value)
+							throw new InvalidOperationException("Reservation status '" + databaseStatus + "' is not configured in the database.");
+
+						using (SqlCommand cmd = new SqlCommand(
+							"UPDATE dbo.reservations SET reservation_status_id = @statusId WHERE reservation_code = @reservationCode", conn, tx))
+						{
+							cmd.Parameters.AddWithValue("@statusId", statusId);
+							cmd.Parameters.AddWithValue("@reservationCode", reservationCode);
+							if (cmd.ExecuteNonQuery() == 0)
+								throw new InvalidOperationException("Reservation " + reservationCode + " was not found.");
+						}
+
+						if (releasePlot)
+						{
+							using (SqlCommand cmd = new SqlCommand(
+								"UPDATE dbo.plots SET plot_status_id = (SELECT TOP 1 plot_status_id FROM dbo.plot_statuses WHERE status_name = N'Available') WHERE plot_id = (SELECT TOP 1 plot_id FROM dbo.reservations WHERE reservation_code = @reservationCode)", conn, tx))
+							{
+								cmd.Parameters.AddWithValue("@reservationCode", reservationCode);
+								cmd.ExecuteNonQuery();
+							}
+						}
+
+						WriteAuditLog(conn, tx, "UPDATE", "reservations", reservationCode,
+							$"Changed reservation {reservationCode} status to {statusName}.{(releasePlot ? " Plot released to Available." : string.Empty)}");
+						tx.Commit();
+						UpdateMockReservationStatus(reservationCode, statusName);
+					}
+					catch
+					{
+						tx.Rollback();
+						throw;
+					}
+				}
+			}
+		}
+
+		private bool UpdateMockReservationStatus(string reservationCode, string statusName)
+		{
+			foreach (DataRow row in _mockReservations.Rows)
+			{
+				if (Convert.ToString(row["reservation_code"]).Equals(reservationCode, StringComparison.OrdinalIgnoreCase))
+				{
+					row["status"] = statusName;
+					return true;
+				}
+			}
+			return false;
+		}
+
 		public void CancelReservationAndReleasePlot(int reservationId, int plotId)
 		{
 			using (SqlConnection conn = new SqlConnection(_connString))
@@ -601,8 +684,21 @@ namespace CMS_TAHANAN.Patterns
 		public DataTable LoadReservations()
 		{
 			EnsureMockDataInitialized();
-			try { return QueryTable("SELECT r.reservation_code, r.applicant_full_name, p.plot_code, CONVERT(VARCHAR(10), r.reserved_at, 101) AS reserved_date, CONVERT(VARCHAR(10), r.expiration_date, 101) AS expiry_date, r.deposit_amount, r.status FROM dbo.reservations r INNER JOIN dbo.burial_plots p ON r.plot_id = p.plot_id ORDER BY r.reservation_id DESC;"); }
-			catch { return _mockReservations; }
+			try
+			{
+				DataTable reservations = QueryTable("SELECT r.reservation_code, r.applicant_full_name, p.plot_code, CONVERT(VARCHAR(10), r.reserved_at, 101) AS reserved_date, CONVERT(VARCHAR(10), r.expiration_date, 101) AS expiry_date, rs.status_name AS status FROM dbo.reservations r INNER JOIN dbo.plots p ON r.plot_id = p.plot_id LEFT JOIN dbo.reservation_statuses rs ON r.reservation_status_id = rs.reservation_status_id ORDER BY r.reservation_id DESC;");
+				if (reservations.Columns.Contains("status"))
+				{
+					foreach (DataRow row in reservations.Rows)
+					{
+						string status = Convert.ToString(row["status"]);
+						if (status.Equals("Confirmed", StringComparison.OrdinalIgnoreCase) || status.Equals("Active", StringComparison.OrdinalIgnoreCase))
+							row["status"] = "Complete";
+					}
+				}
+				return reservations;
+			}
+			catch { return _mockReservations.Copy(); }
 		}
 
 		public DataTable LoadFamiliesAndOwnership()

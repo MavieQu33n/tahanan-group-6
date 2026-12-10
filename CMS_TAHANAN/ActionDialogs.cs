@@ -2,14 +2,666 @@
 using System.Data;
 using System.Data.SqlClient;
 using System.Drawing;
+using System.Globalization;
 using System.Linq;
 using System.Windows.Forms;
 using CMS_TAHANAN.Patterns;
 
 namespace CMS_TAHANAN
 {
+	public sealed class GraveClassificationInfo
+	{
+		public string Name { get; set; }
+		public string Dimensions { get; set; }
+		public string Capacity { get; set; }
+		public decimal Price { get; set; }
+		public bool Active { get; set; }
+		public string Description { get; set; }
+		public string Deed { get; set; }
+		public string CadastralClass { get; set; }
+		public string Laws { get; set; }
+		public string Trust { get; set; }
+		public string Transferability { get; set; }
+		public string IntermentRights { get; set; }
+	}
+
 	public static class ActionDialogs
 	{
+		public static void ShowReservationDetailsDialog(string reservationCode, string applicantName, string plotCode,
+			string section, string phone, string expirationDate)
+		{
+			using (Form dlg = new Form
+			{
+				Text = "Reservation Details",
+				ClientSize = new Size(450, 292),
+				StartPosition = FormStartPosition.CenterParent,
+				FormBorderStyle = FormBorderStyle.None,
+				ControlBox = false,
+				ShowInTaskbar = false,
+				BackColor = Color.White,
+				Font = new Font("Segoe UI", 9F)
+			})
+			{
+				dlg.Paint += (s, e) =>
+				{
+					using (Pen pen = new Pen(Color.FromArgb(225, 222, 214)))
+						e.Graphics.DrawRectangle(pen, 0, 0, dlg.Width - 1, dlg.Height - 1);
+				};
+
+				Label closeX = new Label
+				{
+					Text = "×",
+					Location = new Point(410, 10),
+					Size = new Size(24, 24),
+					ForeColor = Color.FromArgb(160, 160, 160),
+					Font = new Font("Segoe UI", 14F),
+					TextAlign = ContentAlignment.MiddleCenter,
+					Cursor = Cursors.Hand
+				};
+				closeX.Click += (s, e) => dlg.Close();
+				dlg.Controls.Add(closeX);
+
+				Label code = new Label
+				{
+					Text = reservationCode,
+					Location = new Point(24, 20),
+					Size = new Size(340, 18),
+					ForeColor = Color.FromArgb(120, 115, 105),
+					Font = new Font("Segoe UI", 8F, FontStyle.Bold)
+				};
+				dlg.Controls.Add(code);
+
+				Label name = new Label
+				{
+					Text = applicantName,
+					Location = new Point(24, 42),
+					Size = new Size(390, 38),
+					ForeColor = Color.FromArgb(30, 30, 30),
+					Font = new Font("Georgia", 15F, FontStyle.Bold)
+				};
+				dlg.Controls.Add(name);
+
+				Panel divider = new Panel
+				{
+					Location = new Point(24, 82),
+					Size = new Size(402, 1),
+					BackColor = Color.FromArgb(235, 232, 224)
+				};
+				dlg.Controls.Add(divider);
+
+				decimal totalPrice = 280000m;
+				decimal depositPaid = 140000m;
+				decimal remaining = totalPrice - depositPaid;
+				string target = plotCode + (string.IsNullOrWhiteSpace(section) ? string.Empty : " (" + section + ")");
+
+				AddReservationDetailRow(dlg, "Plot Target:", target, 112, false);
+				AddReservationDetailRow(dlg, "Contact:", phone, 138, false);
+				AddReservationDetailRow(dlg, "Deposit Paid:", "₱" + depositPaid.ToString("N0", CultureInfo.InvariantCulture), 164, false);
+				AddReservationDetailRow(dlg, "Total Price:", "₱" + totalPrice.ToString("N0", CultureInfo.InvariantCulture), 190, false);
+				AddReservationDetailRow(dlg, "Remaining Balance:", "₱" + remaining.ToString("N0", CultureInfo.InvariantCulture), 216, true);
+				AddReservationDetailRow(dlg, "Holding Expiration:", expirationDate, 242, false);
+
+				Button close = new Button
+				{
+					Text = "Close",
+					Size = new Size(64, 32),
+					Location = new Point(362, 220),
+					BackColor = Color.FromArgb(238, 239, 236),
+					ForeColor = Color.FromArgb(48, 48, 48),
+					FlatStyle = FlatStyle.Flat,
+					Font = new Font("Segoe UI", 8.5F),
+					Cursor = Cursors.Hand
+				};
+				close.FlatAppearance.BorderSize = 0;
+				close.Click += (s, e) => dlg.Close();
+				dlg.Controls.Add(close);
+
+				dlg.ShowDialog();
+			}
+		}
+
+		public static void ShowFamilyOwnershipDossierDialog(string familyId, string familyName, string representative,
+			string ownedPlots, string deedStatus, string legalDocuments)
+		{
+			using (Form dlg = new Form
+			{
+				Text = "Family Ownership Dossier",
+				ClientSize = new Size(760, 640),
+				MinimumSize = new Size(560, 420),
+				StartPosition = FormStartPosition.CenterParent,
+				FormBorderStyle = FormBorderStyle.Sizable,
+				MaximizeBox = true,
+				MinimizeBox = false,
+				ShowInTaskbar = false,
+				BackColor = Color.FromArgb(250, 248, 244),
+				Font = new Font("Segoe UI", 9F)
+			})
+			{
+				Color forest = Color.FromArgb(23, 65, 47);
+				Panel header = new Panel { Dock = DockStyle.Top, Height = 96, BackColor = forest };
+				header.Controls.Add(new Label
+				{
+					Text = string.IsNullOrWhiteSpace(familyName) ? "Family Dossier" : familyName + " Dossier",
+					Location = new Point(28, 20),
+					Size = new Size(680, 36),
+					ForeColor = Color.White,
+					Font = new Font("Georgia", 18F, FontStyle.Bold),
+					AutoEllipsis = true
+				});
+				header.Controls.Add(new Label
+				{
+					Text = "Official Land Ownership & Estate Registry File",
+					Location = new Point(30, 59),
+					Size = new Size(680, 22),
+					ForeColor = Color.FromArgb(205, 222, 211),
+					Font = new Font("Segoe UI", 9F)
+				});
+
+				Panel body = new Panel
+				{
+					Dock = DockStyle.Fill,
+					AutoScroll = true,
+					BackColor = Color.FromArgb(250, 248, 244),
+					Padding = new Padding(28, 18, 28, 18)
+				};
+				int top = 12;
+				AddFamilyDossierSection(body, "FAMILY PROFILE", ref top);
+				AddFamilyDossierRow(body, "Family ID", familyId, ref top);
+				AddFamilyDossierRow(body, "Family & Estate Name", familyName, ref top);
+				AddFamilyDossierRow(body, "Primary Representative", representative, ref top);
+				AddFamilyDossierSection(body, "OWNERSHIP & LAND TITLES", ref top);
+				AddFamilyDossierRow(body, "Owned Plots", ownedPlots, ref top);
+				AddFamilyDossierRow(body, "Title Deed Status", deedStatus, ref top);
+				AddFamilyDossierRow(body, "Legal Documents", legalDocuments, ref top);
+
+				Panel footer = new Panel { Dock = DockStyle.Bottom, Height = 62, BackColor = Color.FromArgb(250, 248, 244) };
+				Button close = new Button
+				{
+					Text = "Close",
+					Size = new Size(104, 36),
+					Anchor = AnchorStyles.Right | AnchorStyles.Top,
+					BackColor = forest,
+					ForeColor = Color.White,
+					FlatStyle = FlatStyle.Flat,
+					Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+					Cursor = Cursors.Hand
+				};
+				close.FlatAppearance.BorderSize = 0;
+				footer.Controls.Add(close);
+				footer.Resize += (s, e) => close.Location = new Point(footer.ClientSize.Width - close.Width - 24, 12);
+				close.Location = new Point(footer.ClientSize.Width - close.Width - 24, 12);
+				close.Click += (s, e) => dlg.Close();
+				dlg.CancelButton = close;
+				dlg.Controls.Add(body);
+				dlg.Controls.Add(footer);
+				dlg.Controls.Add(header);
+
+				Form owner = Form.ActiveForm;
+				if (owner == null) dlg.ShowDialog(); else dlg.ShowDialog(owner);
+			}
+		}
+
+		private static void AddFamilyDossierSection(Panel body, string title, ref int top)
+		{
+			Label section = new Label
+			{
+				Text = title,
+				Location = new Point(28, top),
+				Size = new Size(650, 24),
+				ForeColor = Color.FromArgb(23, 65, 47),
+				Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+			};
+			body.Controls.Add(section);
+			top += 30;
+		}
+
+		private static void AddFamilyDossierRow(Panel body, string label, string value, ref int top)
+		{
+			Label item = new Label
+			{
+				Text = label + ":  " + (string.IsNullOrWhiteSpace(value) ? "Not recorded" : value),
+				Location = new Point(32, top),
+				Size = new Size(640, 42),
+				ForeColor = Color.FromArgb(55, 53, 49),
+				Font = new Font("Segoe UI", 10F),
+				AutoEllipsis = true
+			};
+			body.Controls.Add(item);
+			top += 46;
+		}
+
+		private static void AddReservationDetailRow(Form dlg, string label, string value, int top, bool emphasize)
+		{
+			dlg.Controls.Add(new Label
+			{
+				Text = label,
+				Location = new Point(30, top),
+				Size = new Size(190, 18),
+				ForeColor = Color.FromArgb(135, 130, 120),
+				Font = new Font("Segoe UI", 8F)
+			});
+			dlg.Controls.Add(new Label
+			{
+				Text = value,
+				Location = new Point(220, top),
+				Size = new Size(206, 18),
+				ForeColor = emphasize ? Color.FromArgb(190, 0, 57) : Color.FromArgb(38, 38, 38),
+				Font = new Font("Segoe UI", 8F, emphasize ? FontStyle.Bold : FontStyle.Regular),
+				TextAlign = ContentAlignment.MiddleRight
+			});
+		}
+		public static void ShowClassificationDocumentDialog(string code, string title, string deedTitle,
+			string dimensions, string capacity, string inventory, string cadastral, string laws,
+			string trust, string transferability, string intermentRights, string price)
+		{
+			using (Form dlg = new Form
+			{
+				Text = "Certificate of Ownership & Statutory Land Tenure",
+				ClientSize = new Size(920, 740),
+				MinimumSize = new Size(760, 580),
+				StartPosition = FormStartPosition.CenterParent,
+				FormBorderStyle = FormBorderStyle.None,
+				ControlBox = false,
+				MaximizeBox = false,
+				MinimizeBox = false,
+				ShowInTaskbar = false,
+				BackColor = Color.FromArgb(246, 243, 234),
+				Font = new Font("Segoe UI", 9F)
+			})
+			{
+				Color forest = Color.FromArgb(23, 65, 47);
+				Color paper = Color.FromArgb(253, 252, 248);
+				Color border = Color.FromArgb(220, 215, 201);
+
+				Panel header = new Panel { Dock = DockStyle.Top, Height = 88, BackColor = forest };
+				Panel headerIcon = new Panel
+				{
+					Location = new Point(28, 19),
+					Size = new Size(48, 48),
+					BackColor = Color.FromArgb(0, 94, 68)
+				};
+				headerIcon.Controls.Add(new Label
+				{
+					Text = "▤",
+					Dock = DockStyle.Fill,
+					ForeColor = Color.FromArgb(143, 221, 187),
+					Font = new Font("Segoe UI", 18F, FontStyle.Bold),
+					TextAlign = ContentAlignment.MiddleCenter
+				});
+				header.Controls.Add(headerIcon);
+				header.Controls.Add(new Label
+				{
+					Text = "TAHANAN MEMORIAL SANCTUARY · DAVAO CITY LAND REGISTER",
+					Location = new Point(88, 14),
+					Size = new Size(730, 18),
+					ForeColor = Color.FromArgb(143, 221, 187),
+					Font = new Font("Segoe UI", 8F, FontStyle.Bold)
+				});
+				header.Controls.Add(new Label
+				{
+					Text = "Certificate of Ownership & Statutory Land Tenure",
+					Location = new Point(88, 38),
+					Size = new Size(730, 32),
+					ForeColor = Color.White,
+					Font = new Font("Georgia", 15F, FontStyle.Bold)
+				});
+				Button closeHeader = new Button
+				{
+					Text = "×",
+					Size = new Size(38, 38),
+					Anchor = AnchorStyles.Top | AnchorStyles.Right,
+					Location = new Point(866, 24),
+					FlatStyle = FlatStyle.Flat,
+					ForeColor = Color.FromArgb(220, 228, 223),
+					Font = new Font("Segoe UI", 18F),
+					Cursor = Cursors.Hand
+				};
+				closeHeader.FlatAppearance.BorderSize = 0;
+				closeHeader.Click += (s, e) => dlg.Close();
+				header.Controls.Add(closeHeader);
+				header.Resize += (s, e) => closeHeader.Left = header.ClientSize.Width - closeHeader.Width - 18;
+
+				Panel footer = new Panel { Location = new Point(24, 722), Size = new Size(820, 68), BackColor = paper };
+				Panel footerDivider = new Panel { Dock = DockStyle.Top, Height = 1, BackColor = border };
+				footer.Controls.Add(footerDivider);
+				Button close = new Button
+				{
+					Text = "Close Document Viewer",
+					Size = new Size(170, 40),
+					Anchor = AnchorStyles.Top | AnchorStyles.Right,
+					Location = new Point(624, 14),
+					BackColor = forest,
+					ForeColor = Color.White,
+					FlatStyle = FlatStyle.Flat,
+					Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+					Cursor = Cursors.Hand
+				};
+				close.FlatAppearance.BorderSize = 0;
+				close.Click += (s, e) => dlg.Close();
+				footer.Controls.Add(close);
+
+				Button copyClauses = new Button
+				{
+					Text = "Copy Legal Clauses",
+					Size = new Size(150, 40),
+					Location = new Point(24, 14),
+					BackColor = Color.FromArgb(250, 248, 244),
+					ForeColor = forest,
+					FlatStyle = FlatStyle.Flat,
+					Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+					Cursor = Cursors.Hand
+				};
+				copyClauses.FlatAppearance.BorderColor = border;
+				copyClauses.Click += (s, e) =>
+				{
+					Clipboard.SetText($"{title}\n{deedTitle}\nCadastral: {cadastral}\nDimensions: {dimensions}\nCapacity: {capacity}\nStatutory Basis: {laws}\nTrust: {trust}\nTransferability: {transferability}\nRights: {intermentRights}\nValuation: {price}");
+				};
+				footer.Controls.Add(copyClauses);
+
+				Button printDeed = new Button
+				{
+					Text = "Print Official Deed",
+					Size = new Size(150, 40),
+					Location = new Point(184, 14),
+					BackColor = Color.FromArgb(250, 248, 244),
+					ForeColor = forest,
+					FlatStyle = FlatStyle.Flat,
+					Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+					Cursor = Cursors.Hand
+				};
+				printDeed.FlatAppearance.BorderColor = border;
+				printDeed.Click += (s, e) =>
+				{
+					using (PrintDialog printDialog = new PrintDialog())
+					{
+						printDialog.UseEXDialog = true;
+						printDialog.ShowDialog(dlg);
+					}
+				};
+				footer.Controls.Add(printDeed);
+
+				Panel body = new Panel
+				{
+					Dock = DockStyle.Fill,
+					AutoScroll = true,
+					BackColor = paper,
+					Padding = new Padding(24, 20, 24, 16)
+				};
+				Panel document = new Panel
+				{
+					Location = new Point(24, 18),
+					Size = new Size(820, 800),
+					BackColor = paper,
+					BorderStyle = BorderStyle.FixedSingle
+				};
+				document.Paint += (s, e) =>
+				{
+					e.Graphics.DrawRectangle(new Pen(Color.FromArgb(180, 205, 190), 1), 7, 7, document.Width - 16, document.Height - 16);
+				};
+
+				Label company = new Label
+				{
+					Text = "TAHANAN MEMORIAL SANCTUARY, INC.\nKm. 14 Buhangin-Cabantian Road, Buhangin, Davao City · Tel. No. +63 82 224-4567",
+					Location = new Point(36, 24),
+					Size = new Size(520, 44),
+					ForeColor = forest,
+					Font = new Font("Georgia", 9.5F, FontStyle.Bold)
+				};
+				Panel documentHeaderRule = new Panel
+				{
+					Location = new Point(36, 76),
+					Size = new Size(document.Width - 72, 1),
+					BackColor = Color.FromArgb(220, 215, 201)
+				};
+				Label specimen = new Label
+				{
+					Text = "SPECIMEN  ·  " + code,
+					Anchor = AnchorStyles.Top | AnchorStyles.Right,
+					Location = new Point(document.Width - 200, 30),
+					Size = new Size(166, 32),
+					BackColor = Color.FromArgb(237, 233, 221),
+					ForeColor = forest,
+					Font = new Font("Segoe UI", 7.5F, FontStyle.Bold),
+					TextAlign = ContentAlignment.MiddleCenter
+				};
+				Label documentTitle = new Label
+				{
+					Text = "Certificate of Ownership",
+					Location = new Point(28, 82),
+					Size = new Size(document.Width - 58, 42),
+					ForeColor = forest,
+					Font = new Font("Georgia", 17F, FontStyle.Bold),
+					TextAlign = ContentAlignment.MiddleCenter
+				};
+				Label deed = new Label
+				{
+					Text = deedTitle.Replace("\r", " ").Replace("\n", " "),
+					Location = new Point(28, 126),
+					Size = new Size(document.Width - 58, 28),
+					ForeColor = Color.FromArgb(82, 102, 91),
+					Font = new Font("Segoe UI", 8.5F),
+					TextAlign = ContentAlignment.MiddleCenter,
+					AutoEllipsis = true
+				};
+				Label classification = new Label
+				{
+					Text = title,
+					Location = new Point(28, 160),
+					Size = new Size(document.Width - 58, 30),
+					ForeColor = Color.FromArgb(30, 48, 40),
+					Font = new Font("Segoe UI", 10F, FontStyle.Bold),
+					TextAlign = ContentAlignment.MiddleCenter,
+					AutoEllipsis = true
+				};
+
+				Panel cadastralPanel = new Panel
+				{
+					Location = new Point(36, 290),
+					Size = new Size(document.Width - 72, 130),
+					BackColor = Color.FromArgb(250, 249, 246),
+					BorderStyle = BorderStyle.FixedSingle
+				};
+				Label cadastralHeading = new Label
+				{
+					Text = "CADASTRAL PARCEL CLASSIFICATION",
+					Location = new Point(16, 14),
+					Size = new Size(390, 20),
+					ForeColor = Color.FromArgb(100, 120, 110),
+					Font = new Font("Segoe UI", 8F, FontStyle.Bold)
+				};
+				Label cadastralName = new Label
+				{
+					Text = cadastral,
+					Location = new Point(16, 38),
+					Size = new Size(390, 24),
+					ForeColor = Color.FromArgb(30, 48, 40),
+					Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+					AutoEllipsis = true
+				};
+				Label cadastralDetails = new Label
+				{
+					Text = $"Dimensions: {dimensions}  ·  {capacity}\nActive inventory: {inventory}",
+					Location = new Point(16, 66),
+					Size = new Size(390, 48),
+					ForeColor = Color.FromArgb(82, 102, 91),
+					Font = new Font("Segoe UI", 8.5F),
+					AutoEllipsis = true
+				};
+				Panel deedClass = new Panel
+				{
+					Location = new Point(430, 14),
+					Size = new Size(cadastralPanel.Width - 446, 102),
+					BackColor = Color.White,
+					BorderStyle = BorderStyle.FixedSingle
+				};
+				deedClass.Controls.Add(new Label
+				{
+					Text = "DESIGNATED DEED CLASS",
+					Location = new Point(12, 10),
+					Size = new Size(deedClass.Width - 24, 18),
+					ForeColor = Color.FromArgb(100, 120, 110),
+					Font = new Font("Segoe UI", 7.5F, FontStyle.Bold)
+				});
+				deedClass.Controls.Add(new Label
+				{
+					Text = "☑  " + title,
+					Location = new Point(12, 38),
+					Size = new Size(deedClass.Width - 24, 48),
+					ForeColor = Color.FromArgb(23, 76, 56),
+					Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+					AutoEllipsis = true
+				});
+				cadastralPanel.Controls.AddRange(new Control[] { cadastralHeading, cadastralName, cadastralDetails, deedClass });
+
+				TableLayoutPanel details = new TableLayoutPanel
+				{
+					Location = new Point(28, 438),
+					Size = new Size(document.Width - 58, 212),
+					ColumnCount = 2,
+					RowCount = 2,
+					BackColor = paper,
+					CellBorderStyle = TableLayoutPanelCellBorderStyle.None
+				};
+				details.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+				details.ColumnStyles.Add(new ColumnStyle(SizeType.Percent, 50F));
+				details.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+				details.RowStyles.Add(new RowStyle(SizeType.Percent, 50F));
+				AddDocumentInfo(details, 0, 0, "⚖  Statutory & Regulatory Basis", laws,
+					"Philippine cemetery and memorial park regulations.");
+				AddDocumentInfo(details, 1, 0, "♧  Perpetual Care Trust Guarantee", trust,
+					"Perpetual maintenance and grounds care protection.");
+				AddDocumentInfo(details, 0, 1, "Transferability & Succession", transferability,
+					"Transfer by notarized assignment and registry re-issue.");
+				AddDocumentInfo(details, 1, 1, "Interment Rights & Restrictions", intermentRights,
+					"Rights subject to the registered grant and cemetery regulations.");
+
+				Panel valuationDivider = new Panel
+				{
+					Location = new Point(36, 672),
+					Size = new Size(document.Width - 72, 1),
+					BackColor = Color.FromArgb(220, 215, 201)
+				};
+				Label valuationHeading = new Label
+				{
+					Text = "JURISDICTION & VALUATION",
+					Location = new Point(36, 688),
+					Size = new Size(320, 18),
+					ForeColor = Color.FromArgb(100, 120, 110),
+					Font = new Font("Segoe UI", 7.5F, FontStyle.Bold)
+				};
+				Label valuation = new Label
+				{
+					Text = price,
+					Location = new Point(36, 708),
+					Size = new Size(260, 34),
+					ForeColor = Color.FromArgb(15, 72, 52),
+					Font = new Font("Georgia", 16F, FontStyle.Bold)
+				};
+				Label jurisdiction = new Label
+				{
+					Text = "Acknowledged before Notary Public — City of Davao, Philippines",
+					Location = new Point(36, 744),
+					Size = new Size(480, 20),
+					ForeColor = Color.FromArgb(100, 120, 110),
+					Font = new Font("Segoe UI", 8F)
+				};
+				Label verified = new Label
+				{
+					Text = "✓  Davao City Deed Registry Verified",
+					Location = new Point(document.Width - 270, 710),
+					Size = new Size(220, 32),
+					BackColor = Color.FromArgb(209, 247, 230),
+					ForeColor = Color.FromArgb(0, 105, 77),
+					Font = new Font("Segoe UI", 8F, FontStyle.Bold),
+					TextAlign = ContentAlignment.MiddleCenter
+				};
+
+				document.Controls.Add(company);
+				document.Controls.Add(documentHeaderRule);
+				document.Controls.Add(specimen);
+				document.Controls.Add(documentTitle);
+				document.Controls.Add(deed);
+				document.Controls.Add(classification);
+				document.Controls.Add(cadastralPanel);
+				document.Controls.Add(details);
+				document.Controls.Add(valuationDivider);
+				document.Controls.Add(valuationHeading);
+				document.Controls.Add(valuation);
+				document.Controls.Add(jurisdiction);
+				document.Controls.Add(verified);
+				Label introHeading = new Label
+				{
+					Text = "KNOW ALL MEN BY THESE PRESENTS:",
+					Location = new Point(36, 198),
+					Size = new Size(document.Width - 72, 22),
+					ForeColor = Color.FromArgb(30, 48, 40),
+					Font = new Font("Georgia", 9F, FontStyle.Bold)
+				};
+				Label intro = new Label
+				{
+					Text = $"THAT the GRANTEE, for valuable consideration, is granted a continuing easement and perpetual right to use the designated parcel for burial and memorial purposes: {title} ({dimensions}) · {capacity}.",
+					Location = new Point(36, 224),
+					Size = new Size(document.Width - 72, 56),
+					ForeColor = Color.FromArgb(52, 55, 50),
+					Font = new Font("Georgia", 9F),
+					AutoEllipsis = true
+				};
+				document.Controls.Add(introHeading);
+				document.Controls.Add(intro);
+				body.Controls.Add(document);
+				footer.Location = new Point(24, document.Bottom + 12);
+				body.Controls.Add(footer);
+				body.AutoScrollMinSize = new Size(footer.Right + 12, footer.Bottom + 12);
+
+				dlg.Controls.Add(body);
+				dlg.Controls.Add(header);
+				dlg.CancelButton = closeHeader;
+				dlg.ShowDialog();
+			}
+		}
+
+		private static void AddDocumentInfo(TableLayoutPanel layout, int column, int row,
+			string heading, string primary, string secondary)
+		{
+			Panel panel = new Panel
+			{
+				Dock = DockStyle.Fill,
+				Margin = new Padding(5),
+				Padding = new Padding(10, 8, 10, 8),
+				BackColor = Color.FromArgb(250, 249, 245),
+				BorderStyle = BorderStyle.FixedSingle
+			};
+			panel.Controls.Add(new Label
+			{
+				Text = heading,
+				Dock = DockStyle.Top,
+				Height = 20,
+				ForeColor = Color.FromArgb(100, 120, 110),
+				Font = new Font("Segoe UI", 7.3F, FontStyle.Bold)
+			});
+			panel.Controls.Add(new Label
+			{
+				Text = primary,
+				Location = new Point(10, 28),
+				Size = new Size(290, 32),
+				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+				ForeColor = Color.FromArgb(30, 48, 40),
+				Font = new Font("Segoe UI", 8.3F, FontStyle.Bold),
+				AutoEllipsis = true
+			});
+			panel.Controls.Add(new Label
+			{
+				Text = secondary,
+				Location = new Point(10, 62),
+				Size = new Size(290, 38),
+				Anchor = AnchorStyles.Top | AnchorStyles.Left | AnchorStyles.Right,
+				ForeColor = Color.FromArgb(82, 102, 91),
+				Font = new Font("Segoe UI", 7.5F),
+				AutoEllipsis = true
+			});
+			layout.Controls.Add(panel, column, row);
+		}
+
 		public static bool ShowEmployeeSignInDialog(TahananSystemFacade facade)
 		{
 			using (Form dlg = new Form
@@ -677,8 +1329,9 @@ namespace CMS_TAHANAN
 			return input;
 		}
 
-		public static bool ShowAddClassificationDialog(TahananSystemFacade facade)
+		public static GraveClassificationInfo ShowAddClassificationDialog(TahananSystemFacade facade)
 		{
+			GraveClassificationInfo savedClassification = null;
 			using (Form dlg = new Form
 			{
 				Text = "Add Grave Classification",
@@ -768,9 +1421,33 @@ namespace CMS_TAHANAN
 					try
 					{
 						string description = txtDescription.Text == (string)txtDescription.Tag ? "" : txtDescription.Text.Trim();
-						facade.AddGraveClassification(txtName.Text.Trim(), txtDimensions.Text.Trim(), txtCapacity.Text.Trim(), price,
-							cboStatus.SelectedIndex == 0, description, txtDeed.Text.Trim(), txtCadastre.Text.Trim(),
-							txtLaws.Text.Trim(), txtTrust.Text.Trim(), txtTransfer.Text.Trim(), txtRights.Text.Trim());
+						bool active = cboStatus.SelectedIndex == 0;
+						string name = txtName.Text.Trim();
+						string dimensions = txtDimensions.Text.Trim();
+						string capacity = txtCapacity.Text.Trim();
+						string deed = txtDeed.Text.Trim();
+						string cadastral = txtCadastre.Text.Trim();
+						string laws = txtLaws.Text.Trim();
+						string trust = txtTrust.Text.Trim();
+						string transferability = txtTransfer.Text.Trim();
+						string intermentRights = txtRights.Text.Trim();
+						facade.AddGraveClassification(name, dimensions, capacity, price,
+							active, description, deed, cadastral, laws, trust, transferability, intermentRights);
+						savedClassification = new GraveClassificationInfo
+						{
+							Name = name,
+						Dimensions = dimensions,
+						Capacity = capacity,
+						Price = price,
+						Active = active,
+						Description = description,
+						Deed = deed,
+						CadastralClass = cadastral,
+						Laws = laws,
+						Trust = trust,
+						Transferability = transferability,
+						IntermentRights = intermentRights
+					};
 						MessageBox.Show("Grave classification added successfully.", "Classification Saved", MessageBoxButtons.OK, MessageBoxIcon.Information);
 						dlg.DialogResult = DialogResult.OK;
 						dlg.Close();
@@ -787,8 +1464,9 @@ namespace CMS_TAHANAN
 					body.AutoScrollPosition = Point.Empty;
 					dlg.ActiveControl = btnClose;
 				};
-				return dlg.ShowDialog() == DialogResult.OK;
+				dlg.ShowDialog();
 			}
+			return savedClassification;
 		}
 
 		private static TextBox AddClassificationTextField(Control parent, string labelText, int left, int top, int width, string initialValue, bool placeholder = false)
