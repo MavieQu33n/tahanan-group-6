@@ -159,32 +159,95 @@ namespace TahananCMS
             contentPanel.SuspendLayout();
             contentPanel.Controls.Clear();
 
-            int maxRight = 0, maxBottom = 0;
-            foreach (Control child in page.Controls)
-            {
-                if (child.Visible)
-                {
-                    if (child.Right > maxRight) maxRight = child.Right;
-                    if (child.Bottom > maxBottom) maxBottom = child.Bottom;
-                }
-            }
-
             int targetW = contentPanel.ClientSize.Width;
             int targetH = contentPanel.ClientSize.Height;
 
-            if (maxRight > 100 && targetW > 100)
+            if (page is ucSettings)
             {
-                float ratioX = (float)targetW / (maxRight + 24);
-                float ratioY = (maxBottom > targetH) ? (float)targetH / (maxBottom + 24) : 1.0f;
-                float ratio = Math.Min(ratioX, ratioY);
-                if (Math.Abs(ratio - 1.0f) > 0.01f)
+                contentPanel.AutoScroll = false;
+                foreach (Control child in page.Controls)
                 {
-                    page.Scale(new SizeF(ratio, ratio));
-                }
-            }
+                    if (child is Guna2TabControl tc)
+                    {
+                        tc.Location = new Point(16, 16);
+                        tc.Size = new Size(targetW - 36, targetH - 32);
 
-            page.Location = new Point(0, 0);
-            page.Size = new Size(targetW, Math.Max(targetH, maxBottom + 20));
+                        int innerW = tc.Width - tc.TabButtonSize.Width - 28;
+                        int innerH = tc.Height - 24;
+
+                        foreach (TabPage tp in tc.TabPages)
+                        {
+                            foreach (Control item in tp.Controls)
+                            {
+                                if (item is Guna2Button btn && (btn.Text.Contains("Save") || btn.Text.Contains("Cancel")))
+                                {
+                                    btn.Top = innerH - btn.Height - 16;
+                                    btn.Left = btn.Text.Contains("Save") ? innerW - btn.Width - 16 : innerW - btn.Width - 165;
+                                }
+                                else if (item is Guna2Separator sep)
+                                    sep.Width = innerW - sep.Left - 16;
+                                else if (item is Label lbl && lbl.Text.Length > 35)
+                                {
+                                    lbl.AutoSize = false;
+                                    lbl.Width = innerW - lbl.Left - 16;
+                                    lbl.Height = 46;
+                                }
+                                else if (item is Label rLbl && rLbl.Left > 500)
+                                    rLbl.Left = innerW - rLbl.Width - 16;
+                                else if (item is Guna2TextBox tb && tb.Right > innerW - 16)
+                                    tb.Width = innerW - tb.Left - 16;
+                            }
+                        }
+                    }
+                }
+                page.Location = new Point(0, 0);
+                page.Size = new Size(targetW, targetH);
+            }
+            else if (page is ucReports || page is ucDashboard || page is ucGraveClassification)
+            {
+                // Dili i-scale ang Reports, Dashboard, ug Grave Classification para crisp ug dili maputol ang text
+                contentPanel.AutoScroll = true;
+                int maxRight = 0, maxBottom = 0;
+                foreach (Control child in page.Controls)
+                {
+                    if (child.Visible)
+                    {
+                        if (child.Right > maxRight) maxRight = child.Right;
+                        if (child.Bottom > maxBottom) maxBottom = child.Bottom;
+                    }
+                }
+                page.Location = new Point(0, 0);
+                page.Size = new Size(Math.Max(targetW - 20, maxRight + 16), Math.Max(targetH, maxBottom + 20));
+            }
+            else
+            {
+                // Proportional fit para sa 4-card pages (Burial Plots, Reservations, Families, Maintenance, Payments)
+                contentPanel.AutoScroll = true;
+                int maxRight = 0, maxBottom = 0;
+                foreach (Control child in GetAllControls(page))
+                {
+                    if (child != page && child.Dock == DockStyle.None && child.Visible)
+                    {
+                        Point pt = page.PointToClient(child.Parent.PointToScreen(child.Location));
+                        if (pt.X + child.Width > maxRight) maxRight = pt.X + child.Width;
+                        if (pt.Y + child.Height > maxBottom) maxBottom = pt.Y + child.Height;
+                    }
+                }
+
+                if (maxRight > 100 && targetW > 100)
+                {
+                    float ratioX = (float)(targetW - 20) / maxRight;
+                    float ratioY = (maxBottom > targetH) ? (float)(targetH - 20) / maxBottom : 1.0f;
+                    float ratio = Math.Min(ratioX, ratioY);
+                    if (Math.Abs(ratio - 1.0f) > 0.01f)
+                    {
+                        page.Scale(new SizeF(ratio, ratio));
+                    }
+                }
+
+                page.Location = new Point(0, 0);
+                page.Size = new Size(targetW, Math.Max(targetH, maxBottom + 20));
+            }
 
             ApplyGlobalPolish(page);
 
